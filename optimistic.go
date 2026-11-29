@@ -32,7 +32,10 @@ func KeepSignal(base string, key Key, name string) string {
 
 // Keep returns the statement that gives the values of signals to the Gx
 // runtime before an optimistic directive changes them. The runtime puts the
-// values back when the action of the element fails (REQ-ACT-18).
+// values back when the action of the element fails (REQ-ACT-18). While a
+// request of the element is in flight and the element sends no second
+// request (a click with no .concurrent), the statement returns: the
+// directive changes no signal, as the action does not run.
 func Keep(signals ...string) string {
-	return "window.__gx&&window.__gx.keep([" + strings.Join(signals, ",") + "]);"
+	return "if(window.__gx&&!window.__gx.keep(el,[" + strings.Join(signals, ",") + "]))return;"
 }

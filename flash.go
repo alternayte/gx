@@ -108,8 +108,13 @@ func flashToasts(value string) []ToastPatch {
 
 type flashKey struct{}
 
-// pageFlash holds the toasts of the flash cookie of a page request.
-type pageFlash struct{ toasts []ToastPatch }
+// pageFlash holds the toasts of the flash cookie of a page request. shown
+// is true when FlashToasts rendered them: only then the answer clears the
+// cookie.
+type pageFlash struct {
+	toasts []ToastPatch
+	shown  bool
+}
 
 // withFlash reads the flash cookie of a request for a full page: a GET that
 // is not a partial navigation, a prefetch or a widget. The request then
@@ -134,8 +139,9 @@ func flashOf(r *http.Request) *pageFlash {
 	return f
 }
 
-// clearFlash clears the flash cookie after a page that read it: the toasts
-// show one time. A page with no gx.Toaster drops them.
+// clearFlash clears the flash cookie after a page that showed it: the
+// toasts show one time. A redirect of a middleware, an error page or a page
+// with no gx.Toaster keeps the cookie for the next page.
 func clearFlash(h http.Header, r *http.Request) {
 	c := &http.Cookie{
 		Name:     flashCookie,
@@ -167,6 +173,7 @@ func (flashNode) render(b *bytes.Buffer, st *renderState) {
 	if f == nil {
 		return
 	}
+	f.shown = true
 	for _, p := range f.toasts {
 		renderNode(b, RenderToast(st.request, p), st)
 	}

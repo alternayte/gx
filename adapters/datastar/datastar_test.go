@@ -59,18 +59,19 @@ func TestREQ_PLG_04_DatastarWire(t *testing.T) {
 }
 
 // TestREQ_PLG_04_Invoke pins the client call of an action: the adapter owns
-// the Datastar syntax, and the bytes are the ones the compiler wrote before.
+// the Datastar syntax. The header Gx-Action marks the call as one that Gx
+// wrote (REQ-ACT-09).
 func TestREQ_PLG_04_Invoke(t *testing.T) {
 	a := datastar.Adapter()
 	cases := []struct {
 		method, scope, want string
 	}{
-		{"POST", "", `@post('/cart/add')`},
-		{"POST", "cart.Cart.alpha", `@post('/cart/add', {headers: {'Gx-Scope': 'cart.Cart.alpha'}})`},
-		{"GET", "", `@get('/cart/add')`},
-		{"PUT", "", `@put('/cart/add')`},
-		{"PATCH", "", `@patch('/cart/add')`},
-		{"DELETE", "", `@delete('/cart/add')`},
+		{"POST", "", `@post('/cart/add', {headers: {'Gx-Action': '1'}})`},
+		{"POST", "cart.Cart.alpha", `@post('/cart/add', {headers: {'Gx-Action': '1', 'Gx-Scope': 'cart.Cart.alpha'}})`},
+		{"GET", "", `@get('/cart/add', {headers: {'Gx-Action': '1'}})`},
+		{"PUT", "", `@put('/cart/add', {headers: {'Gx-Action': '1'}})`},
+		{"PATCH", "", `@patch('/cart/add', {headers: {'Gx-Action': '1'}})`},
+		{"DELETE", "", `@delete('/cart/add', {headers: {'Gx-Action': '1'}})`},
 	}
 	for _, tt := range cases {
 		got := a.Invoke(tt.method, "/cart/add", tt.scope)
@@ -93,10 +94,10 @@ func TestREQ_ACT_02_InvokeRendersTheSameBytes(t *testing.T) {
 	button := func(value string) string {
 		return gx.String(gx.El("button", gx.Attrs{{Key: "data-on:click", Value: value}}, gx.Text("Add")))
 	}
-	if got, want := button(gx.Invoke("POST", "/cart/add", scope).Value), button("@post('/cart/add', {headers: {'Gx-Scope': '"+scope+"'}})"); got != want {
+	if got, want := button(gx.Invoke("POST", "/cart/add", scope).Value), button("@post('/cart/add', {headers: {'Gx-Action': '1', 'Gx-Scope': '"+scope+"'}})"); got != want {
 		t.Fatalf("scoped action:\n got %s\nwant %s", got, want)
 	}
-	if got, want := button("$cart.qty = 2; "+gx.Invoke("GET", "/lazy", "").Value), button("$cart.qty = 2; @get('/lazy')"); got != want {
+	if got, want := button("$cart.qty = 2; "+gx.Invoke("GET", "/lazy", "").Value), button("$cart.qty = 2; @get('/lazy', {headers: {'Gx-Action': '1'}})"); got != want {
 		t.Fatalf("action in a statement list:\n got %s\nwant %s", got, want)
 	}
 }
@@ -291,25 +292,28 @@ func TestREQ_ACT_08_DatastarOn(t *testing.T) {
 	old := gx.AdapterOf(nil)
 	defer gx.SetAdapter(old)
 	gx.SetAdapter(datastar.Adapter())
-	// A user event starts with the guard of the runtime; .concurrent
-	// keeps the mark and drops the guard; a background event has neither
-	// (REQ-ACT-08).
+	// A click, a double click and a submit start with the guard of the
+	// runtime; each other user event and .concurrent keep the mark and
+	// drop the guard, so the newest request wins; a background event has
+	// neither (REQ-ACT-08).
 	const guard, mark = "__gx.pend(el)&amp;&amp;", "__gx.pend(el,1)&amp;&amp;"
 	for _, tc := range []struct{ spec, want string }{
-		{"click", `data-on:click="` + guard + `@post(&#39;/act&#39;)"`},
-		{"click.prevent", `data-on:click__prevent="` + guard + `@post(&#39;/act&#39;)"`},
-		{"click.stop.once", `data-on:click__stop__once="` + guard + `@post(&#39;/act&#39;)"`},
-		{"click.outside", `data-on:click__outside="` + guard + `@post(&#39;/act&#39;)"`},
-		{"keydown.window", `data-on:keydown__window="` + guard + `@post(&#39;/act&#39;)"`},
-		{"input.debounce(300ms)", `data-on:input__debounce.300ms="` + guard + `@post(&#39;/act&#39;)"`},
-		{"scroll.throttle(1s)", `data-on:scroll__throttle.1s="` + guard + `@post(&#39;/act&#39;)"`},
-		{"click.concurrent", `data-on:click="` + mark + `@post(&#39;/act&#39;)"`},
-		{"click.concurrent.prevent", `data-on:click__prevent="` + mark + `@post(&#39;/act&#39;)"`},
-		{"load", `data-init="@post(&#39;/act&#39;)"`},
-		{"visible", `data-on-intersect="@post(&#39;/act&#39;)"`},
-		{"interval(5s)", `data-on-interval__duration.5s="@post(&#39;/act&#39;)"`},
-		{"interval(5s).concurrent", `data-on-interval__duration.5s="@post(&#39;/act&#39;)"`},
-		{"topic", `data-on:gx-topic="@post(&#39;/act&#39;)"`},
+		{"click", `data-on:click="` + guard + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"click.prevent", `data-on:click__prevent="` + guard + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"click.stop.once", `data-on:click__stop__once="` + guard + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"click.outside", `data-on:click__outside="` + guard + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"dblclick", `data-on:dblclick="` + guard + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"submit", `data-on:submit="` + guard + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"keydown.window", `data-on:keydown__window="` + mark + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"input.debounce(300ms)", `data-on:input__debounce.300ms="` + mark + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"scroll.throttle(1s)", `data-on:scroll__throttle.1s="` + mark + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"click.concurrent", `data-on:click="` + mark + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"click.concurrent.prevent", `data-on:click__prevent="` + mark + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"load", `data-init="@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"visible", `data-on-intersect="@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"interval(5s)", `data-on-interval__duration.5s="@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"interval(5s).concurrent", `data-on-interval__duration.5s="@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"topic", `data-on:gx-topic="@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
 	} {
 		got := gx.String(gx.El("i", gx.Attrs{gx.On(tc.spec, "POST", "/act", "")}))
 		if want := "<i " + tc.want + "></i>"; got != want {

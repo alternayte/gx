@@ -440,19 +440,33 @@ func (a *App) serveHashed(w http.ResponseWriter, r *http.Request) bool {
 }
 
 // serveRuntime serves a runtime file below the hash of the set. The URL
-// changes with each change of a file, so the browser keeps it for a year. A
-// hash of a different build is not found: the old file is not here.
+// changes with each change of a file, so the browser keeps it for a year.
+// A hash of a different build gets the file of this build with no-cache:
+// in a rolling deploy a page of one replica asks a different replica for
+// its files, and an open page imports island.js below the hash of its
+// load. The browser does not keep those bytes under the old URL.
 func (a *App) serveRuntime(w http.ResponseWriter, r *http.Request, hash, name string) {
 	body, ok := a.runtime[name]
-	if !ok || hash != a.runtimeHash {
+	if !ok {
 		http.NotFound(w, r)
 		return
 	}
 	h := w.Header()
 	h.Set("Content-Type", assetType(name))
-	h.Set("Cache-Control", "public, max-age=31536000, immutable")
+	h.Set("Cache-Control", hashedCache(hash == a.runtimeHash))
 	h.Set("Access-Control-Allow-Origin", "*")
-	a.serveFile(w, r, a.runtimeTags[name], body, false)
+	a.serveFile(w, r, a.runtimeTags[name], body, hash != a.runtimeHash)
+}
+
+// hashedCache returns the Cache-Control of a file at a URL with a hash:
+// immutable when the hash is the hash of the bytes, and no-cache for the
+// bytes of this build under the hash of a different build. Those bytes get
+// an entity tag, so the browser can ask again with no transfer.
+func hashedCache(current bool) string {
+	if current {
+		return "public, max-age=31536000, immutable"
+	}
+	return "no-cache"
 }
 
 // serveStylesheet serves the app stylesheet installed with SetStylesheet
@@ -471,16 +485,17 @@ func (a *App) serveStylesheet(w http.ResponseWriter, r *http.Request) {
 
 // serveHashedStylesheet serves the app stylesheet at /_gx/app.<hash>.css.
 // The name changes with the content, so the browser keeps it for a year
-// (REQ-STY-13).
+// (REQ-STY-13). The name of a different build gets the stylesheet of this
+// build with no-cache, as a runtime file does (serveRuntime).
 func (a *App) serveHashedStylesheet(w http.ResponseWriter, r *http.Request, file string) {
 	sheet := appSheet()
-	if len(sheet.css) == 0 || file != sheet.name {
+	if len(sheet.css) == 0 {
 		http.NotFound(w, r)
 		return
 	}
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
-	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-	a.serveFile(w, r, sheet.tag, sheet.css, false)
+	w.Header().Set("Cache-Control", hashedCache(file == sheet.name))
+	a.serveFile(w, r, sheet.tag, sheet.css, file != sheet.name)
 }
 
 // assetType returns the content type of an adapter asset.
@@ -585,9 +600,10 @@ func (a *App) serve(w http.ResponseWriter, r *http.Request) {
 	r = withFlash(r)
 	b := newBufferedWriter()
 	a.serveBuffered(b, r)
-	if flashOf(r) != nil && strings.Contains(b.header.Get("Content-Type"), "text/html") {
-		// A page read the flash: clear it before the body goes out
-		// (REQ-ACT-01).
+	if f := flashOf(r); f != nil && f.shown && b.status < 300 {
+		// A page showed the flash: clear it before the body goes out
+		// (REQ-ACT-01). A redirect of a middleware keeps it for the
+		// page at its end.
 		clearFlash(b.header, r)
 	}
 	// The mux set the pattern of the route on the request.

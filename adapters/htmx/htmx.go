@@ -272,14 +272,18 @@ func (a adapter) On(inv gx.Invocation) []gx.Attr {
 			return nil
 		}
 	}
-	attrs := []gx.Attr{call, {Key: "hx-trigger", Value: trigger}}
+	// data-gx-action marks an element that Gx wrote: gx-htmx.js loads a
+	// page answer of its request in full, and leaves the answer of a
+	// hand-written hx- element to htmx (REQ-ACT-09).
+	attrs := []gx.Attr{call, {Key: "hx-trigger", Value: trigger}, {Key: "data-gx-action", Value: ""}}
 	if !inv.Background() {
 		// gx-htmx.js marks the element with aria-busy after 100 ms while
-		// its request is in flight. htmx drops an event of the element
-		// while its request is in flight, unless the invocation is
-		// concurrent.
+		// its request is in flight. htmx drops a click, a double click or
+		// a submit of the element while its request is in flight, unless
+		// the invocation is concurrent. For each other event htmx queues
+		// the newest request, so the newest wins.
 		attrs = append(attrs, gx.Attr{Key: "data-gx-busy", Value: ""})
-		if !inv.Concurrent {
+		if inv.Guarded() {
 			attrs = append(attrs, gx.Attr{Key: "hx-sync", Value: "this:drop"})
 		}
 	}

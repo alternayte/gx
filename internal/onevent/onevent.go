@@ -23,3 +23,16 @@ func Background(event string) bool {
 	}
 	return false
 }
+
+// Guarded reports whether a second request of the element is dropped while
+// its first request is in flight: a click, a double click and a submit,
+// where a second event is a repeat of the first. The element of each other
+// user event, such as input with a debounce, gets the pending mark and no
+// guard, so its newest request wins.
+func Guarded(event string) bool {
+	switch event {
+	case "click", "dblclick", "submit":
+		return true
+	}
+	return false
+}

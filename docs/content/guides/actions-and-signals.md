@@ -118,7 +118,7 @@ items := p.Items
 
 A redirect loads the next page in full. A toast that the handler queues with a redirect does not go to the current page. It goes in the signed cookie `gx_flash`. `gx.Toaster()` shows it on the next page. Read [Forms](/guides/forms/#the-answers-of-a-submit).
 
-An answer that is a page and not patches loads that page in full. An example is the redirect to the sign-in page that a middleware sends for an expired session.
+An answer that is a page and not patches loads that page in full. An example is the redirect to the sign-in page that a middleware sends for an expired session. The rule is for the requests that Gx writes: an `on:` action, a form and the action of a toast. A Datastar action or an `hx-get` that you write by hand keeps the swap of its adapter.
 
 Gx generates a function for each fragment and a `Signals` struct for each component with signals. Here they are `IndexViewItems` and `IndexViewSignals`.
 
@@ -261,6 +261,7 @@ Each open page that listens to the key runs its own action. The action runs with
 - **The key has a signature.** The page carries a token of the key with an expiry and a signature of the server. The stream answers 403 to a token that the server did not sign, or that expired. A room token is not valid as a topic token.
 - **The token has an expiry.** A new token is valid for one hour or more. The stream gives the page a new token before the expiry.
 - **A page has one stream.** The stream at `/_gx/topics` carries each topic of the page. The page opens it again when a patch or a navigation changes its topics.
+- **The stream comes back.** An idle stream sends a comment every 25 s, so a proxy keeps it open. When the server closes the stream, the page opens it again after 1 s, then after 2 s, 4 s and up to 30 s. After the stream opens again, each element that listens runs its action one time, because a `Publish` can have come while the stream was closed. When the stream answers 403, the tokens expired: each element runs its action one time, and the page opens the stream again when a patch brings new tokens.
 - **A burst gives one run.** The first message for a stream starts a wait of 250 ms. The stream then sends one event for each topic that changed. 100 `Publish` calls in 100 ms run the action of a page one time.
 - **The bus carries the messages.** `Publish` goes through `gx.Config.Bus`. Two replicas with a shared bus reach the pages of each other. Each replica needs the same `Secret`.
 - **A message is not durable.** A page with no connection misses the message. It shows the new data at its next load.
@@ -299,13 +300,13 @@ Three special events invoke a `GET` action with no click: `load`, `visible` and 
 
 ## A request in flight
 
-An element that invokes an action gets `aria-busy="true"` when its request takes more than 100 ms. The mark goes when the answer arrives or fails. A second event of the element before the answer arrives sends no request, so a double click sends one request. Style the pending state with CSS:
+An element that invokes an action gets `aria-busy="true"` when its request takes more than 100 ms. The mark goes when the last answer arrives or fails. A second `click`, `dblclick` or `submit` of the element before the answer arrives sends no request, so a double click sends one request. An optimistic update of the element does not run for that event too. Style the pending state with CSS:
 
 ```css
 button[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 ```
 
-The modifier `.concurrent` keeps the mark and sends a request for each event. The events `load`, `visible`, `interval` and `topic` set no mark, and they send each request.
+Each other user event, such as `input.debounce(300ms)`, keeps the mark and sends a request for each event. The newest request wins: the adapter cancels or drops the answer of the earlier request. The modifier `.concurrent` does the same for a click. The events `load`, `visible`, `interval` and `topic` set no mark, and they send each request.
 
 ## One scope for each instance
 

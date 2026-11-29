@@ -22,6 +22,14 @@ const renewed = new Map<string, string>()
 let source: EventSource | null = null
 let open = ''
 let queued = false
+// missed is true after an error of the stream: a Publish can have come
+// while the stream was not open, so the page asks for its state when the
+// stream opens again.
+let missed = false
+// delay is the wait before the module opens a stream again that the
+// server closed: 1 s, two times longer after each failure, at most 30 s.
+let delay = 1000
+let retry = 0
 
 // tokens returns the newest token of each topic of the page, in order.
 const tokens = (): string[] => {
@@ -38,6 +46,14 @@ const tokens = (): string[] => {
   return [...newest].filter(([topic]) => listened.has(topic)).map(([, token]) => token).sort()
 }
 
+// pull dispatches gx-topic on each element that listens to a topic, or to
+// each topic: the action of each element then runs.
+const pull = (topic?: string): void => {
+  document.querySelectorAll(`[${attr}]`).forEach((el) => {
+    if (topic === undefined || topicOf(el.getAttribute(attr) ?? '') === topic) el.dispatchEvent(new CustomEvent('gx-topic'))
+  })
+}
+
 // sync opens the stream again when the set of tokens changed: after a
 // patch, a navigation or a renewal.
 const sync = (): void => {
@@ -45,23 +61,53 @@ const sync = (): void => {
   const list = tokens()
   const query = list.map((t) => 't=' + encodeURIComponent(t)).join('&')
   if (query === open) return
+  clearTimeout(retry)
   source?.close()
   source = null
   open = query
   if (query === '') return
   const s = new EventSource(url + '?' + query)
-  s.addEventListener('gx-topic', (e) => {
-    const topic = (e as MessageEvent<string>).data
-    document.querySelectorAll(`[${attr}]`).forEach((el) => {
-      if (topicOf(el.getAttribute(attr) ?? '') === topic) el.dispatchEvent(new CustomEvent('gx-topic'))
-    })
-  })
+  s.addEventListener('gx-topic', (e) => pull((e as MessageEvent<string>).data))
   s.addEventListener('gx-topic-key', (e) => {
     for (const token of (e as MessageEvent<string>).data.split(' ')) {
       if (token !== '') renewed.set(topicOf(token), token)
     }
     sync()
   })
+  s.onopen = () => {
+    delay = 1000
+    if (missed) {
+      missed = false
+      pull()
+    }
+  }
+  // The browser opens the stream again after a network error by itself.
+  // An answer that is not a stream closes it for good: the module asks for
+  // the status. A 403 says that the tokens expired: the page asks for its
+  // state one time, and the patch of its actions brings new tokens, which
+  // open the stream again. Each other answer opens it again after the
+  // delay.
+  s.onerror = () => {
+    missed = true
+    if (s.readyState !== EventSource.CLOSED) return
+    const stop = new AbortController()
+    void fetch(s.url, { signal: stop.signal })
+      .then((res) => res.status, () => 0)
+      .then((status) => {
+        stop.abort()
+        if (source !== s) return
+        if (status === 403) {
+          missed = false
+          pull()
+          return
+        }
+        retry = window.setTimeout(() => {
+          open = ''
+          sync()
+        }, delay)
+        delay = Math.min(delay * 2, 30000)
+      })
+  }
   source = s
 }
 

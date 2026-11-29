@@ -102,13 +102,13 @@ const loadPage = (res: Response): Response => {
   return new Response(null, { status: 204, headers: { [loadHeader]: '1' } })
 }
 
-// isAction reports whether a request is the request of an action or a form:
-// Datastar and the Gx runtime send Datastar-Request. A morph navigation
-// sends Gx-Nav and handles a page itself.
-const isAction = (input: RequestInfo | URL, init: RequestInit | undefined): boolean => {
-  const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined))
-  return headers.has('Datastar-Request') && !headers.has('Gx-Nav')
-}
+// isAction reports whether a request is the request of an action or a form
+// that Gx wrote: the adapter call of an on: action and the requests of the
+// runtime send Gx-Action. A hand-written Datastar action sends no such
+// header, and Datastar applies its answer as it does with no Gx. A morph
+// navigation handles a page itself.
+const isAction = (input: RequestInfo | URL, init: RequestInit | undefined): boolean =>
+  new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined)).has('Gx-Action')
 
 // installCSRF wraps fetch so every same-origin write carries the token and
 // the hashes of the fragments of the page. restore gets the values of an

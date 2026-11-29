@@ -27,6 +27,46 @@ func SetTopicWait(d time.Duration) func() {
 	return func() { topicWait = old }
 }
 
+// HoldTopicWait makes the wait of each topic stream end only when the test
+// sends on the channel that the wait gives to waits, with the length of the
+// wait. It returns the function that puts time.After back (REQ-ACT-22).
+func HoldTopicWait() (waits <-chan TopicWaitEnd, restore func()) {
+	ch := make(chan TopicWaitEnd, 64)
+	old := topicAfter
+	topicAfter = func(d time.Duration) <-chan time.Time {
+		end := make(chan time.Time, 1)
+		ch <- TopicWaitEnd{Wait: d, End: end}
+		return end
+	}
+	return ch, func() { topicAfter = old }
+}
+
+// TopicWaitEnd is one wait of a topic stream: its length and the channel
+// that ends it.
+type TopicWaitEnd struct {
+	Wait time.Duration
+	End  chan<- time.Time
+}
+
+// TopicStreams gives the tests the number of streams of this replica that
+// joined the topic key (REQ-ACT-22).
+func (a *App) TopicStreams(key string) int {
+	a.topics.mu.Lock()
+	defer a.topics.mu.Unlock()
+	if t := a.topics.topics[key]; t != nil {
+		return len(t.streams)
+	}
+	return 0
+}
+
+// SetTopicBeat sets the time between two comments of an idle topic stream,
+// and returns the function that puts the old time back (REQ-ACT-22).
+func SetTopicBeat(d time.Duration) func() {
+	old := topicBeat
+	topicBeat = d
+	return func() { topicBeat = old }
+}
+
 // RuntimeURL gives the tests the URL of a runtime file below the hash of
 // the runtime set of the app (REQ-RTE-21).
 func (a *App) RuntimeURL(name string) string { return a.runtimeURL(name) }

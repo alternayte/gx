@@ -330,7 +330,7 @@ JSON returns the JSON form of a server value inlined into a client expression. I
 func Keep(signals ...string) string
 ```
 
-Keep returns the statement that gives the values of signals to the Gx runtime before an optimistic directive changes them. The runtime puts the values back when the action of the element fails.
+Keep returns the statement that gives the values of signals to the Gx runtime before an optimistic directive changes them. The runtime puts the values back when the action of the element fails. While a request of the element is in flight and the element sends no second request (a click with no .concurrent) , the statement returns: the directive changes no signal, as the action does not run.
 
 ### func KeepSignal
 
@@ -1810,7 +1810,15 @@ Invocation is one client call of an action on an event.
 func (inv Invocation) Background() bool
 ```
 
-Background reports whether no user makes the event of the invocation: load, visible, interval and topic. The element of such an event gets no pending mark and no guard. The element of every other event gets aria-busy while its request is in flight, and sends no second request then, unless the invocation is Concurrent.
+Background reports whether no user makes the event of the invocation: load, visible, interval and topic. The element of such an event gets no pending mark and no guard. The element of every other event gets aria-busy while its request is in flight.
+
+#### func (Invocation) Guarded
+
+```go
+func (inv Invocation) Guarded() bool
+```
+
+Guarded reports whether the element of the invocation sends no second request while its request is in flight: the event is click, dblclick or submit, and the invocation is not Concurrent. The request of each other user event goes, and the newest answer wins.
 
 ### type IslandBundle
 

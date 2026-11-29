@@ -117,18 +117,26 @@ func hasRouteSheets() bool {
 	return len(routeSheets.byPattern) > 0
 }
 
-// serveRouteSheet serves the stylesheet of a route by its name.
+// serveRouteSheet serves the stylesheet of a route by its name. The name
+// has the hash of the content. A name of a different build gets the app
+// stylesheet of this build with no-cache: it holds the classes of each
+// page, and in a rolling deploy a page of one replica asks a different
+// replica for its stylesheet.
 func (a *App) serveRouteSheet(w http.ResponseWriter, r *http.Request) {
 	routeSheets.mu.RLock()
 	name := r.PathValue("file")
 	css, ok := routeSheets.files[name]
 	routeSheets.mu.RUnlock()
+	tag := `"` + name + `"`
 	if !ok {
-		http.NotFound(w, r)
-		return
+		sheet := appSheet()
+		if len(sheet.css) == 0 {
+			http.NotFound(w, r)
+			return
+		}
+		css, tag = sheet.css, sheet.tag
 	}
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
-	// The name has the hash of the content.
-	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-	a.serveFile(w, r, `"`+name+`"`, css, false)
+	w.Header().Set("Cache-Control", hashedCache(ok))
+	a.serveFile(w, r, tag, css, !ok)
 }

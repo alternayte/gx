@@ -115,17 +115,28 @@ func TestREQ_RTE_21_HashedRuntimeURLs(t *testing.T) {
 	if rec := fetch(app, "GET", app.RuntimeURL("island.js")); rec.Code != http.StatusOK {
 		t.Errorf("GET %s = %d", app.RuntimeURL("island.js"), rec.Code)
 	}
-	if rec := fetch(app, "GET", "/_gx/v/000000000000/gx.js"); rec.Code != http.StatusNotFound {
-		t.Errorf("a hash of a different build: status %d, want 404", rec.Code)
+	// A hash of a different build gets the file of this build, which the
+	// browser does not keep under that URL: in a rolling deploy a page of
+	// one replica asks a different replica for its files.
+	stale := func(app *gx.App, url, name string) {
+		t.Helper()
+		rec := fetch(app, "GET", url)
+		if rec.Code != http.StatusOK || rec.Header().Get("Cache-Control") != "no-cache" || rec.Body.String() != fetch(app, "GET", "/_gx/"+name).Body.String() {
+			t.Errorf("GET %s = %d, Cache-Control %q, want 200, no-cache and the %s of this build", url, rec.Code, rec.Header().Get("Cache-Control"), name)
+		}
+	}
+	stale(app, "/_gx/v/000000000000/gx.js", "gx.js")
+	if rec := fetch(app, "GET", "/_gx/v/000000000000/nofile.js"); rec.Code != http.StatusNotFound {
+		t.Errorf("a file that is not in the set: status %d, want 404", rec.Code)
 	}
 
 	next := cacheApp(t, gx.Config{Adapter: &otherRuntimeAdapter{}})
 	if next.RuntimeURL("gx.js") == gxURL {
 		t.Errorf("a changed runtime file keeps the hash %s", gxURL)
 	}
-	if rec := fetch(next, "GET", gxURL); rec.Code != http.StatusNotFound {
-		t.Errorf("the next build serves the hash of the build before: status %d", rec.Code)
-	}
+	// An open page of the build before imports island.js below its hash.
+	stale(next, gxURL, "gx.js")
+	stale(next, strings.Replace(gxURL, "gx.js", "island.js", 1), "island.js")
 }
 
 // TestREQ_RTE_21_OldRuntimeURL checks that the old URL of a runtime file
@@ -183,8 +194,12 @@ func TestREQ_STY_13_HashedAppStylesheet(t *testing.T) {
 	if again := fetch(app, "GET", "/_gx/app.css", "If-None-Match", tag); again.Code != http.StatusNotModified {
 		t.Errorf("a request with the tag: status %d, want 304", again.Code)
 	}
-	if rec := fetch(app, "GET", "/_gx/app.000000000000.css"); rec.Code != http.StatusNotFound {
-		t.Errorf("a hash of different content: status %d, want 404", rec.Code)
+	// The name of a different build gets the stylesheet of this build,
+	// which the browser does not keep under that name.
+	if rec := fetch(app, "GET", "/_gx/app.000000000000.css"); rec.Code != http.StatusOK || rec.Body.String() != string(css) ||
+		rec.Header().Get("Cache-Control") != "no-cache" {
+		t.Errorf("a hash of different content: status %d, body %q, Cache-Control %q, want 200, the stylesheet and no-cache",
+			rec.Code, rec.Body.String(), rec.Header().Get("Cache-Control"))
 	}
 	gx.SetStylesheet([]byte(".cache-rule{color:blue}"))
 	if gx.AppStylesheetURL() == url {

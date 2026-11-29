@@ -39,6 +39,14 @@ const topicsPath = "/_gx/topics"
 // the messages of a burst give one event for each topic.
 var topicWait = 250 * time.Millisecond
 
+// topicAfter starts the wait of a stream. The tests end it themselves.
+var topicAfter = time.After
+
+// topicBeat is the time between two comments of an idle stream. A proxy
+// or a load balancer can close a connection that is silent for longer, and
+// the comment shows the browser that the stream is alive.
+var topicBeat = 25 * time.Second
+
 // TopicKey returns the topic with the given key, signed by the server
 // (SI-17). A loader calls it for a viewer that can see the data of the
 // topic: the middleware of the group of the page ran before the loader. The
@@ -121,9 +129,14 @@ type topicHub struct {
 	topics map[string]*topicListeners
 }
 
+// topicListeners is the entry of one topic. ready closes when the bus
+// subscription of the first stream is done; err is its error, which each
+// stream that joined in that time gets too.
 type topicListeners struct {
 	streams map[*topicStream]bool
 	cancel  func()
+	ready   chan struct{}
+	err     error
 }
 
 func newTopicHub(bus Bus) *topicHub {
@@ -162,22 +175,28 @@ func (s *topicStream) take() []string {
 	return keys
 }
 
-// join adds a stream to the listeners of a topic.
+// join adds a stream to the listeners of a topic. The first stream of a
+// topic subscribes on the bus; a stream that joins while it subscribes
+// waits for the result. When the bus refuses, each of them gets the error,
+// and no stream stays with no subscription.
 func (h *topicHub) join(ctx context.Context, key string, s *topicStream) error {
 	h.mu.Lock()
 	if t := h.topics[key]; t != nil {
 		t.streams[s] = true
 		h.mu.Unlock()
-		return nil
+		<-t.ready
+		return t.err
 	}
-	t := &topicListeners{streams: map[*topicStream]bool{s: true}}
+	t := &topicListeners{streams: map[*topicStream]bool{s: true}, ready: make(chan struct{})}
 	h.topics[key] = t
 	h.mu.Unlock()
 	// The subscription outlives the request of the first stream.
 	cancel, err := h.bus.Subscribe(context.WithoutCancel(ctx), busTopic(key), func([]byte) { h.deliver(key) })
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	defer close(t.ready)
 	if err != nil {
+		t.err = err
 		if h.topics[key] == t {
 			delete(h.topics, key)
 		}
@@ -291,12 +310,20 @@ func (a *App) serveTopics(w http.ResponseWriter, r *http.Request) {
 	renew := time.NewTimer(time.Until(first) - roomKeyLife/2)
 	defer renew.Stop()
 	renewed := false
+	// An idle stream sends a comment, so no proxy closes it.
+	beat := time.NewTicker(topicBeat)
+	defer beat.Stop()
 	// wait runs from the first message of a burst to the events.
 	var wait <-chan time.Time
 	for {
 		select {
 		case <-r.Context().Done():
 			return
+		case <-beat.C:
+			if _, err := io.WriteString(w, ": beat\n\n"); err != nil {
+				return
+			}
+			flusher.Flush()
 		case <-renew.C:
 			if renewed || !time.Now().Before(first) {
 				return
@@ -313,7 +340,7 @@ func (a *App) serveTopics(w http.ResponseWriter, r *http.Request) {
 			renew.Reset(time.Until(first))
 		case <-stream.wake:
 			if wait == nil {
-				wait = time.After(topicWait)
+				wait = topicAfter(topicWait)
 			}
 		case <-wait:
 			wait = nil

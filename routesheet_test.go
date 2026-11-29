@@ -61,8 +61,17 @@ func TestREQ_STY_13_RouteStylesheet(t *testing.T) {
 	if file.Code != 200 || file.Body.String() != ".one{color:blue}" || !strings.Contains(file.Header().Get("Cache-Control"), "immutable") {
 		t.Errorf("the file: status %d, body %q, Cache-Control %q", file.Code, file.Body.String(), file.Header().Get("Cache-Control"))
 	}
+	// A name of a different build gets the app stylesheet of this build,
+	// which the browser does not keep under that name: in a rolling
+	// deploy a page of one replica asks a different replica.
+	if rec := get("/_gx/css/app.000000000000.css"); rec.Code != 200 || rec.Body.String() != ".all{color:red}.one{color:blue}" ||
+		rec.Header().Get("Cache-Control") != "no-cache" {
+		t.Errorf("a name of a different build: status %d, body %q, Cache-Control %q, want 200, the app stylesheet and no-cache",
+			rec.Code, rec.Body.String(), rec.Header().Get("Cache-Control"))
+	}
+	gx.SetStylesheet(nil)
 	if rec := get("/_gx/css/app.000000000000.css"); rec.Code != 404 {
-		t.Errorf("a name with no file: status %d, want 404", rec.Code)
+		t.Errorf("a name with no file and no app stylesheet: status %d, want 404", rec.Code)
 	}
 }
 

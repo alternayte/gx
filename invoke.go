@@ -54,11 +54,16 @@ type Invocation struct {
 }
 
 // Background reports whether no user makes the event of the invocation:
-// load, visible, interval and topic. The element of such an event gets no pending
-// mark and no guard. The element of every other event gets aria-busy while
-// its request is in flight, and sends no second request then, unless the
-// invocation is Concurrent.
+// load, visible, interval and topic. The element of such an event gets no
+// pending mark and no guard. The element of every other event gets
+// aria-busy while its request is in flight.
 func (inv Invocation) Background() bool { return onevent.Background(inv.Event) }
+
+// Guarded reports whether the element of the invocation sends no second
+// request while its request is in flight: the event is click, dblclick or
+// submit, and the invocation is not Concurrent. The request of each other
+// user event goes, and the newest answer wins.
+func (inv Invocation) Guarded() bool { return !inv.Concurrent && onevent.Guarded(inv.Event) }
 
 // Modifier is one event modifier of an Invocation. Value is the text in
 // its parentheses, for example "300ms" for debounce(300ms).

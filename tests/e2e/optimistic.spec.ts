@@ -98,3 +98,22 @@ test('REQ-ACT-18 a rule failure of a tampered signal shows an error toast and pu
   await page.waitForSelector('#gx-toaster [data-gx-toast][data-kind="error"]')
   expect((await page.textContent('#gx-toaster')) ?? '').toContain('at most 5')
 })
+
+test('REQ-ACT-18 a second click while the request is in flight changes no signal and sends no request', async () => {
+  let sent = 0
+  await page.route('**/basket/star', async (route) => {
+    sent++
+    await Bun.sleep(600)
+    await route.continue()
+  })
+  const answer = page.waitForResponse((res) => res.url().endsWith('/basket/star'))
+  await page.dblclick('#star-ok')
+  expect(await settle('1')).toEqual(['0', '1'])
+  await answer
+  await Bun.sleep(300)
+  expect(sent).toBe(1)
+  expect(await history()).toEqual(['0', '1'])
+  // The button works again after the answer.
+  await page.click('#star-ok')
+  expect(await settle('2')).toEqual(['0', '1', '2'])
+})

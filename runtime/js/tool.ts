@@ -58,6 +58,7 @@ const call = async (meta: Meta, input: unknown): Promise<unknown> => {
     headers: {
       'Content-Type': 'application/json',
       'Datastar-Request': 'true',
+      'Gx-Action': '1',
       Accept: 'text/event-stream',
       'Gx-CSRF': cookie('gx_csrf'),
       'Gx-Scope': el.getAttribute('data-gx-tool-scope') ?? '',

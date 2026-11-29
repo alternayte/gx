@@ -146,23 +146,27 @@ func TestREQ_ACT_08_HtmxOn(t *testing.T) {
 	old := gx.AdapterOf(nil)
 	defer gx.SetAdapter(old)
 	gx.SetAdapter(htmx.Adapter())
-	// A user event marks its element busy and drops a second event while
-	// its request is in flight; .concurrent keeps the mark only; a
-	// background event has neither (REQ-ACT-08).
-	const guard, mark = ` data-gx-busy="" hx-sync="this:drop"`, ` data-gx-busy=""`
+	// A user event marks its element busy. A click, a double click and a
+	// submit drop a second event while the request is in flight; each
+	// other user event and .concurrent keep the mark only, and htmx
+	// queues the newest request; a background event has neither
+	// (REQ-ACT-08).
+	const guard, mark = ` data-gx-action="" data-gx-busy="" hx-sync="this:drop"`, ` data-gx-action="" data-gx-busy=""`
 	for _, tc := range []struct{ spec, method, want string }{
 		{"click", "POST", `hx-post="/act" hx-trigger="click"` + guard},
 		{"click", "DELETE", `hx-delete="/act" hx-trigger="click"` + guard},
 		{"click.stop.once", "POST", `hx-post="/act" hx-trigger="click consume once"` + guard},
-		{"keydown.window", "POST", `hx-post="/act" hx-trigger="keydown from:window"` + guard},
-		{"input.debounce(300ms)", "POST", `hx-post="/act" hx-trigger="input delay:300ms"` + guard},
-		{"scroll.throttle(1s)", "POST", `hx-post="/act" hx-trigger="scroll throttle:1s"` + guard},
+		{"dblclick", "POST", `hx-post="/act" hx-trigger="dblclick"` + guard},
+		{"submit", "POST", `hx-post="/act" hx-trigger="submit"` + guard},
+		{"keydown.window", "POST", `hx-post="/act" hx-trigger="keydown from:window"` + mark},
+		{"input.debounce(300ms)", "POST", `hx-post="/act" hx-trigger="input delay:300ms"` + mark},
+		{"scroll.throttle(1s)", "POST", `hx-post="/act" hx-trigger="scroll throttle:1s"` + mark},
 		{"click.concurrent", "POST", `hx-post="/act" hx-trigger="click"` + mark},
 		{"click.once.concurrent", "POST", `hx-post="/act" hx-trigger="click once"` + mark},
-		{"load", "GET", `hx-get="/act" hx-trigger="load"`},
-		{"visible", "GET", `hx-get="/act" hx-trigger="intersect"`},
-		{"interval(5s)", "GET", `hx-get="/act" hx-trigger="every 5s"`},
-		{"topic", "POST", `hx-post="/act" hx-trigger="gx-topic"`},
+		{"load", "GET", `hx-get="/act" hx-trigger="load" data-gx-action=""`},
+		{"visible", "GET", `hx-get="/act" hx-trigger="intersect" data-gx-action=""`},
+		{"interval(5s)", "GET", `hx-get="/act" hx-trigger="every 5s" data-gx-action=""`},
+		{"topic", "POST", `hx-post="/act" hx-trigger="gx-topic" data-gx-action=""`},
 	} {
 		got := gx.String(gx.El("i", gx.Attrs{gx.On(tc.spec, tc.method, "/act", "")}))
 		if want := "<i " + tc.want + "></i>"; got != want {
@@ -190,7 +194,7 @@ func TestREQ_ACT_09_HtmxPage(t *testing.T) {
 		`<script defer src="/_gx/v/[0-9a-f]{12}/htmx\.js" data-gx-adapter="htmx"></script>`,
 		`<script defer src="/_gx/v/[0-9a-f]{12}/idiomorph\.js"></script>`,
 		`<script defer src="/_gx/v/[0-9a-f]{12}/gx-htmx\.js"></script>`,
-		`<button hx-post="/act" hx-trigger="click" data-gx-busy="" hx-sync="this:drop">Add</button>`,
+		`<button hx-post="/act" hx-trigger="click" data-gx-action="" data-gx-busy="" hx-sync="this:drop">Add</button>`,
 	} {
 		if !regexp.MustCompile(want).MatchString(body) {
 			t.Fatalf("page lacks %s:\n%s", want, body)

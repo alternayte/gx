@@ -4,10 +4,12 @@ import (
 	"bufio"
 	"context"
 	"encoding/base64"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -104,12 +106,27 @@ func noTopic(t *testing.T, ch <-chan topicEvent, within time.Duration) {
 	}
 }
 
+// nextWait returns the next wait that a topic stream starts.
+func nextWait(t *testing.T, waits <-chan gx.TopicWaitEnd) gx.TopicWaitEnd {
+	t.Helper()
+	select {
+	case w := <-waits:
+		return w
+	case <-time.After(10 * time.Second):
+		t.Fatal("no stream started its wait")
+		return gx.TopicWaitEnd{}
+	}
+}
+
 // TestREQ_ACT_22_PublishReachesAStream checks that a Publish from a
 // goroutine with no request reaches the stream of a page that listens to the
-// key, within the wait of the stream, and no stream of a different key. The
+// key after the wait of the stream, and no stream of a different key. The
 // stream goes through the compressing writer, and each event reaches the
-// page at once (REQ-ACT-22, REQ-RTE-21).
+// page at once (REQ-ACT-22, REQ-RTE-21). The test ends the wait itself, so
+// the load of the machine does not change the result.
 func TestREQ_ACT_22_PublishReachesAStream(t *testing.T) {
+	waits, restore := gx.HoldTopicWait()
+	defer restore()
 	app, srv := topicApp(t, nil)
 	status, one, res := openTopics(t, srv, topicToken("orders:1"), topicToken("stock"))
 	if status != http.StatusOK {
@@ -119,54 +136,176 @@ func TestREQ_ACT_22_PublishReachesAStream(t *testing.T) {
 		t.Error("the stream is not compressed: the client asked for gzip")
 	}
 	_, two, _ := openTopics(t, srv, topicToken("orders:2"))
-	start := time.Now()
 	go func() {
 		if err := app.Publish(context.Background(), "orders:1"); err != nil {
 			t.Error(err)
 		}
 	}()
-	ev := nextTopic(t, one, time.Second)
+	w := nextWait(t, waits)
+	if w.Wait != 250*time.Millisecond {
+		t.Errorf("the stream waits %v, want 250 ms", w.Wait)
+	}
+	select {
+	case ev := <-one:
+		t.Fatalf("the stream sent %+v before the end of its wait", ev)
+	default:
+	}
+	w.End <- time.Now()
+	ev := nextTopic(t, one, 10*time.Second)
 	if ev.name != "gx-topic" || ev.data != topicOf("orders:1") {
 		t.Fatalf("event = %+v, want gx-topic for orders:1", ev)
 	}
-	if since := time.Since(start); since < 200*time.Millisecond {
-		t.Errorf("the event came after %v, want the wait of 250 ms first", since)
-	}
 	noTopic(t, two, 400*time.Millisecond)
+	select {
+	case w := <-waits:
+		t.Fatalf("a second stream started a wait of %v: a different key woke it", w.Wait)
+	default:
+	}
 	noTopic(t, one, 100*time.Millisecond)
 }
 
 // TestREQ_ACT_22_BurstGivesOneEvent checks the coalescing of a stream: 100
-// Publish calls in 100 ms give one event for each topic that changed
-// (REQ-ACT-22).
+// Publish calls inside the wait of the stream give one event for each topic
+// that changed (REQ-ACT-22). The test ends the wait after the burst, so the
+// burst is inside it on a machine of each load. A last key after the events
+// shows that no second event of a topic came before it.
 func TestREQ_ACT_22_BurstGivesOneEvent(t *testing.T) {
+	waits, restore := gx.HoldTopicWait()
+	defer restore()
 	app, srv := topicApp(t, nil)
-	_, events, _ := openTopics(t, srv, topicToken("orders:1"), topicToken("stock"))
-	// The calls keep to the time of their place in the 100 ms, also
-	// when a sleep of the loop takes longer.
-	start := time.Now()
+	_, events, _ := openTopics(t, srv, topicToken("orders:1"), topicToken("stock"), topicToken("zz:last"))
 	for i := 0; i < 100; i++ {
 		_ = app.Publish(context.Background(), "orders:1")
 		if i == 50 {
 			_ = app.Publish(context.Background(), "stock")
 		}
-		time.Sleep(time.Until(start.Add(time.Duration(i+1) * time.Millisecond)))
 	}
-	if took := time.Since(start); took > 200*time.Millisecond {
-		t.Fatalf("the 100 calls took %v, want about 100 ms", took)
-	}
+	nextWait(t, waits).End <- time.Now()
 	got := map[string]int{}
-	deadline := time.After(time.Second)
-	for done := false; !done; {
+	for len(got) < 2 {
+		got[nextTopic(t, events, 10*time.Second).data]++
+	}
+	// End each later wait at once, then send the last key.
+	done := make(chan struct{})
+	defer close(done)
+	go func() {
+		for {
+			select {
+			case w := <-waits:
+				w.End <- time.Now()
+			case <-done:
+				return
+			}
+		}
+	}()
+	_ = app.Publish(context.Background(), "zz:last")
+	for got[topicOf("zz:last")] == 0 {
+		got[nextTopic(t, events, 10*time.Second).data]++
+	}
+	if got[topicOf("orders:1")] != 1 || got[topicOf("stock")] != 1 || len(got) != 3 {
+		t.Fatalf("events = %v, want one event for each topic", got)
+	}
+}
+
+// slowBus is a bus whose Subscribe waits for release and then fails.
+type slowBus struct {
+	release chan struct{}
+	calls   chan string
+}
+
+func (b *slowBus) Publish(context.Context, string, []byte) error { return nil }
+
+func (b *slowBus) Subscribe(_ context.Context, topic string, _ func([]byte)) (func(), error) {
+	b.calls <- topic
+	<-b.release
+	return nil, errors.New("the bus is down")
+}
+
+// TestREQ_ACT_22_RefusedSubscribeReachesEachStream checks that a stream that
+// joins a topic while the first stream of the topic subscribes on the bus
+// gets the error of that subscription too: it answers 503, and no stream
+// stays open with no subscription (REQ-ACT-22).
+func TestREQ_ACT_22_RefusedSubscribeReachesEachStream(t *testing.T) {
+	bus := &slowBus{release: make(chan struct{}), calls: make(chan string, 4)}
+	app, srv := topicApp(t, bus)
+	var once sync.Once
+	release := func() { once.Do(func() { close(bus.release) }) }
+	t.Cleanup(release)
+	statuses := make(chan int, 2)
+	// A stream stays open until the end of the test, so it stays in the
+	// topic.
+	open := func() {
+		res, err := http.Get(srv.URL + "/_gx/topics?t=" + url.QueryEscape(topicToken("orders:1")))
+		if err != nil {
+			statuses <- 0
+			return
+		}
+		t.Cleanup(func() { res.Body.Close() })
+		statuses <- res.StatusCode
+	}
+	go open()
+	<-bus.calls
+	go open()
+	deadline := time.Now().Add(10 * time.Second)
+	for app.TopicStreams("orders:1") < 2 {
+		if time.Now().After(deadline) {
+			t.Fatal("the second stream did not join the topic")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	release()
+	for i := 0; i < 2; i++ {
 		select {
-		case ev := <-events:
-			got[ev.data]++
-		case <-deadline:
-			done = true
+		case status := <-statuses:
+			if status != http.StatusServiceUnavailable {
+				t.Errorf("stream %d: status %d, want 503", i, status)
+			}
+		case <-time.After(10 * time.Second):
+			t.Fatalf("stream %d did not answer: it stays with no subscription", i)
 		}
 	}
-	if got[topicOf("orders:1")] != 1 || got[topicOf("stock")] != 1 || len(got) != 2 {
-		t.Fatalf("events = %v, want one event for each topic", got)
+	if extra := len(bus.calls); extra != 0 {
+		t.Errorf("the bus got %d more subscriptions, want one for the topic", extra)
+	}
+}
+
+// TestREQ_ACT_22_StreamSendsAHeartbeat checks that an idle topic stream
+// sends a comment at each beat, so that no proxy closes it (REQ-ACT-22).
+func TestREQ_ACT_22_StreamSendsAHeartbeat(t *testing.T) {
+	defer gx.SetTopicBeat(20 * time.Millisecond)()
+	_, srv := topicApp(t, nil)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	req, _ := http.NewRequestWithContext(ctx, "GET", srv.URL+"/_gx/topics?t="+url.QueryEscape(topicToken("orders:1")), nil)
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	lines := make(chan string, 16)
+	go func() {
+		reader := bufio.NewReader(res.Body)
+		for {
+			line, err := reader.ReadString('\n')
+			if err != nil {
+				close(lines)
+				return
+			}
+			lines <- strings.TrimRight(line, "\n")
+		}
+	}()
+	for beats := 0; beats < 2; {
+		select {
+		case line, ok := <-lines:
+			if !ok {
+				t.Fatal("the stream ended")
+			}
+			if line == ": beat" {
+				beats++
+			}
+		case <-time.After(10 * time.Second):
+			t.Fatal("the idle stream sent no beat")
+		}
 	}
 }
 

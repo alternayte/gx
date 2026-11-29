@@ -167,18 +167,19 @@ func (adapter) invoke(method, url, scope string, once bool) gx.Attr {
 		return gx.Attr{}
 	}
 	// The URL and the scope hold server values, such as an instance key.
-	// Each one is a JavaScript string literal with escapes (SI-05).
-	var opts []string
+	// Each one is a JavaScript string literal with escapes (SI-05). The
+	// header Gx-Action marks a request that Gx wrote: the runtime loads a
+	// page answer of such a request in full, and leaves the answer of a
+	// hand-written action to Datastar (REQ-ACT-09).
+	headers := "'Gx-Action': '1'"
 	if scope != "" {
-		opts = append(opts, "headers: {'Gx-Scope': "+jsString(scope)+"}")
+		headers += ", 'Gx-Scope': " + jsString(scope)
 	}
+	opts := []string{"headers: {" + headers + "}"}
 	if once {
 		opts = append(opts, "retryMaxCount: 0")
 	}
-	value := fn + "(" + jsString(url) + ")"
-	if len(opts) > 0 {
-		value = fn + "(" + jsString(url) + ", {" + strings.Join(opts, ", ") + "})"
-	}
+	value := fn + "(" + jsString(url) + ", {" + strings.Join(opts, ", ") + "})"
 	return gx.Attr{Key: "data-on:click", Value: value}
 }
 
@@ -216,15 +217,17 @@ func (a adapter) On(inv gx.Invocation) []gx.Attr {
 
 // pend returns the guard that starts the expression of a user event: the
 // runtime marks the element with aria-busy after 100 ms, and with a request
-// of the element in flight the guard is false, so the action does not run.
-// The runtime clears it on the datastar-fetch events finished and error. A
-// concurrent invocation gets the mark and no guard. A background event gets
-// neither.
+// of the element in flight the guard of a click, a double click or a submit
+// is false, so the action does not run. The runtime clears the mark on the
+// datastar-fetch event finished of the last request of the element. Each
+// other user event, and a concurrent invocation, gets the mark and no
+// guard: Datastar cancels the earlier request, and the newest wins. A
+// background event gets neither.
 func pend(inv gx.Invocation) string {
 	switch {
 	case inv.Background():
 		return ""
-	case inv.Concurrent:
+	case !inv.Guarded():
 		return "__gx.pend(el,1)&&"
 	}
 	return "__gx.pend(el)&&"

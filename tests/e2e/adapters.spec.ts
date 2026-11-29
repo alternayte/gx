@@ -533,4 +533,103 @@ for (const adapter of adapters) {
     await waitForText('#orders-value', String(value + 1), 1000)
     expect(problems).toEqual([])
   })
+
+  test(`REQ-ACT-22 ${adapter}: a stream that the server refused opens again after a wait, and the page pulls what it missed`, async () => {
+    problems = []
+    page = await browser.newPage()
+    const sent: number[] = []
+    // The first stream and the status request that follows get 503.
+    await page.route('**/_gx/topics?*', async (route) => {
+      sent.push(Date.now())
+      if (sent.length <= 2) await route.fulfill({ status: 503, body: 'down' })
+      else await route.continue()
+    })
+    await page.goto(urls[adapter] + '/orders/orders:3')
+    const runs = await number('#orders-runs')
+    await waitFor('the stream to open again', async () => sent.length >= 3, 8000)
+    // The module waits 1 s before it opens the stream again.
+    expect(sent[2] - sent[1]).toBeGreaterThanOrEqual(900)
+    await waitForText('#orders-runs', String(runs + 1))
+    await Bun.sleep(200)
+    const value = await number('#orders-value')
+    await publish('orders:3')
+    await waitForText('#orders-value', String(value + 1))
+    expect(problems.filter((p) => !p.includes('/_gx/topics'))).toEqual([])
+  })
+
+  test(`REQ-ACT-22 ${adapter}: a 403 of the stream makes the page pull one time and wait for new tokens`, async () => {
+    problems = []
+    page = await browser.newPage()
+    let sent = 0
+    await page.route('**/_gx/topics?*', async (route) => {
+      sent++
+      await route.fulfill({ status: 403, body: 'Forbidden' })
+    })
+    await page.goto(urls[adapter] + '/orders/orders:4')
+    const runs = await number('#orders-runs')
+    await waitForText('#orders-runs', String(runs + 1))
+    await Bun.sleep(2500)
+    // The stream and the status request; no stream again with the same
+    // tokens.
+    expect(sent).toBe(2)
+    expect(await number('#orders-runs')).toBe(runs + 1)
+    // New tokens on the page open the stream again.
+    await page.unroute('**/_gx/topics?*')
+    const seen = streams(page)
+    await page.evaluate(() => {
+      const el = document.querySelector('#orders')!
+      const [key, , sig] = (el.getAttribute('data-gx-topic') ?? '').split('.')
+      el.setAttribute('data-gx-topic', `${key}.1.${sig}`)
+    })
+    await waitStream(seen)
+    expect(problems.filter((p) => !p.includes('/_gx/topics'))).toEqual([])
+  })
+
+  test(`REQ-RTE-12 ${adapter}: a morph navigation that the server redirects shows the address of the page that answered`, async () => {
+    await open(adapter, '/')
+    await page.route('**/moved', (route) => route.fulfill({ status: 302, headers: { Location: '/about' } }))
+    await page.evaluate(() => {
+      const a = document.createElement('a')
+      a.id = 'moved'
+      a.href = '/moved#team'
+      a.textContent = 'Moved'
+      document.querySelector('#nav-about')!.after(a)
+      ;(window as unknown as { stay: boolean }).stay = true
+    })
+    await page.click('#moved')
+    await page.waitForSelector('#about')
+    const url = new URL(page.url())
+    expect(url.pathname + url.hash).toBe('/about#team')
+    expect(await page.evaluate(() => (window as unknown as { stay?: boolean }).stay)).toBe(true)
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-ACT-09 ${adapter}: a hand-written action that answers HTML keeps the swap of the adapter`, async () => {
+    await open(adapter, '/')
+    await page.route('**/hand*', (route) =>
+      route.fulfill({ status: 200, contentType: 'text/html', body: '<p id="hand">patched</p>' }),
+    )
+    await page.evaluate((adapter) => {
+      const p = document.createElement('p')
+      p.id = 'hand'
+      p.textContent = 'old'
+      const b = document.createElement('button')
+      b.id = 'hand-button'
+      b.textContent = 'Hand'
+      if (adapter === 'datastar') b.setAttribute('data-on:click', "@get('/hand')")
+      else {
+        b.setAttribute('hx-get', '/hand')
+        b.setAttribute('hx-target', '#hand')
+        b.setAttribute('hx-swap', 'outerHTML')
+      }
+      document.querySelector('#home')!.after(p, b)
+      ;(window as unknown as { htmx?: { process(el: Element): void } }).htmx?.process(b)
+      ;(window as unknown as { stay: boolean }).stay = true
+    }, adapter)
+    await page.click('#hand-button')
+    await waitForText('#hand', 'patched')
+    expect(new URL(page.url()).pathname).toBe('/')
+    expect(await page.evaluate(() => (window as unknown as { stay?: boolean }).stay)).toBe(true)
+    expect(problems).toEqual([])
+  })
 }

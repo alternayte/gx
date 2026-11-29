@@ -1,6 +1,7 @@
 package gx_test
 
 import (
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -97,6 +98,73 @@ func TestREQ_ACT_01_FlashToastAfterRedirect(t *testing.T) {
 		if cleared := flashCookieOf(rec); cleared == nil || cleared.MaxAge >= 0 {
 			t.Errorf("%s: cookie = %+v, want gx_flash cleared", name, cleared)
 		}
+	}
+}
+
+// TestREQ_ACT_01_FlashKeptOverARedirectHop checks that only a page that
+// shows the flash clears it: the 302 of a middleware (text/html, as
+// http.Redirect writes it), an error page and a page with no toaster keep
+// the cookie, so the toast shows on the page at the end of the hop.
+func TestREQ_ACT_01_FlashKeptOverARedirectHop(t *testing.T) {
+	app := gx.New(gx.Config{Adapter: &fakeAdapter{}, Secret: []byte("flash-test-secret")})
+	act := gx.Action(func(c *gx.Ctx, in actRoute) error {
+		c.Toast("Saved", gx.ToastSuccess)
+		return c.Redirect(gx.URL("/next"))
+	})
+	hop := func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			switch r.URL.Query().Get("hop") {
+			case "redirect":
+				http.Redirect(w, r, "/next", http.StatusFound)
+			case "plain":
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				_, _ = w.Write([]byte("<p>no toaster</p>"))
+			default:
+				next.ServeHTTP(w, r)
+			}
+		})
+	}
+	page := gx.Page(func(c *gx.Ctx, _ flashPageRoute) (struct{}, error) {
+		if c.R.URL.Query().Get("hop") == "fail" {
+			return struct{}{}, errors.New("broken")
+		}
+		return struct{}{}, nil
+	}, func(struct{}) gx.Node { return gx.El("main", nil, gx.Text("next"), gx.Toaster()) })
+	app.Errors(nil, nil, func(*gx.Ctx) gx.Node { return gx.El("main", nil, gx.Text("error"), gx.Toaster()) })
+	app.Group("/", act, hop, page)
+
+	req := httptest.NewRequest("POST", "/act", nil)
+	req.Header.Set("Sec-Fetch-Site", "same-origin")
+	req.Header.Set("Accept", "text/event-stream")
+	req.Header.Set("Datastar-Request", "true")
+	rec := httptest.NewRecorder()
+	app.ServeHTTP(rec, req)
+	c := flashCookieOf(rec)
+	if c == nil {
+		t.Fatal("the action answer sets no gx_flash cookie")
+	}
+	get := func(path string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest("GET", path, nil)
+		req.AddCookie(&http.Cookie{Name: "gx_flash", Value: c.Value})
+		rec := httptest.NewRecorder()
+		app.ServeHTTP(rec, req)
+		return rec
+	}
+	for _, path := range []string{"/next?hop=redirect", "/next?hop=plain", "/next?hop=fail"} {
+		rec := get(path)
+		if path == "/next?hop=redirect" && (rec.Code != http.StatusFound || !strings.Contains(rec.Header().Get("Content-Type"), "text/html")) {
+			t.Fatalf("%s = %d, %q, want a 302 with text/html", path, rec.Code, rec.Header().Get("Content-Type"))
+		}
+		if cleared := flashCookieOf(rec); cleared != nil {
+			t.Errorf("%s (status %d) clears the flash: %+v", path, rec.Code, cleared)
+		}
+	}
+	next := get("/next")
+	if body := next.Body.String(); !strings.Contains(body, "Saved") {
+		t.Fatalf("the page at the end of the hop lacks the toast:\n%s", body)
+	}
+	if cleared := flashCookieOf(next); cleared == nil || cleared.MaxAge >= 0 {
+		t.Fatalf("the page that shows the toast: cookie = %+v, want gx_flash cleared", cleared)
 	}
 }
 

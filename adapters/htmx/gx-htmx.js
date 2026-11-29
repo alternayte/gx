@@ -29,9 +29,13 @@
 
   // An answer that is a page and not patches loads in full: the request
   // followed a redirect, for example of a middleware to a sign-in page, or
-  // the answer is HTML that the adapter did not write (REQ-ACT-09).
+  // the answer is HTML that the adapter did not write (REQ-ACT-09). The rule
+  // is for an element that Gx wrote: an on: action (data-gx-action) and the
+  // action of a toast. A hand-written hx- element keeps the swap of htmx.
   document.addEventListener('htmx:beforeSwap', function (e) {
     var xhr = e.detail.xhr
+    var elt = e.detail.elt
+    if (!elt || !elt.matches || !elt.matches('[data-gx-action],[data-gx-toast] [data-gx-close]')) return
     if (!xhr || xhr.status >= 300 || xhr.getResponseHeader('Gx-Answer') === 'patches') return
     var info = e.detail.pathInfo
     var sent = new URL(info.finalRequestPath || info.requestPath, location.href).href

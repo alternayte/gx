@@ -3,6 +3,7 @@
 // bundler for the core runtime.
 import { installCSRF, loadHeader } from './csrf'
 import { keep, type Kept } from './optimistic'
+import { held, pend, settle } from './pend'
 import { share, type Deps, type Values } from './room'
 //
 // It owns the parts an adapter does not: active links (REQ-RTE-13), the dev
@@ -26,8 +27,15 @@ export const gx = {
   apply: (res: Response): Promise<void> => applyAnswer(res),
   // keep saves the values of the signals that an optimistic directive
   // changes. The runtime puts them back when the action fails
-  // (REQ-ACT-18).
-  keep: (parts: Kept[]): void => keep(parts),
+  // (REQ-ACT-18). It is false while a guarded request of the element is in
+  // flight: the directive then changes nothing, as the action does not run.
+  // A page of an earlier build passes the values only.
+  keep: (el: Element | Kept[], parts?: Kept[]): boolean => {
+    if (!parts) parts = el as Kept[]
+    else if (held(el as Element)) return false
+    keep(parts)
+    return true
+  },
   // share gives the values of the shared signals of a component to its
   // room (REQ-ACT-21).
   share: (el: Element, values: Values): void => share(el, values, roomDeps),
@@ -36,20 +44,11 @@ export const gx = {
   active: (): void => updateActive(),
   // pend starts the expression of an on: action of a user event
   // (REQ-ACT-08). It marks the element busy, and it is false while a
-  // request of the element is in flight, so the action does not run a
-  // second time. A concurrent element passes many: it always runs.
-  pend: (el: Element, many?: number): boolean => {
-    const p = pending.get(el)
-    if (p && !many) return false
-    if (p) p.n++
-    else pending.set(el, { n: 1, done: busy(el) })
-    return true
-  },
+  // request of the element is in flight, so a click does not run a second
+  // time. A concurrent element and an event such as input pass many: it
+  // always runs.
+  pend: (el: Element, many?: number): boolean => pend(el, !!many, busy),
 }
-
-// pending holds the elements of on: actions with a request in flight: the
-// number of requests and the function that clears the mark (REQ-ACT-08).
-const pending = new WeakMap<Element, { n: number; done: () => void }>()
 
 ;(globalThis as { __gx?: typeof gx }).__gx = gx
 
@@ -600,6 +599,7 @@ const validateField = async (el: HTMLInputElement | HTMLSelectElement | HTMLText
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       'Datastar-Request': 'true',
+      'Gx-Action': '1',
       Accept: 'text/event-stream',
       'Gx-CSRF': token,
     },
@@ -678,6 +678,7 @@ const sendForm = async (form: HTMLFormElement, submitter: HTMLElement | null): P
   const action = submitter?.getAttribute('formaction') ?? form.action
   const headers: Record<string, string> = {
     'Datastar-Request': 'true',
+    'Gx-Action': '1',
     Accept: 'text/event-stream',
     'Gx-CSRF': token,
   }
@@ -712,16 +713,11 @@ const sendForm = async (form: HTMLFormElement, submitter: HTMLElement | null): P
 ;(gx as typeof gx & { mergeHead?: typeof mergeHead }).mergeHead = mergeHead
 
 if (typeof document !== 'undefined') {
-  // Datastar 1.0.4 sends the datastar-fetch event finished at the end of
-  // each request of an element, and error before it for an error status.
-  // The element of an on: action is then free again (REQ-ACT-08).
+  // The element of an on: action is free again after its last request
+  // (REQ-ACT-08).
   document.addEventListener('datastar-fetch', (e) => {
     const { type, el } = (e as CustomEvent<{ type: string; el: Element }>).detail
-    const p = pending.get(el)
-    if (p && (type === 'error' || (type === 'finished' && !--p.n))) {
-      pending.delete(el)
-      p.done()
-    }
+    settle(type, el)
   })
   document.addEventListener('submit', (e) => {
     if (!adapterPresent()) return

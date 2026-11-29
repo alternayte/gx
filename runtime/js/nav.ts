@@ -249,8 +249,11 @@ const run = async (url: string, push: boolean, keep: boolean, signal: AbortSigna
     if (signal.aborted) return
     if (keep) window.scrollTo(left, top)
     if (push) {
-      history.pushState({ gx: true }, '', url)
-      shown = pageOf(url)
+      // After a redirect the address is the page that answered, with the
+      // fragment of the link.
+      const to = res.redirected ? pageOf(res.url) + new URL(url, location.href).hash : url
+      history.pushState({ gx: true }, '', to)
+      shown = pageOf(to)
     }
     core.active()
     if (keep) return
