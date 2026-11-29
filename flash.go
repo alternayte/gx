@@ -148,8 +148,13 @@ func clearFlash(h http.Header, r *http.Request) {
 	h.Add("Set-Cookie", c.String())
 }
 
-// flashNode renders the toasts of the flash of the request inside
-// gx.Toaster.
+// FlashToasts renders the toasts that a handler queued with the redirect to
+// this page (REQ-ACT-01). gx.Toaster holds it; a toaster component of the
+// app puts it inside its own region. It renders nothing on a page with no
+// flash.
+func FlashToasts() Node { return flashNode{} }
+
+// flashNode renders the toasts of the flash of the request.
 type flashNode struct{}
 
 func (flashNode) node() {}

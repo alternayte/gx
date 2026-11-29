@@ -61,12 +61,13 @@ props {
   // Class adds classes to the root element.
   Class    string = ""
   // Children is the toasts the toaster holds at render. Nil renders an empty toaster.
+  // The toaster also holds the toasts that a handler queued with the redirect to this page.
   Children gx.Node = nil
   // Attrs adds HTML attributes to the root element.
   Attrs    gx.Attrs = nil
 }
 
-<div id="gx-toaster" role="region" aria-label="Notifications" aria-live="polite" data-gx-toaster class={gx.Cx("fixed right-4 bottom-4 z-50 flex w-[356px] max-w-[calc(100vw-2rem)] flex-col gap-3", p.Class)} {...p.Attrs}>{p.Children}</div>
+<div id="gx-toaster" role="region" aria-label="Notifications" aria-live="polite" data-gx-toaster class={gx.Cx("fixed right-4 bottom-4 z-50 flex w-[356px] max-w-[calc(100vw-2rem)] flex-col gap-3", p.Class)} {...p.Attrs}>{p.Children}{gx.FlashToasts()}</div>
 ```
 
 ```gx title="ui/toast/Toast.gx"
@@ -439,7 +440,7 @@ A tag sets a prop by its name with a lower-case first letter: `Class` is `class`
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `Class` | `string` | `""` | Class adds classes to the root element. |
-| `Children` | `gx.Node` | `nil` | Children is the toasts the toaster holds at render. Nil renders an empty toaster. |
+| `Children` | `gx.Node` | `nil` | Children is the toasts the toaster holds at render. Nil renders an empty toaster. The toaster also holds the toasts that a handler queued with the redirect to this page. |
 | `Attrs` | `gx.Attrs` | `nil` | Attrs adds HTML attributes to the root element. |
 
 ## Do and do not

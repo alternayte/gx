@@ -192,7 +192,7 @@ func Toaster() Node {
 		{Key: "aria-label", Value: "Notifications"},
 		{Key: "aria-live", Value: "polite"},
 		{Key: "data-gx-toaster", Value: ""},
-	}, flashNode{})
+	}, FlashToasts())
 }
 
 type toastKey struct{}

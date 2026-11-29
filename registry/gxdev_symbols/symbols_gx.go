@@ -200,6 +200,7 @@ func Packages() []gx.DevPackage {
 				"FieldErrorNode":        reflect.ValueOf(gx.FieldErrorNode),
 				"FieldID":               reflect.ValueOf(gx.FieldID),
 				"FieldNames":            reflect.ValueOf(gx.FieldNames),
+				"FlashToasts":           reflect.ValueOf(gx.FlashToasts),
 				"Forbidden":             reflect.ValueOf(gx.Forbidden),
 				"FormIndexes":           reflect.ValueOf(gx.FormIndexes),
 				"FormText":              reflect.ValueOf(gx.FormText),

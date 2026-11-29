@@ -9033,7 +9033,7 @@
           "type": "gx.Node",
           "required": false,
           "default": "nil",
-          "doc": "Children is the toasts the toaster holds at render. Nil renders an empty toaster."
+          "doc": "Children is the toasts the toaster holds at render. Nil renders an empty toaster.\nThe toaster also holds the toasts that a handler queued with the redirect to this page."
         },
         {
           "name": "Attrs",

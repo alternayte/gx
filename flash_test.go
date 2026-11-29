@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/alternayte/gx"
+	"github.com/alternayte/gx/registry/toast"
 )
 
 type flashPageRoute struct{}
@@ -119,5 +120,39 @@ func TestREQ_FRM_05_FlashToastAfterNoJSRedirect(t *testing.T) {
 	}
 	if c := flashCookieOf(rec); c == nil || c.Value == "" {
 		t.Fatalf("no-JS submit sets no gx_flash cookie")
+	}
+}
+
+// TestREQ_ACT_01_FlashToastInRegistryToaster checks that the registry
+// toaster shows the toasts of a flash, as gx.Toaster does: both render
+// gx.FlashToasts. Most apps use the registry toaster.
+func TestREQ_ACT_01_FlashToastInRegistryToaster(t *testing.T) {
+	a := &fakeAdapter{}
+	app := gx.New(gx.Config{Adapter: a})
+	act := gx.Action(func(c *gx.Ctx, in actRoute) error {
+		c.Toast("Saved", gx.ToastSuccess)
+		return c.Redirect(gx.URL("/next"))
+	})
+	page := gx.Page(func(*gx.Ctx, flashPageRoute) (struct{}, error) { return struct{}{}, nil },
+		func(struct{}) gx.Node { return gx.El("main", nil, toast.Toaster(toast.ToasterProps{})) })
+	app.Group("/", gx.Collect(act, page))
+	req := httptest.NewRequest("POST", "/act", nil)
+	req.Header.Set("Sec-Fetch-Site", "same-origin")
+	req.Header.Set("Accept", "text/event-stream")
+	req.Header.Set("Datastar-Request", "true")
+	rec := httptest.NewRecorder()
+	app.ServeHTTP(rec, req)
+	c := flashCookieOf(rec)
+	if c == nil {
+		t.Fatal("the action answer sets no gx_flash cookie")
+	}
+	next := httptest.NewRequest("GET", "/next", nil)
+	next.AddCookie(c)
+	page2 := httptest.NewRecorder()
+	app.ServeHTTP(page2, next)
+	body := page2.Body.String()
+	at := strings.Index(body, `id="gx-toaster"`)
+	if at < 0 || !strings.Contains(body[at:], `data-kind="success"`) || !strings.Contains(body[at:], "Saved") {
+		t.Fatalf("the registry toaster lacks the toast of the flash:\n%s", body)
 	}
 }

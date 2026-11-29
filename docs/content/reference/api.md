@@ -2047,6 +2047,14 @@ func FieldErrorNode(fieldID, message string) Node
 
 FieldErrorNode renders the error element of one field. Field components render the same element so a live validation patch morphs it.
 
+#### func FlashToasts
+
+```go
+func FlashToasts() Node
+```
+
+FlashToasts renders the toasts that a handler queued with the redirect to this page. gx.Toaster holds it; a toaster component of the app puts it inside its own region. It renders nothing on a page with no flash.
+
 #### func Frag
 
 ```go

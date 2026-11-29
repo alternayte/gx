@@ -7,8 +7,8 @@
     {
       "path": "Toaster.gx",
       "target": "ui/toast/Toaster.gx",
-      "content": "package toast\n\nprops {\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the toasts the toaster holds at render. Nil renders an empty toaster.\n  Children gx.Node = nil\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003cdiv id=\"gx-toaster\" role=\"region\" aria-label=\"Notifications\" aria-live=\"polite\" data-gx-toaster class={gx.Cx(\"fixed right-4 bottom-4 z-50 flex w-[356px] max-w-[calc(100vw-2rem)] flex-col gap-3\", p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/div\u003e\n",
-      "sha256": "c05a3994b8653a9b1f1eb153ee26c84ec0cdec4a8c3f7a2f14d0c78b1b2b7c2e"
+      "content": "package toast\n\nprops {\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the toasts the toaster holds at render. Nil renders an empty toaster.\n  // The toaster also holds the toasts that a handler queued with the redirect to this page.\n  Children gx.Node = nil\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003cdiv id=\"gx-toaster\" role=\"region\" aria-label=\"Notifications\" aria-live=\"polite\" data-gx-toaster class={gx.Cx(\"fixed right-4 bottom-4 z-50 flex w-[356px] max-w-[calc(100vw-2rem)] flex-col gap-3\", p.Class)} {...p.Attrs}\u003e{p.Children}{gx.FlashToasts()}\u003c/div\u003e\n",
+      "sha256": "5c2dfd674dbfa904646a52884f5760dbc190dc2369351e8283a2a32b2aef5132"
     },
     {
       "path": "Toast.gx",
