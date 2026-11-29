@@ -23,9 +23,11 @@ runtime:
     bun build runtime/js/widget-element.ts --outfile internal/widgetelement/element.js --target browser --minify
 
 # Drive the real app in a real browser. The repo's own gate only (G3).
-e2e:
+# With no arguments it runs every spec file; see tests/e2e/run.sh for the
+# arguments that the CI shards give.
+e2e *specs:
     cd tests/e2e && bun install --frozen-lockfile
-    bash tests/e2e/run.sh
+    bash tests/e2e/run.sh {{specs}}
 
 # Visual parity against the dev-only shadcn reference (REQ-REG-08).
 parity:
@@ -48,11 +50,10 @@ vet:
 # The MCP tools start Chrome under deadlines, so their package is in this group.
 # The time budgets (NFR-02, NFR-06, NFR-11, REQ-DEV-11) are timings on a quiet
 # machine, so their packages run first, one at a time; the full run then takes
-# their results from the cache.
+# their results from the cache. internal/build/slowtests writes the output of
+# the failed tests and lists the 25 slowest tests; it fails when a test fails.
 test:
-    go test -timeout 40m -p 1 ./internal/devserver ./internal/lsp ./internal/exporter ./internal/mcpserver
-    go test -timeout 40m ./...
-    cd docs && go test -timeout 40m ./...
+    { go test -json -timeout 40m -p 1 ./internal/devserver ./internal/lsp ./internal/exporter ./internal/mcpserver && go test -json -timeout 40m ./... && (cd docs && go test -json -timeout 40m ./...); } | go run ./internal/build/slowtests -n 25
 
 # The fast packages, for the platform jobs of CI. The packages left out build
 # many apps or start Chrome; the gate runs them.

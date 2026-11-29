@@ -7,7 +7,7 @@ import { launchBrowser, startShop, type Shop } from './harness'
 
 const axeSource = readFileSync(new URL('./node_modules/axe-core/axe.min.js', import.meta.url), 'utf8')
 
-type AxeNode = { target: string[] }
+type AxeNode = { target: string[]; fixture: string }
 type AxeViolation = { id: string; impact: string | null; help: string; nodes: AxeNode[] }
 
 let shop: Shop
@@ -56,19 +56,38 @@ afterEach(async () => {
   }
 })
 
-// audit runs axe on every registry fixture section and returns the serious
-// and critical findings. The gallery chrome and the shop's own missing
-// sections stay out of the audit.
+// audit runs axe once over every registry fixture section and returns the
+// serious and critical findings. The gallery chrome and the shop's own
+// missing sections stay out of the audit. One run over all sections finds
+// what one run per section finds: a rule that compares nodes, such as
+// duplicate ids or frame titles, compares them over all sections at once.
+// Each node names the fixture section that holds it.
 async function audit(): Promise<AxeViolation[]> {
   const violations = await page.evaluate(async () => {
-    const axe = (window as unknown as { axe: { run: (ctx: Element) => Promise<{ violations: unknown[] }> } }).axe
+    type Found = { target: string[]; element?: Element; fixture?: string }
+    type Result = { violations: { nodes: Found[] }[] }
+    const axe = (window as unknown as { axe: { run: (ctx: unknown, opts: unknown) => Promise<Result> } }).axe
     const sections = [...document.querySelectorAll('section.fixture:not(.missing)[data-package*="/ui/"]')]
-    const out: unknown[] = []
-    for (const section of sections) {
-      const result = await axe.run(section)
-      out.push(...result.violations)
+    if (sections.length === 0) throw new Error('the gallery has no registry fixture sections')
+    const result = await axe.run({ include: sections }, { elementRef: true, resultTypes: ['violations'] })
+    // fixtureOf walks out of shadow roots to the fixture section.
+    const fixtureOf = (el: Element | undefined): string => {
+      let at: Element | null = el ?? null
+      while (at) {
+        const section = at.closest('section[data-fixture]')
+        if (section) return section.getAttribute('data-fixture') ?? '?'
+        const root = at.getRootNode()
+        at = root instanceof ShadowRoot ? root.host : null
+      }
+      return '?'
     }
-    return out
+    for (const v of result.violations) {
+      for (const n of v.nodes) {
+        n.fixture = fixtureOf(n.element)
+        delete n.element
+      }
+    }
+    return result.violations
   })
   return (violations as AxeViolation[]).filter((v) => v.impact === 'serious' || v.impact === 'critical')
 }
@@ -77,7 +96,7 @@ async function audit(): Promise<AxeViolation[]> {
 function report(violations: AxeViolation[]): string {
   return violations
     .map((v) => {
-      const nodes = v.nodes.map((n) => n.target.join(' ')).join('\n    ')
+      const nodes = v.nodes.map((n) => `${n.fixture}: ${n.target.join(' ')}`).join('\n    ')
       return `${v.id} (${v.impact}): ${v.help}\n    ${nodes}`
     })
     .join('\n')

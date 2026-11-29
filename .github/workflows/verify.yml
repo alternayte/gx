@@ -1,9 +1,14 @@
 name: verify
 
+# A release tag needs every job of this workflow green on the release commit:
+# verify (the Go gate), each e2e shard, each platform job and no-node.
+# `gh workflow run verify --ref <branch>` runs the workflow on a branch.
+
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 # A new push stops the run of the older commit.
 concurrency:
@@ -11,9 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The gate: build, vet, runtime, every test, the checks and the browser
-  # suite, on one platform with the latest Go. A release tag needs this job
-  # green.
+  # The Go gate: build, vet, runtime, every Go test and the checks, on one
+  # platform with the latest Go. The test step lists the slowest tests.
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -28,7 +32,29 @@ jobs:
       # headless Chrome with its sandbox on, so the runner allows them.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: just build vet runtime test checks
-      - run: just e2e
+
+  # The browser suite, in parallel with the Go gate. Each shard runs its
+  # spec files one after another, each in its own process (tests/e2e/run.sh).
+  # The last shard runs every spec file that no other shard names, so a new
+  # spec file always runs.
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 1
+            specs: ""
+    name: e2e (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - uses: extractions/setup-just@v2
+      - uses: oven-sh/setup-bun@v2
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: just e2e ${{ matrix.specs }}
 
   # The other platforms and the older Go release build everything and run
   # the fast packages. They find path, line-ending and executable-name
