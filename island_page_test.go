@@ -3,6 +3,7 @@ package gx_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -17,7 +18,7 @@ func TestREQ_ISL_04_PageWithIslandLoadsTheLoader(t *testing.T) {
 	}
 	for name, adapter := range map[string]gx.Adapter{"no adapter": nil, "adapter": &nfr04Adapter{}} {
 		body := servePage(t, adapter, view)
-		if !strings.Contains(body, `<script type="module" src="/_gx/island.js"></script>`) {
+		if !regexp.MustCompile(`<script type="module" src="/_gx/v/[0-9a-f]{12}/island\.js"></script>`).MatchString(body) {
 			t.Fatalf("%s: the page does not load the island loader:\n%s", name, body)
 		}
 		if n := strings.Count(body, "<script"); n != 1 {

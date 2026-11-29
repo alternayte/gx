@@ -405,7 +405,7 @@ const mergeHead = (payload: string): void => {
   let head: {
     title?: string
     meta?: { name?: string; property?: string; content?: string }[]
-    links?: { rel?: string; href?: string }[]
+    links?: { rel?: string; href?: string; as?: string; type?: string; crossOrigin?: string }[]
   }
   try {
     head = JSON.parse(payload)
@@ -424,15 +424,27 @@ const mergeHead = (payload: string): void => {
     }
     el.setAttribute('content', m.content ?? '')
   }
+  // A link merges by rel and href; a page has one canonical and one
+  // manifest link, so those merge by rel (REQ-RTE-11).
   for (const l of head.links ?? []) {
-    const selector = `link[rel="${l.rel}"]`
-    let el = document.head.querySelector(selector)
+    const one = l.rel === 'canonical' || l.rel === 'manifest'
+    let el = [...document.head.querySelectorAll('link')].find(
+      (e) => e.getAttribute('rel') === l.rel && (one || e.getAttribute('href') === l.href),
+    )
     if (!el) {
       el = document.createElement('link')
-      el.setAttribute('rel', l.rel ?? '')
       document.head.append(el)
     }
-    el.setAttribute('href', l.href ?? '')
+    for (const [k, v] of [
+      ['rel', l.rel],
+      ['href', l.href],
+      ['as', l.as],
+      ['type', l.type],
+      ['crossorigin', l.crossOrigin],
+    ] as [string, string | undefined][]) {
+      if (v) el.setAttribute(k, v)
+      else el.removeAttribute(k)
+    }
   }
 }
 

@@ -54,7 +54,7 @@ func TestREQ_DEV_13_Budgets(t *testing.T) {
 			t.Errorf("the files are not in order of size: %v", home.Files)
 		}
 	}
-	if sum != home.Bytes || !strings.Contains(names, "/_gx/gx.") || !strings.Contains(names, "datastar") {
+	if sum != home.Bytes || !strings.Contains(names, "/gx.js") || !strings.Contains(names, "datastar") {
 		t.Errorf("the files %q sum to %d, want the runtime and the adapter with the sum %d", names, sum, home.Bytes)
 	}
 	if msg := home.String(); !strings.Contains(msg, "GET /") || !strings.Contains(msg, "its budget is 2000") || !strings.Contains(msg, home.Files[0].URL) {

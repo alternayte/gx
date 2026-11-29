@@ -29,8 +29,10 @@ type ModelContext = {
 const modelContext = (): ModelContext | undefined =>
   (document as { modelContext?: ModelContext }).modelContext ?? (navigator as { modelContext?: ModelContext }).modelContext
 
-// The address of the tool routes of the app, next to this file.
-const base = new URL('./tools/', import.meta.url).href
+// The address of the tool routes of the app: /_gx/tools/ of the base path of
+// this file. The file can be below the hash of the runtime set,
+// /_gx/v/<hash>/tool.js, or at its old URL /_gx/tool.js (REQ-RTE-21).
+const base = new URL('./tools/', import.meta.url).href.replace(/\/v\/[^/]+\/tools\/$/, '/tools/')
 
 // live holds each registered tool, with the signal that takes it out.
 const live = new Map<string, AbortController>()

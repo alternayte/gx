@@ -12,6 +12,8 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx"
 	"github.com/alternayte/gx/internal/compiler"
 )
@@ -31,7 +33,8 @@ func repoRoot(t *testing.T) string {
 func writeModule(t *testing.T, dir string, files map[string]string) {
 	t.Helper()
 	all := map[string]string{
-		"go.mod": "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repoRoot(t)) + "\n",
+		"go.mod": modtest.GoMod(repoRoot(t)),
+		"go.sum": modtest.GoSum(repoRoot(t)),
 	}
 	for rel, content := range files {
 		all[rel] = content

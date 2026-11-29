@@ -278,8 +278,11 @@ func writeAssets(ctx context.Context, base, out string, assets []string) (assetN
 		}
 		target := asset
 		// An island file has the hash of its content in its name, and the
-		// files of the bundle import each other by name (REQ-ISL-03).
-		if i := strings.LastIndex(asset, "/_gx/"); i >= 0 && !strings.Contains(asset, "/_gx/islands/") {
+		// files of the bundle import each other by name (REQ-ISL-03). A
+		// runtime file is below the hash of the runtime set, and the app
+		// stylesheet has the hash in its name: the pages name them so
+		// (REQ-RTE-21).
+		if i := strings.LastIndex(asset, "/_gx/"); i >= 0 && !hasHash(asset) {
 			sum := sha256.Sum256(body)
 			ext := filepath.Ext(asset)
 			target = strings.TrimSuffix(asset, ext) + "." + hex.EncodeToString(sum[:])[:8] + ext
@@ -294,6 +297,14 @@ func writeAssets(ctx context.Context, base, out string, assets []string) (assetN
 		}
 	}
 	return names, nil
+}
+
+// hashedName matches the name of a file that holds the hash of its content.
+var hashedName = regexp.MustCompile(`\.[0-9a-f]{12}\.(css|js)$`)
+
+// hasHash reports whether the URL of a Gx asset changes with its content.
+func hasHash(asset string) bool {
+	return strings.Contains(asset, "/_gx/islands/") || strings.Contains(asset, "/_gx/v/") || hashedName.MatchString(asset)
 }
 
 // fetchManifest reads the dev-only export listing.

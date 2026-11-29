@@ -46,7 +46,7 @@ func (a *App) pageLinks(needs *runtimeNeeds) []string {
 		}
 	}
 	if needs.theme && needs.shell != nil {
-		walk(themeRuntime())
+		walk(a.themeRuntime())
 	}
 	for _, n := range a.scriptNodes(needs) {
 		walk(n)

@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/internal/compiler"
 	"github.com/alternayte/gx/internal/widgetpkg"
 )
@@ -30,7 +32,8 @@ func scratchModule(t *testing.T, files map[string]string) string {
 		dir = resolved
 	}
 	all := map[string]string{
-		"go.mod": "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repoRoot(t)) + "\n",
+		"go.mod": modtest.GoMod(repoRoot(t)),
+		"go.sum": modtest.GoSum(repoRoot(t)),
 	}
 	for rel, content := range files {
 		all[rel] = content

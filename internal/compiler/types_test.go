@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/internal/compiler"
 )
 
@@ -18,7 +20,7 @@ func moduleWithGx(t *testing.T) string {
 		t.Fatal("runtime.Caller failed")
 	}
 	repo := filepath.Clean(filepath.Join(filepath.Dir(file), "..", ".."))
-	return "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repo) + "\n"
+	return modtest.GoMod(repo)
 }
 
 func TestREQ_AUT_04_TypeErrorPosition(t *testing.T) {

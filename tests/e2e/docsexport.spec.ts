@@ -66,12 +66,19 @@ test('REQ-EXP-01 the docs site exports every page, with hashed assets and 404.ht
   for (const file of ['index.html', '404.html', 'components/index.html', 'components/button/index.html']) {
     expect(existsSync(join(dist, file))).toBe(true)
   }
+  // The runtime is below one hash of the runtime set, and the stylesheet
+  // has the hash of its content in its name (REQ-RTE-21).
   const assets = readdirSync(join(dist, '_gx'))
-  expect(assets.length).toBeGreaterThan(3)
   for (const name of assets) {
-    if (name === 'islands') continue
-    expect(name).toMatch(/^[a-z]+\.[0-9a-f]{8}\.(js|css)$/)
+    if (name === 'islands' || name === 'v') continue
+    expect(name).toMatch(/^app\.[0-9a-f]{12}\.css$/)
   }
+  const hashes = readdirSync(join(dist, '_gx', 'v'))
+  expect(hashes.length).toBe(1)
+  expect(hashes[0]).toMatch(/^[0-9a-f]{12}$/)
+  const runtime = readdirSync(join(dist, '_gx', 'v', hashes[0]!))
+  expect(runtime.length).toBeGreaterThan(3)
+  for (const name of runtime) expect(name).toMatch(/^[a-z-]+\.js$/)
   // The files of the island bundle keep the names of the bundler, which
   // hold a content hash too (REQ-ISL-03).
   const islandFiles = readdirSync(join(dist, '_gx', 'islands'), { recursive: true }).map(String).filter((f) => f.endsWith('.js'))
@@ -86,10 +93,10 @@ test('REQ-EXP-01 the docs site exports every page, with hashed assets and 404.ht
   const sheets = await page.evaluate(() =>
     Array.from(document.querySelectorAll('link[rel="stylesheet"]'), (l) => (l as HTMLLinkElement).href),
   )
-  expect(sheets.some((href) => /\/_gx\/app\.[0-9a-f]{8}\.css$/.test(href))).toBe(true)
+  expect(sheets.some((href) => /\/_gx\/app\.[0-9a-f]{12}\.css$/.test(href))).toBe(true)
   expect(await page.evaluate(() => document.styleSheets.length)).toBeGreaterThan(0)
   const scripts = await page.evaluate(() => Array.from(document.scripts, (s) => s.src).filter(Boolean))
-  for (const src of scripts) expect(src).toMatch(/\/_gx\/[a-z]+\.[0-9a-f]{8}\.js$/)
+  for (const src of scripts) expect(src).toMatch(/\/_gx\/v\/[0-9a-f]{12}\/[a-z-]+\.js$/)
   // The browser asks for /favicon.ico by itself; the docs site has none.
   expect(requests.filter((r) => r.status !== 200 && r.path !== '/favicon.ico')).toEqual([])
   await page.close()
@@ -254,7 +261,7 @@ test('REQ-EXP-03 an island runs on the static host', async () => {
   await page.waitForFunction(() => document.querySelector('gx-island')?.matches(':state(mounted)'))
   expect(await page.locator('gx-island').first().locator('[data-otp-slot]').count()).toBeGreaterThan(3)
   const scripts = await page.evaluate(() => Array.from(document.scripts, (s) => s.src).filter(Boolean))
-  expect(scripts.some((src) => /\/_gx\/island\.[0-9a-f]{8}\.js$/.test(src))).toBe(true)
+  expect(scripts.some((src) => /\/_gx\/v\/[0-9a-f]{12}\/island\.js$/.test(src))).toBe(true)
   expect(errors).toEqual([])
   await page.close()
 })

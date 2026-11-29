@@ -89,7 +89,36 @@ func (a *App) runtimeScripts() Node {
 	if a.adapter == nil {
 		return nil
 	}
-	return a.adapter.Runtime()
+	return a.versioned(a.adapter.Runtime())
+}
+
+// versioned puts the hash of the runtime set in each script URL of a node
+// that names a runtime file at its old URL. An adapter names its files at
+// /_gx/<name>; the page names them below the hash, as the files of Gx
+// (REQ-RTE-21).
+func (a *App) versioned(n Node) Node {
+	switch t := n.(type) {
+	case fragNode:
+		out := make(fragNode, len(t))
+		for i, c := range t {
+			out[i] = a.versioned(c)
+		}
+		return out
+	case *elNode:
+		attrs := append(Attrs(nil), t.attrs...)
+		for i, at := range attrs {
+			if at.Key != "src" {
+				continue
+			}
+			if name, ok := strings.CutPrefix(at.Value, BasePath()+"/_gx/"); ok {
+				if _, known := a.runtime[name]; known {
+					attrs[i].Value = a.runtimeURL(name)
+				}
+			}
+		}
+		return &elNode{name: t.name, attrs: attrs, children: t.children}
+	}
+	return n
 }
 
 // bufferedWriter captures a page response so the app can add the adapter
@@ -229,7 +258,7 @@ func (a *App) document(fragment []byte, needs *runtimeNeeds) []byte {
 	}
 	b.WriteString(`><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`)
 	if needs.theme {
-		b.WriteString(stringNonce(themeRuntime(), needs.nonce))
+		b.WriteString(stringNonce(a.themeRuntime(), needs.nonce))
 	}
 	b.WriteString(needs.shell.head)
 	b.Write(a.headAssets(needs))
@@ -272,7 +301,7 @@ func (a *App) scriptNodes(needs *runtimeNeeds) []Node {
 	if needs.island {
 		// An island needs no adapter: its loader is its own module
 		// (REQ-ISL-04).
-		out = append(out, behaviorRuntime("island"))
+		out = append(out, a.behaviorRuntime("island"))
 	}
 	if a.adapter == nil {
 		return out
@@ -282,7 +311,7 @@ func (a *App) scriptNodes(needs *runtimeNeeds) []Node {
 	// adapter receives (SI-03). A behaviour needs only the core
 	// runtime, and a plain page needs neither.
 	if needs.adapter || needs.core {
-		out = append(out, coreRuntime())
+		out = append(out, a.coreRuntime())
 	}
 	if needs.adapter {
 		out = append(out, a.runtimeScripts())
@@ -291,24 +320,24 @@ func (a *App) scriptNodes(needs *runtimeNeeds) []Node {
 	// the core through __gx (REQ-RTE-12). The page links it in its head,
 	// and the Link header names it with rel=modulepreload (NFR-04).
 	if needs.nav {
-		out = append(out, behaviorRuntime("nav"))
+		out = append(out, a.behaviorRuntime("nav"))
 	}
 	// Each behaviour module joins only the page that carries its
 	// marker (REQ-REG-07).
 	if needs.behavior {
-		out = append(out, behaviorRuntime("behavior"))
+		out = append(out, a.behaviorRuntime("behavior"))
 	}
 	if needs.tabs {
-		out = append(out, behaviorRuntime("tabs"))
+		out = append(out, a.behaviorRuntime("tabs"))
 	}
 	if needs.toast {
-		out = append(out, behaviorRuntime("toast"))
+		out = append(out, a.behaviorRuntime("toast"))
 	}
 	if needs.overlay {
-		out = append(out, behaviorRuntime("overlay"))
+		out = append(out, a.behaviorRuntime("overlay"))
 	}
 	if needs.tool {
-		out = append(out, behaviorRuntime("tool"))
+		out = append(out, a.behaviorRuntime("tool"))
 	}
 	return out
 }

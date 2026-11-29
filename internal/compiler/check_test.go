@@ -1,10 +1,13 @@
 package compiler_test
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/alternayte/gx/internal/modtest"
 
 	"github.com/alternayte/gx/internal/compiler"
 )
@@ -12,6 +15,14 @@ import (
 func writeTree(t *testing.T, files map[string]string) string {
 	t.Helper()
 	dir := t.TempDir()
+	if mod, ok := files["go.mod"]; ok {
+		if _, ok := files["go.sum"]; !ok {
+			// A module of the gx checkout has the sums of the modules
+			// that package gx imports.
+			files = maps.Clone(files)
+			files["go.sum"] = modtest.SumFor(mod)
+		}
+	}
 	for rel, content := range files {
 		p := filepath.Join(dir, filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {

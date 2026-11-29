@@ -55,28 +55,30 @@ var toolRuntimeJS []byte
 //go:embed runtime/js/nav.js
 var navRuntimeJS []byte
 
-// themeRuntime returns the script tag of the theme script. It has no defer
+// themeRuntime returns the script tag of the theme script. Each script of
+// the runtime names its file below the hash of the runtime set
+// (REQ-RTE-21). It has no defer
 // and no module type, so the parser runs it before it paints.
-func themeRuntime() Node {
+func (a *App) themeRuntime() Node {
 	return El("script", Attrs{
-		{Key: "src", Value: BasePath() + "/_gx/theme.js", Kind: AttrURL},
+		{Key: "src", Value: a.runtimeURL("theme.js"), Kind: AttrURL},
 	})
 }
 
 // coreRuntime returns the script tag of the Gx browser runtime.
-func coreRuntime() Node {
+func (a *App) coreRuntime() Node {
 	return El("script", Attrs{
 		{Key: "type", Value: "module"},
-		{Key: "src", Value: BasePath() + "/_gx/gx.js", Kind: AttrURL},
+		{Key: "src", Value: a.runtimeURL("gx.js"), Kind: AttrURL},
 	})
 }
 
 // behaviorRuntime returns the script tag of one module of the runtime:
 // behavior, tabs, toast or overlay (REQ-REG-07), island, tool or nav.
-func behaviorRuntime(module string) Node {
+func (a *App) behaviorRuntime(module string) Node {
 	return El("script", Attrs{
 		{Key: "type", Value: "module"},
-		{Key: "src", Value: BasePath() + "/_gx/" + module + ".js", Kind: AttrURL},
+		{Key: "src", Value: a.runtimeURL(module + ".js"), Kind: AttrURL},
 	})
 }
 

@@ -12,10 +12,20 @@ type Meta struct {
 	Content  string `json:"content,omitempty"`
 }
 
-// Link is one link tag in the head.
+// Link is one link tag in the head. Two links merge when they have the same
+// Rel and Href; a canonical or a manifest link merges by its Rel, as a page
+// has one of each (REQ-RTE-11). A font preload is
+// Link{Rel: "preload", Href: "/fonts/a.woff2", As: "font", Type: "font/woff2", CrossOrigin: "anonymous"}.
 type Link struct {
 	Rel  string `json:"rel,omitempty"`
 	Href string `json:"href,omitempty"`
+	// As is the kind of file of a preload, for example "font".
+	As string `json:"as,omitempty"`
+	// Type is the media type of the file, for example "font/woff2".
+	Type string `json:"type,omitempty"`
+	// CrossOrigin is the crossorigin attribute: "anonymous" or
+	// "use-credentials". A font preload needs it.
+	CrossOrigin string `json:"crossOrigin,omitempty"`
 }
 
 // HeadProps is the props of the gx.Head component.
@@ -148,9 +158,12 @@ func mergeMeta(list []Meta, m Meta) []Meta {
 	return append(list, m)
 }
 
+// mergeLink puts a link in the list. It takes the place of a link with the
+// same rel and href, or of the canonical or the manifest link.
 func mergeLink(list []Link, l Link) []Link {
+	byRel := l.Rel == "canonical" || l.Rel == "manifest"
 	for i, cur := range list {
-		if cur.Rel == l.Rel {
+		if cur.Rel == l.Rel && (byRel || cur.Href == l.Href) {
 			list[i] = l
 			return list
 		}
@@ -174,9 +187,19 @@ func renderHead(b *bytes.Buffer, st *renderState) {
 		renderNode(b, El("meta", attrs), st)
 	}
 	for _, l := range st.head.Links {
-		renderNode(b, El("link", Attrs{
+		attrs := Attrs{
 			{Key: "rel", Value: l.Rel},
 			{Key: "href", Value: l.Href, Kind: AttrURL},
-		}), st)
+		}
+		if l.As != "" {
+			attrs = append(attrs, Attr{Key: "as", Value: l.As})
+		}
+		if l.Type != "" {
+			attrs = append(attrs, Attr{Key: "type", Value: l.Type})
+		}
+		if l.CrossOrigin != "" {
+			attrs = append(attrs, Attr{Key: "crossorigin", Value: l.CrossOrigin})
+		}
+		renderNode(b, El("link", attrs), st)
 	}
 }

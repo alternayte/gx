@@ -220,9 +220,14 @@ func (a *App) serveExportList(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	assets := append([]string{}, a.assets...)
-	if len(Stylesheet()) > 0 {
-		assets = append(assets, "/_gx/app.css")
+	// The page names each runtime file below the hash of the set, and the
+	// stylesheet by the hash of its content (REQ-RTE-21).
+	var assets []string
+	for _, name := range a.assets {
+		assets = append(assets, a.runtimePath(name))
+	}
+	if sheet := appSheet(); len(sheet.css) > 0 {
+		assets = append(assets, "/_gx/"+sheet.name)
 	}
 	assets = append(assets, islandFiles()...)
 	if a.public != nil {

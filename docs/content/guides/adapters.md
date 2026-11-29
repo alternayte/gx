@@ -207,8 +207,10 @@ The page now has the attributes and the scripts of htmx:
 
 ```html title="GET /"
 hx-post="/add" hx-trigger="click"
-/_gx/htmx.js
+/htmx.js
 ```
+
+The page names each script below the hash of the runtime, for example `/_gx/v/3f2a9c1d0b7e/htmx.js`.
 
 ## Your own htmx attributes
 

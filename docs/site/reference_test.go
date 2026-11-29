@@ -4,6 +4,7 @@ import (
 	"html"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -112,10 +113,16 @@ func TestREQ_DOC_02_ToastPreview(t *testing.T) {
 	if toaster := strings.Index(preview, "data-gx-toaster"); toaster < end {
 		t.Errorf("the toaster is not after the template: a toast in the toaster shows at once")
 	}
-	for _, want := range []string{`data-docs-toast=""`, "/_gx/behavior.js", "content.cloneNode(true)"} {
+	for _, want := range []string{`data-docs-toast=""`, "content.cloneNode(true)"} {
 		if !strings.Contains(preview, want) {
 			t.Errorf("the toast preview lacks %s", want)
 		}
+	}
+
+	// The preview names the behaviour module below the hash of the runtime
+	// (REQ-RTE-21).
+	if !regexp.MustCompile(`"/_gx/v/[0-9a-f]{12}/behavior\.js"`).MatchString(preview) {
+		t.Errorf("the toast preview lacks the behavior module")
 	}
 
 	page := html.UnescapeString(tags.ReplaceAllString(get(t, app, "/components/toast/"), ""))

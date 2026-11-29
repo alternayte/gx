@@ -9,6 +9,8 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/internal/compiler"
 )
 
@@ -32,7 +34,8 @@ func scratchModule(t *testing.T, files map[string]string) string {
 	}
 	root := repoRoot(t)
 	all := map[string]string{
-		"go.mod": "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(root) + "\n",
+		"go.mod": modtest.GoMod(root),
+		"go.sum": modtest.GoSum(root),
 	}
 	if sum, err := os.ReadFile(filepath.Join(root, "go.sum")); err == nil {
 		all["go.sum"] = string(sum)

@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/alternayte/gx/internal/modtest"
 )
 
 // copyRegistryItem copies the source of one registry item into dir.
@@ -40,6 +42,9 @@ func copyRegistryItem(t *testing.T, src, dst string) {
 // 404 and the skip link (REQ-CNT-06).
 func TestREQ_CNT_06_DocsShell(t *testing.T) {
 	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "go.sum"), []byte(modtest.SumFor(moduleWithGx(t))), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(moduleWithGx(t)), 0o644); err != nil {
 		t.Fatal(err)
 	}

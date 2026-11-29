@@ -183,13 +183,15 @@ func TestREQ_ACT_09_HtmxPage(t *testing.T) {
 	page := gx.Page(func(*gx.Ctx, pageRoute) (struct{}, error) { return struct{}{}, nil },
 		func(struct{}) gx.Node { return view })
 	body := serve(t, page, httptest.NewRequest("GET", "/page", nil)).Body.String()
+	// The page names each file of the adapter below the hash of the
+	// runtime set (REQ-RTE-21).
 	for _, want := range []string{
-		`<script defer src="/_gx/htmx.js" data-gx-adapter="htmx"></script>`,
-		`<script defer src="/_gx/idiomorph.js"></script>`,
-		`<script defer src="/_gx/gx-htmx.js"></script>`,
+		`<script defer src="/_gx/v/[0-9a-f]{12}/htmx\.js" data-gx-adapter="htmx"></script>`,
+		`<script defer src="/_gx/v/[0-9a-f]{12}/idiomorph\.js"></script>`,
+		`<script defer src="/_gx/v/[0-9a-f]{12}/gx-htmx\.js"></script>`,
 		`<button hx-post="/act" hx-trigger="click" data-gx-busy="" hx-sync="this:drop">Add</button>`,
 	} {
-		if !strings.Contains(body, want) {
+		if !regexp.MustCompile(want).MatchString(body) {
 			t.Fatalf("page lacks %s:\n%s", want, body)
 		}
 	}

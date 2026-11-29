@@ -1095,6 +1095,9 @@ type Config struct {
     // of the app needs the same secret. With no secret, the process makes
     // its own.
     Secret []byte
+    // DisableCompression turns off the brotli and gzip compression of the
+    // answers, for an app behind a proxy that compresses (REQ-RTE-21).
+    DisableCompression bool
 }
 ```
 
@@ -1922,10 +1925,17 @@ LLMSOptions configure the llms.txt export of one content route.
 type Link struct {
     Rel  string `json:"rel,omitempty"`
     Href string `json:"href,omitempty"`
+    // As is the kind of file of a preload, for example "font".
+    As string `json:"as,omitempty"`
+    // Type is the media type of the file, for example "font/woff2".
+    Type string `json:"type,omitempty"`
+    // CrossOrigin is the crossorigin attribute: "anonymous" or
+    // "use-credentials". A font preload needs it.
+    CrossOrigin string `json:"crossOrigin,omitempty"`
 }
 ```
 
-Link is one link tag in the head.
+Link is one link tag in the head. Two links merge when they have the same Rel and Href; a canonical or a manifest link merges by its Rel, as a page has one of each. A font preload is Link{Rel: "preload", Href: "/fonts/a.woff2", As: "font", Type: "font/woff2", CrossOrigin: "anonymous"}.
 
 ### type Meta
 

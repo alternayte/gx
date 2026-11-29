@@ -97,7 +97,7 @@ func TestREQ_AI_06_PageToolRoutes(t *testing.T) {
 
 	// The page with the tool loads the tool module; the page with none
 	// does not.
-	if page := do("GET", "/", "", nil).Body.String(); !strings.Contains(page, `/_gx/tool.js"`) || !strings.Contains(page, `data-gx-tool="cart_add"`) {
+	if page := do("GET", "/", "", nil).Body.String(); !hasRuntime(page, "tool.js") || !strings.Contains(page, `data-gx-tool="cart_add"`) {
 		t.Errorf("the page with a tool has no tool module:\n%s", page)
 	}
 	if page := do("GET", "/plain", "", nil).Body.String(); strings.Contains(page, "tool.js") {

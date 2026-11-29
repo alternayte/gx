@@ -169,7 +169,7 @@ func TestREQ_DEV_10_Init(t *testing.T) {
 	// The Go tool alone builds the scaffold: generated code is in place.
 	goIn(t, dir, "build", "./...")
 	page := servePage(t, dir, "/")
-	for _, want := range []string{"<!doctype html>", "Welcome to acme", "/_gx/datastar.js", "data-signals"} {
+	for _, want := range []string{"<!doctype html>", "Welcome to acme", "/_gx/v/", "/datastar.js\"", "data-signals"} {
 		if !strings.Contains(page, want) {
 			t.Fatalf("the home page lacks %q:\n%s", want, page)
 		}
@@ -328,7 +328,7 @@ func TestREQ_ACT_09_InitHtmx(t *testing.T) {
 			t.Fatalf("GET /: %v", err)
 		}
 	}
-	for _, want := range []string{`hx-post="/add" hx-trigger="click"`, `src="/_gx/htmx.js"`} {
+	for _, want := range []string{`hx-post="/add" hx-trigger="click"`, `/_gx/v/`, `/htmx.js"`} {
 		if !strings.Contains(page, want) {
 			t.Fatalf("the page lacks %s:\n%s", want, page)
 		}

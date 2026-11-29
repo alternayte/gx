@@ -255,7 +255,7 @@ test('REQ-ISL-04 a morph navigation from a page with no island mounts the island
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } })
   try {
     await page.goto(shop.url + '/about')
-    expect(await page.evaluate(() => [...document.scripts].some((s) => s.src.endsWith('/_gx/island.js')))).toBe(false)
+    expect(await page.evaluate(() => [...document.scripts].some((s) => s.src.endsWith('/island.js')))).toBe(false)
     await page.evaluate(() => ((window as unknown as { sameDocument: boolean }).sameDocument = true))
     await page.click('nav a[href="/dashboard"]')
     await isMounted(page, 'BarChart')

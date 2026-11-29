@@ -388,3 +388,24 @@ test('REQ-RTE-12 JS off keeps navigation links plain', async () => {
   await context.close()
 })
 
+
+test('REQ-RTE-11 the runtime merges head links by rel and href, and a canonical by rel', async () => {
+  const merge = (links: unknown[]) =>
+    page.evaluate(
+      (l) => (globalThis as unknown as { __gx: { mergeHead: (p: string) => void } }).__gx.mergeHead(JSON.stringify({ links: l })),
+      links,
+    )
+  const font = (href: string) => ({ rel: 'preload', href, as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' })
+  await merge([font('/fonts/a.woff2'), { rel: 'canonical', href: '/a' }])
+  await merge([font('/fonts/b.woff2'), font('/fonts/a.woff2'), { rel: 'canonical', href: '/b' }])
+  const links = await page.evaluate(() =>
+    [...document.head.querySelectorAll('link[rel="preload"],link[rel="canonical"]')].map((l) =>
+      ['rel', 'href', 'as', 'type', 'crossorigin'].map((k) => l.getAttribute(k)).join(' '),
+    ),
+  )
+  expect(links).toEqual([
+    'preload /fonts/a.woff2 font font/woff2 anonymous',
+    'canonical /b   ',
+    'preload /fonts/b.woff2 font font/woff2 anonymous',
+  ])
+})

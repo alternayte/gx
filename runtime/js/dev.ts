@@ -43,7 +43,7 @@ const navModule = async (): Promise<Navigate | undefined> => {
   const runtime = (globalThis as { __gx?: { navigate?: Navigate } }).__gx
   if (!runtime) return undefined
   if (!runtime.navigate) {
-    const core = document.querySelector<HTMLScriptElement>('script[type="module"][src$="/_gx/gx.js"]')
+    const core = document.querySelector<HTMLScriptElement>('script[type="module"][src*="/_gx/"][src$="/gx.js"]')
     if (!core) return undefined
     await import(new URL('nav.js', core.src).href).catch(() => undefined)
   }

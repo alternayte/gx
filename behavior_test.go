@@ -35,7 +35,18 @@ func gzipLen(t *testing.T, data []byte) int {
 	return buf.Len()
 }
 
-var moduleScript = regexp.MustCompile(`<script type="module" src="/_gx/([a-z]+)\.js">`)
+var moduleScript = regexp.MustCompile(`<script type="module" src="/_gx/v/[0-9a-f]{12}/([a-z]+)\.js">`)
+
+// hasRuntime reports whether a page names the runtime file below the hash
+// of the runtime set (REQ-RTE-21).
+func hasRuntime(body, name string) bool {
+	return regexp.MustCompile(`"/_gx/v/[0-9a-f]{12}/` + regexp.QuoteMeta(name) + `"`).MatchString(body)
+}
+
+// namesRuntime reports whether a page names the runtime file at any URL.
+func namesRuntime(body, name string) bool {
+	return strings.Contains(body, "/"+name+`"`)
+}
 
 // modulesOf returns the behaviour modules that a page loads, in the order
 // of its script tags.
@@ -113,7 +124,7 @@ func TestNFR_04_HeaviestBehaviorPage(t *testing.T) {
 	total := 0
 	for _, module := range modules {
 		asset := httptest.NewRecorder()
-		app.ServeHTTP(asset, httptest.NewRequest("GET", "/_gx/"+module+".js", nil))
+		app.ServeHTTP(asset, httptest.NewRequest("GET", app.RuntimeURL(module+".js"), nil))
 		if asset.Code != http.StatusOK || asset.Body.Len() == 0 {
 			t.Fatalf("/_gx/%s.js: status %d, %d bytes", module, asset.Code, asset.Body.Len())
 		}
@@ -159,10 +170,10 @@ func TestREQ_REG_07_BehaviorLoads(t *testing.T) {
 			if got := modulesOf(body); !slices.Equal(got, tt.want) {
 				t.Fatalf("modules = %v, want %v:\n%s", got, tt.want, body)
 			}
-			if strings.Contains(body, "/_gx/gx.js") {
+			if namesRuntime(body, "gx.js") {
 				t.Fatalf("behaviour page ships the core runtime:\n%s", body)
 			}
-			if strings.Contains(body, "/_gx/nfr04-adapter.js") {
+			if namesRuntime(body, "nfr04-adapter.js") {
 				t.Fatalf("behaviour page ships the adapter runtime:\n%s", body)
 			}
 		})

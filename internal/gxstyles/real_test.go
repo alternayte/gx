@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx"
 	"github.com/alternayte/gx/internal/compiler"
 	"github.com/alternayte/gx/internal/gxstyles"
@@ -36,7 +38,8 @@ func TestREQ_STY_02_ClassListInCSS(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("go.mod", "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => "+filepath.ToSlash(repo)+"\n")
+	write("go.mod", modtest.GoMod(repo))
+	write("go.sum", modtest.GoSum(repo))
 	write("ui/Card.gx", "package ui\n\nprops {\n  Title string\n}\n\n<article class=\"rounded-xl\">{p.Title}</article>\n")
 	write("ui/styles.go", "package ui\n\n// Extra is a class that appears only in Go code.\nvar Extra = \"tracking-widest\"\n")
 	write("app/theme.css", gx.DefaultThemeCSS)

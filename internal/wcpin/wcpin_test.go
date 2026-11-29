@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/internal/compiler"
 	"github.com/alternayte/gx/internal/islands"
 	"github.com/alternayte/gx/internal/jspin"
@@ -241,7 +243,8 @@ func TestREQ_ISL_09_PinnedElementIsBundled(t *testing.T) {
 	repo := filepath.Clean(filepath.Join(filepath.Dir(file), "..", ".."))
 	dir := t.TempDir()
 	for rel, content := range map[string]string{
-		"go.mod":       "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repo) + "\n",
+		"go.mod":       modtest.GoMod(repo),
+		"go.sum":       modtest.GoSum(repo),
 		"home/Page.gx": "package home\n\nimport \"app/ui/ui\"\n\n<main><ui.Button variant=\"brand\"><:start>go</:start>Save</ui.Button></main>\n",
 	} {
 		p := filepath.Join(dir, filepath.FromSlash(rel))

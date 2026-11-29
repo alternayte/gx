@@ -15,6 +15,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/internal/devserver"
 	"github.com/alternayte/gx/internal/execname"
 	"github.com/alternayte/gx/internal/testbudget"
@@ -267,8 +269,10 @@ func repoRoot(t *testing.T) string {
 func buildGxApp(t *testing.T, tags string) string {
 	t.Helper()
 	dir := t.TempDir()
-	mod := "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " +
-		filepath.ToSlash(repoRoot(t)) + "\n"
+	mod := modtest.GoMod(repoRoot(t))
+	if err := os.WriteFile(filepath.Join(dir, "go.sum"), []byte(modtest.SumFor(mod)), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o644); err != nil {
 		t.Fatal(err)
 	}

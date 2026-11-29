@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -110,13 +111,18 @@ func TestNFR_04_FeatureScripts(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			body := nfr04Serve(t, tt.view)
-			if got := strings.Contains(body, "/_gx/gx.js"); got != tt.core {
+			// A page names each runtime file below the hash of the
+			// runtime set, never at its old URL (REQ-RTE-21).
+			if strings.Contains(body, `src="/_gx/`) && !strings.Contains(body, `src="/_gx/v/`) || regexp.MustCompile(`src="/_gx/[a-z0-9-]+\.js"`).MatchString(body) {
+				t.Fatalf("a script names an old runtime URL:\n%s", body)
+			}
+			if got := hasRuntime(body, "gx.js"); got != tt.core {
 				t.Fatalf("core runtime = %v, want %v:\n%s", got, tt.core, body)
 			}
-			if got := strings.Contains(body, "/_gx/nfr04-adapter.js"); got != tt.adapter {
+			if got := hasRuntime(body, "nfr04-adapter.js"); got != tt.adapter {
 				t.Fatalf("adapter runtime = %v, want %v:\n%s", got, tt.adapter, body)
 			}
-			if got := strings.Contains(body, "/_gx/nav.js"); got != tt.nav {
+			if got := hasRuntime(body, "nav.js"); got != tt.nav {
 				t.Fatalf("navigation module = %v, want %v:\n%s", got, tt.nav, body)
 			}
 			if got := modulesOf(body); !slices.Equal(got, tt.modules) {

@@ -360,7 +360,9 @@ test('REQ-ISL-20 an island mounts in the widget and follows a signal of the widg
   await page.locator('shop-composer #composer-note').fill('hello')
   await waitComposer(page, `root.querySelector('gx-island').textContent === '5 of 40'`)
   // The island loader and the file of the island come from the shop.
-  expect(scripts).toContain(shop.url + '/_gx/island.js')
+  // The answer of the widget names the loader below the hash of the
+  // runtime set (REQ-RTE-21).
+  expect(scripts.some((u) => u.startsWith(shop.url + '/_gx/v/') && u.endsWith('/island.js'))).toBe(true)
   expect(scripts.some((u) => u.startsWith(shop.url + '/_gx/islands/') && u.includes('NoteCount'))).toBe(true)
   expect(scripts.filter((u) => u.startsWith(host) && !u.endsWith('/log.js'))).toEqual([host + '/widgets/shop-composer.js'])
   // A morph of the widget leaves the island alone: the same element stays

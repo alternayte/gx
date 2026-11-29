@@ -3,6 +3,7 @@ package gx_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -44,7 +45,8 @@ func TestREQ_STY_03_StylesheetRoute(t *testing.T) {
 
 	rec = httptest.NewRecorder()
 	app.ServeHTTP(rec, httptest.NewRequest("GET", "/styled", nil))
-	if !strings.Contains(rec.Body.String(), `<link rel="stylesheet" href="/_gx/app.css">`) {
+	if !strings.Contains(rec.Body.String(), `<link rel="stylesheet" href="`+gx.AppStylesheetURL()+`">`) ||
+		!regexp.MustCompile(`^/_gx/app\.[0-9a-f]{12}\.css$`).MatchString(gx.AppStylesheetURL()) {
 		t.Fatalf("page lacks the stylesheet link:\n%s", rec.Body.String())
 	}
 
@@ -57,7 +59,7 @@ func TestREQ_STY_03_StylesheetRoute(t *testing.T) {
 	}
 	rec = httptest.NewRecorder()
 	app.ServeHTTP(rec, httptest.NewRequest("GET", "/styled", nil))
-	if strings.Contains(rec.Body.String(), "_gx/app.css") {
+	if strings.Contains(rec.Body.String(), "_gx/app.") {
 		t.Fatal("page links a missing stylesheet")
 	}
 }

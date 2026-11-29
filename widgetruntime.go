@@ -69,12 +69,16 @@ func widgetScript() (name string, body []byte) {
 func (a *App) serveWidgetScript() {
 	name, body := widgetScript()
 	for name, body := range map[string][]byte{name: body, widgetBehaviors(): widgetBehaviorsJS} {
+		tag := `"` + name + `"`
+		if !a.noCompress {
+			encodingsOf(tag, body)
+		}
 		a.mux.Handle("GET /_gx/"+name, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			h := w.Header()
 			h.Set("Content-Type", "text/javascript; charset=utf-8")
 			h.Set("Access-Control-Allow-Origin", "*")
 			h.Set("Cache-Control", "public, max-age=31536000, immutable")
-			_, _ = w.Write(body)
+			a.serveFile(w, r, tag, body, false)
 		}))
 	}
 }
@@ -174,7 +178,7 @@ func (a *App) serveWidgetFiles() {
 		h.Set("Content-Type", "text/css; charset=utf-8")
 		h.Set("Access-Control-Allow-Origin", "*")
 		h.Set("Cache-Control", "public, max-age=31536000, immutable")
-		_, _ = w.Write(css)
+		a.serveFile(w, r, `"`+name+`"`, css, false)
 	}))
 }
 

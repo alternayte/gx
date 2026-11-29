@@ -15,6 +15,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/internal/execname"
 )
 
@@ -36,9 +38,7 @@ func TestREQ_DEV_01_AppStopsWithDevServer(t *testing.T) {
 	for _, sig := range []syscall.Signal{syscall.SIGHUP, syscall.SIGKILL} {
 		t.Run(sig.String(), func(t *testing.T) {
 			dir := t.TempDir()
-			mod := "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " +
-				filepath.ToSlash(root) + "\n"
-			if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o644); err != nil {
+			if err := modtest.Write(dir, root); err != nil {
 				t.Fatal(err)
 			}
 			if err := os.MkdirAll(filepath.Join(dir, "cmd", "app"), 0o755); err != nil {

@@ -12,6 +12,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/internal/compiler"
 	"github.com/alternayte/gx/internal/islands"
 	"github.com/alternayte/gx/internal/jspin"
@@ -24,7 +26,7 @@ func moduleWithGx(t *testing.T) string {
 		t.Fatal("runtime.Caller failed")
 	}
 	repo := filepath.Clean(filepath.Join(filepath.Dir(file), "..", ".."))
-	return "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repo) + "\n"
+	return modtest.GoMod(repo)
 }
 
 func writeTree(t *testing.T, files map[string]string) string {
@@ -53,6 +55,7 @@ export function draw(el: HTMLElement, label: string, values: number[]): void {
 func twoIslands(t *testing.T) string {
 	return writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
+		"go.sum":          modtest.SumFor(moduleWithGx(t)),
 		"lib/chartlib.ts": sharedLib,
 		"dash/props.go":   "package dash\n\ntype RevenueChartProps struct {\n\tData []int `json:\"data\"`\n}\n\ntype UsersChartProps struct {\n\tData []int `json:\"data\"`\n}\n",
 		"dash/RevenueChart.ts": `import { draw } from "../lib/chartlib";
@@ -182,6 +185,7 @@ func TestREQ_ISL_03_SyntaxErrorHasAPosition(t *testing.T) {
 func TestREQ_ISL_03_NoIslandWritesNoPackage(t *testing.T) {
 	dir := writeTree(t, map[string]string{
 		"go.mod":       moduleWithGx(t),
+		"go.sum":       modtest.SumFor(moduleWithGx(t)),
 		"home/Home.gx": "package home\n\n<main>Home</main>\n",
 	})
 	wrote, err := islands.Write(dir, islands.Options{})
@@ -346,6 +350,7 @@ func TestREQ_ISL_03_ShopBundleIsCurrent(t *testing.T) {
 func pinFixture(t *testing.T) string {
 	return writeTree(t, map[string]string{
 		"go.mod":        moduleWithGx(t),
+		"go.sum":        modtest.SumFor(moduleWithGx(t)),
 		"dash/props.go": "package dash\n\ntype ChartProps struct {\n\tData []int `json:\"data\"`\n}\n",
 		"dash/Chart.ts": "import chart from \"chartlib\";\n\nexport default (el: HTMLElement) => {\n  el.textContent = chart(21);\n};\n",
 	})

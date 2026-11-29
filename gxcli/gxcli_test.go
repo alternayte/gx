@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/gxcli"
 )
 
@@ -84,7 +86,7 @@ func TestREQ_AUT_18_StaleCheck(t *testing.T) {
 		t.Fatal("runtime.Caller failed")
 	}
 	repo := filepath.Clean(filepath.Join(filepath.Dir(file), ".."))
-	mod := "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repo) + "\n"
+	mod := modtest.GoMod(repo)
 
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "ui/card"), 0o755); err != nil {
@@ -97,6 +99,7 @@ func TestREQ_AUT_18_StaleCheck(t *testing.T) {
 		}
 	}
 	write("go.mod", mod)
+	write("go.sum", modtest.SumFor(mod))
 	write("ui/card/Card.gx", "package card\n\nprops {\n  Title string\n}\n\n<article>{p.Title}</article>\n")
 
 	if code := gxcli.Main([]string{"check", dir}); code == 0 {
@@ -120,7 +123,7 @@ func TestREQ_AUT_19_JSONOutput(t *testing.T) {
 		t.Fatal("runtime.Caller failed")
 	}
 	repo := filepath.Clean(filepath.Join(filepath.Dir(file), ".."))
-	mod := "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repo) + "\n"
+	mod := modtest.GoMod(repo)
 
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "ui/card"), 0o755); err != nil {
@@ -130,6 +133,9 @@ func TestREQ_AUT_19_JSONOutput(t *testing.T) {
 		return os.WriteFile(filepath.Join(dir, filepath.FromSlash(rel)), []byte(content), 0o644)
 	}
 	if err := write("go.mod", mod); err != nil {
+		t.Fatal(err)
+	}
+	if err := write("go.sum", modtest.SumFor(mod)); err != nil {
 		t.Fatal(err)
 	}
 	if err := write("ui/card/Card.gx", "package card\n\nprops {\n  Title string\n}\n\n<article>{p.Title}</article>\n"); err != nil {
@@ -177,7 +183,7 @@ func TestREQ_RTE_14_RoutesJSON(t *testing.T) {
 		t.Fatal("runtime.Caller failed")
 	}
 	repo := filepath.Clean(filepath.Join(filepath.Dir(file), ".."))
-	mod := "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repo) + "\n"
+	mod := modtest.GoMod(repo)
 
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "products"), 0o755); err != nil {
@@ -185,6 +191,7 @@ func TestREQ_RTE_14_RoutesJSON(t *testing.T) {
 	}
 	files := map[string]string{
 		"go.mod":             mod,
+		"go.sum":             modtest.SumFor(mod),
 		"products/routes.go": "package products\n\nimport \"github.com/alternayte/gx\"\n\ntype Show struct {\n\tgx.Route `GET /products/{id}`\n\tID int64\n}\n\nvar Routes = gx.Collect(ShowPage)\n",
 		"products/page.go":   "package products\n\nimport \"github.com/alternayte/gx\"\n\nvar ShowPage = gx.Page(func(c *gx.Ctx, in Show) (int, error) { return 0, nil }, func(i int) gx.Node { return gx.Text(\"x\") })\n",
 	}
@@ -249,11 +256,12 @@ func TestREQ_TLS_03_LintCommand(t *testing.T) {
 		t.Fatal("runtime.Caller failed")
 	}
 	repo := filepath.Clean(filepath.Join(filepath.Dir(file), ".."))
-	mod := "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repo) + "\n"
+	mod := modtest.GoMod(repo)
 
 	dir := t.TempDir()
 	for rel, content := range map[string]string{
 		"go.mod":         mod,
+		"go.sum":         modtest.SumFor(mod),
 		"cart/cart.go":   "package cart\n\nimport gx \"github.com/alternayte/gx\"\n\nvar userInput string\n\nvar a = gx.SafeHTML(userInput)\n",
 		"route/route.go": "package route\n\nfunc Nope() {}\n",
 		"ui/styles.go":   "package ui\n\nimport \"github.com/alternayte/gx\"\n\ntype V string\n\nconst (\n\tA V = \"a\"\n\tB V = \"b\"\n)\n\nvar m = gx.Enum[V]{A: \"x\"}\n",
@@ -330,7 +338,10 @@ func TestREQ_TLS_04_StdioLSP(t *testing.T) {
 	if err := os.WriteFile(card, []byte(bad), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	mod := "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repo) + "\n"
+	mod := modtest.GoMod(repo)
+	if err := os.WriteFile(filepath.Join(dir, "go.sum"), []byte(modtest.SumFor(mod)), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o644); err != nil {
 		t.Fatal(err)
 	}

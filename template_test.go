@@ -103,7 +103,7 @@ func TestREQ_AUT_22_MarkersOfTemplateValue(t *testing.T) {
 	body := nfr04Serve(t, func() gx.Node {
 		return cardValue(gx.Attrs{{Key: "data-gx-tabs", Value: "x"}}, "T", "rows", nil)
 	})
-	if !strings.Contains(body, "/_gx/tabs.js") {
+	if !hasRuntime(body, "tabs.js") {
 		t.Errorf("a template value with a tabs marker ships no tabs module:\n%s", body)
 	}
 	plain := nfr04Serve(t, func() gx.Node { return cardValue(nil, "T", "rows", nil) })

@@ -61,7 +61,7 @@ func TestREQ_RTE_11_DocumentShell(t *testing.T) {
 		`<meta name="viewport" content="width=device-width, initial-scale=1">`,
 		`<title>Page</title>`,
 		`<meta name="description" content="d">`,
-		`<link rel="stylesheet" href="/_gx/app.css">`,
+		`<link rel="stylesheet" href="` + gx.AppStylesheetURL() + `">`,
 	} {
 		if !strings.Contains(head, want) {
 			t.Errorf("the head lacks %s:\n%s", want, head)

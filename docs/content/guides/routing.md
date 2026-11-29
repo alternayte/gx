@@ -195,6 +195,10 @@ props {
 
 `<gx.Head>` sets the title, the meta tags and the link tags. The title of the page replaces the title of the layout.
 
+A link of a page and a link of a layout merge when they have the same `rel` and `href`. A `canonical` link and a `manifest` link merge by `rel` only, because a page has one of each. Thus a layout and a page can each add a preload link.
+
+A `gx.Link` also has `As`, `Type` and `CrossOrigin`. A font preload is `gx.Link{Rel: "preload", Href: "/fonts/a.woff2", As: "font", Type: "font/woff2", CrossOrigin: "anonymous"}`. A morph navigation merges the links of the new page with the same rule.
+
 <Result page="guides/routing" get="/shop" />
 
 <!-- expect GET /shop
@@ -258,6 +262,20 @@ A page with a CSP nonce has no tag. Status 304 pairs the page of before with a n
 Each page names its stylesheet and its scripts in `Link` headers. A CDN can send these headers as early hints. Over HTTP/2, the app also sends status 103 with the `Link` values of the last answer of the route. The browser then gets the files while the loaders run. You set nothing for this.
 
 A page with a CSP nonce names only its stylesheet, because a strict policy refuses a script preload that has no nonce.
+
+## Caching and compression
+
+The app serves the scripts of the runtime below `/_gx/v/<hash>/`, for example `/_gx/v/3f2a9c1d0b7e/gx.js`. One hash covers all the scripts of the runtime. The answer has `Cache-Control: public, max-age=31536000, immutable`, so the browser keeps the file for one year. A new build with a changed script has a new hash, and each page names the new URL.
+
+The app stylesheet is `/_gx/app.<hash>.css`, with the same cache rule. The stylesheet of a route works the same way.
+
+The old URLs, such as `/_gx/gx.js` and `/_gx/app.css`, stay. A widget host can name them, and a page in a cache can name them too. They have `Cache-Control: no-cache` and an `ETag`, so the browser asks each time and gets status 304 when it has the file.
+
+A public file of `Config.Public` has no hash in its name. It has an `ETag` of its content and `Cache-Control: public, no-cache`. A request with the same tag gets status 304.
+
+The app compresses HTML, event streams, JavaScript, CSS, JSON and SVG. It uses brotli when the browser accepts it, and gzip in the other case. The scripts of the runtime are compressed one time, when the app starts. An event stream sends each frame at once, so a patch does not wait in the compressor.
+
+The app does not compress an answer under 1 KB, or an answer that has a `Content-Encoding` header. A compressed page has the weak form of its `ETag`. Set `gx.Config{DisableCompression: true}` when a proxy in front of the app compresses.
 
 ## Use Gx with an existing router
 

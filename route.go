@@ -2,9 +2,12 @@ package gx
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"hash/fnv"
+	"io"
 	"io/fs"
 	"log"
 	"net/http"
@@ -12,10 +15,12 @@ import (
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/alternayte/gx/internal/widgetelement"
 )
@@ -255,6 +260,9 @@ type Config struct {
 	// of the app needs the same secret. With no secret, the process makes
 	// its own.
 	Secret []byte
+	// DisableCompression turns off the brotli and gzip compression of the
+	// answers, for an app behind a proxy that compresses (REQ-RTE-21).
+	DisableCompression bool
 }
 
 // App is an http.Handler that owns a ServeMux (REQ-RTE-18).
@@ -267,8 +275,20 @@ type App struct {
 	// routes records every mounted route for the static export
 	// (REQ-EXP-01). It is read only by the dev-only export listing.
 	routes []appRoute
-	// assets lists the /_gx/ asset names the app serves.
+	// assets lists the names of the runtime files the app serves below
+	// /_gx/, in the order of their registration.
 	assets []string
+	// runtime holds each runtime file by its name, and runtimeTags its
+	// entity tag. runtimeHash is the hash of the whole set: the files are
+	// served below /_gx/v/<hash>/, so a module of the set imports another
+	// by a relative URL (REQ-RTE-21, NFR-04).
+	runtime     map[string][]byte
+	runtimeTags map[string]string
+	runtimeHash string
+	// noCompress is Config.DisableCompression.
+	noCompress bool
+	// publicTags caches the entity tag of each public file.
+	publicTags sync.Map
 	// public holds the app's own static files (NFR-08).
 	public fs.FS
 	// origins holds, for each mounted pattern of a group with
@@ -298,9 +318,10 @@ func New(cfg Config) *App {
 	SetBasePath(cfg.BasePath)
 	SetSecret(cfg.Secret)
 	logBus(cfg.Bus)
-	a := &App{mux: http.NewServeMux(), patterns: map[string]bool{}, errorViews: map[int]func(*Ctx) Node{}, adapter: cfg.Adapter, toast: cfg.Toast, public: cfg.Public, rooms: newRoomHub(cfg.Bus)}
+	a := &App{mux: http.NewServeMux(), patterns: map[string]bool{}, errorViews: map[int]func(*Ctx) Node{}, adapter: cfg.Adapter, toast: cfg.Toast, public: cfg.Public, rooms: newRoomHub(cfg.Bus), noCompress: cfg.DisableCompression}
 	a.mux.Handle("GET /_gx/app.css", http.HandlerFunc(a.serveStylesheet))
-	a.mux.Handle("GET "+routeSheetPath+"{file}", http.HandlerFunc(serveRouteSheet))
+
+	a.mux.Handle("GET "+routeSheetPath+"{file}", http.HandlerFunc(a.serveRouteSheet))
 	a.mux.Handle("GET "+islandsPath+"{file...}", http.HandlerFunc(serveIsland))
 	a.devRoutes()
 	// The theme script needs no adapter: it only reads the stored theme.
@@ -331,30 +352,130 @@ func (a *App) registerAssets(adapter Adapter) {
 	}
 }
 
-// registerAsset serves one file under /_gx/ and lists it for the export.
+// registerAsset adds one file to the runtime set. The set is served below
+// /_gx/v/<hash>/ with a cache of one year, and each file stays at /_gx/<name>
+// with an entity tag: a widget host names that URL, and a page in a cache
+// can name it too (REQ-RTE-21).
 func (a *App) registerAsset(name string, body []byte) {
-	a.assets = append(a.assets, "/_gx/"+name)
+	if a.runtime == nil {
+		a.runtime, a.runtimeTags = map[string][]byte{}, map[string]string{}
+	}
+	if _, ok := a.runtime[name]; !ok {
+		a.assets = append(a.assets, name)
+	}
+	sum := sha256.Sum256(body)
+	tag := `"` + hex.EncodeToString(sum[:12]) + `"`
+	a.runtime[name], a.runtimeTags[name] = body, tag
+	a.runtimeHash = runtimeSetHash(a.runtime)
+	if !a.noCompress && compressible(assetType(name)) {
+		// The compressed forms are made once, at the start.
+		encodingsOf(tag, body)
+	}
 	a.mux.Handle("GET /_gx/"+name, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", assetType(name))
-		w.Header().Set("Cache-Control", "public, max-age=3600")
+		h := w.Header()
+		h.Set("Content-Type", assetType(name))
+		h.Set("Cache-Control", "no-cache")
 		// A script of the runtime is a public file. A widget loads the
 		// island loader from the page of a different origin (REQ-ISL-20).
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		_, _ = w.Write(body)
+		h.Set("Access-Control-Allow-Origin", "*")
+		a.serveFile(w, r, tag, body, true)
 	}))
 }
 
+// runtimeSetHash returns one hash over the names and the content of every
+// runtime file.
+func runtimeSetHash(files map[string][]byte) string {
+	names := make([]string, 0, len(files))
+	for name := range files {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	h := sha256.New()
+	for _, name := range names {
+		h.Write([]byte(name))
+		h.Write([]byte{0})
+		h.Write([]byte(strconv.Itoa(len(files[name]))))
+		h.Write([]byte{0})
+		h.Write(files[name])
+	}
+	return hex.EncodeToString(h.Sum(nil)[:6])
+}
+
+// runtimePath returns the path of a runtime file below the hash of the set,
+// with no base path.
+func (a *App) runtimePath(name string) string {
+	return "/_gx/v/" + a.runtimeHash + "/" + name
+}
+
+// runtimeURL returns the URL of a runtime file that a page names.
+func (a *App) runtimeURL(name string) string {
+	return BasePath() + a.runtimePath(name)
+}
+
+// serveHashed serves a runtime file below the hash of the set and the app
+// stylesheet by the hash of its content, and reports whether the path is
+// one of them. The app answers them before the mux: a mux pattern with a
+// wildcard below /_gx/ would conflict with a route of the app such as
+// "GET /{org}/settings".
+func (a *App) serveHashed(w http.ResponseWriter, r *http.Request) bool {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		return false
+	}
+	p := r.URL.Path
+	if rest, ok := strings.CutPrefix(p, "/_gx/v/"); ok {
+		hash, name, _ := strings.Cut(rest, "/")
+		a.serveRuntime(w, r, hash, name)
+		return true
+	}
+	if file, ok := strings.CutPrefix(p, "/_gx/"); ok && strings.HasPrefix(file, "app.") && strings.HasSuffix(file, ".css") && file != "app.css" {
+		a.serveHashedStylesheet(w, r, file)
+		return true
+	}
+	return false
+}
+
+// serveRuntime serves a runtime file below the hash of the set. The URL
+// changes with each change of a file, so the browser keeps it for a year. A
+// hash of a different build is not found: the old file is not here.
+func (a *App) serveRuntime(w http.ResponseWriter, r *http.Request, hash, name string) {
+	body, ok := a.runtime[name]
+	if !ok || hash != a.runtimeHash {
+		http.NotFound(w, r)
+		return
+	}
+	h := w.Header()
+	h.Set("Content-Type", assetType(name))
+	h.Set("Cache-Control", "public, max-age=31536000, immutable")
+	h.Set("Access-Control-Allow-Origin", "*")
+	a.serveFile(w, r, a.runtimeTags[name], body, false)
+}
+
 // serveStylesheet serves the app stylesheet installed with SetStylesheet
-// (REQ-STY-01 to REQ-STY-03).
+// (REQ-STY-01 to REQ-STY-03) at its old URL /_gx/app.css. The browser asks
+// each time, and the entity tag saves the transfer (REQ-STY-13).
 func (a *App) serveStylesheet(w http.ResponseWriter, r *http.Request) {
-	css := Stylesheet()
-	if len(css) == 0 {
+	sheet := appSheet()
+	if len(sheet.css) == 0 {
 		http.NotFound(w, r)
 		return
 	}
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")
-	_, _ = w.Write(css)
+	a.serveFile(w, r, sheet.tag, sheet.css, true)
+}
+
+// serveHashedStylesheet serves the app stylesheet at /_gx/app.<hash>.css.
+// The name changes with the content, so the browser keeps it for a year
+// (REQ-STY-13).
+func (a *App) serveHashedStylesheet(w http.ResponseWriter, r *http.Request, file string) {
+	sheet := appSheet()
+	if len(sheet.css) == 0 || file != sheet.name {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "text/css; charset=utf-8")
+	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	a.serveFile(w, r, sheet.tag, sheet.css, false)
 }
 
 // assetType returns the content type of an adapter asset.
@@ -366,6 +487,8 @@ func assetType(name string) string {
 		return "text/css; charset=utf-8"
 	case strings.HasSuffix(name, ".json"):
 		return "application/json"
+	case strings.HasSuffix(name, ".svg"):
+		return "image/svg+xml"
 	default:
 		return "application/octet-stream"
 	}
@@ -412,7 +535,20 @@ func renderError(w http.ResponseWriter, r *http.Request, err error) {
 // ServeHTTP serves the app with cross-origin protection (SI-03). A page
 // response is buffered so the adapter runtime can join it; action responses
 // stream through (request lifecycle step 6 and 7).
+//
+// The answer is compressed with brotli or gzip when the client accepts it
+// and Config.DisableCompression is false (REQ-RTE-21).
 func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if a.noCompress {
+		a.serveHTTP(w, r)
+		return
+	}
+	cw := newCompressWriter(w, r)
+	a.serveHTTP(cw, r)
+	cw.finish()
+}
+
+func (a *App) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	if a.serveListedOrigin(w, r) {
 		return
 	}
@@ -421,7 +557,10 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func (a *App) serve(w http.ResponseWriter, r *http.Request) {
 	if name := a.publicFile(r); name != "" {
-		http.ServeFileFS(w, r, a.public, name)
+		a.servePublic(w, r, name)
+		return
+	}
+	if a.serveHashed(w, r) {
 		return
 	}
 	// Buffer a page so the document shell, the stylesheet and the scripts
@@ -485,6 +624,51 @@ func (a *App) serveBuffered(b *bufferedWriter, r *http.Request) {
 		renderError(b, r, fmt.Errorf("gx: panic: %v", v))
 	}()
 	a.mux.ServeHTTP(b, r)
+}
+
+// publicTag is the entity tag of one public file, and the size and the time
+// of the file it is for.
+type publicTag struct {
+	size    int64
+	modTime time.Time
+	tag     string
+}
+
+// servePublic serves a public file with an entity tag of its content. Its
+// name has no hash, so the browser asks each time and gets 304 when it has
+// the file (NFR-08, REQ-RTE-21).
+func (a *App) servePublic(w http.ResponseWriter, r *http.Request, name string) {
+	if tag := a.publicTag(name); tag != "" {
+		w.Header().Set("ETag", tag)
+	}
+	w.Header().Set("Cache-Control", "public, no-cache")
+	http.ServeFileFS(w, r, a.public, name)
+}
+
+// publicTag returns the entity tag of a public file, or "" when it cannot be
+// read. The tag is made again when the size or the time of the file change.
+func (a *App) publicTag(name string) string {
+	info, err := fs.Stat(a.public, name)
+	if err != nil {
+		return ""
+	}
+	if v, ok := a.publicTags.Load(name); ok {
+		if t := v.(publicTag); t.size == info.Size() && t.modTime.Equal(info.ModTime()) {
+			return t.tag
+		}
+	}
+	f, err := a.public.Open(name)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return ""
+	}
+	tag := `"` + hex.EncodeToString(h.Sum(nil)[:12]) + `"`
+	a.publicTags.Store(name, publicTag{size: info.Size(), modTime: info.ModTime(), tag: tag})
+	return tag
 }
 
 // publicFile returns the name of the public file a request asks for, or ""
@@ -560,6 +744,9 @@ func (a *App) Group(prefix string, parts ...any) *App {
 				// script. An app with no widget has no such route.
 				a.serveWidgetScript()
 				a.serveWidgetFiles()
+			}
+			if m, ok := h.(interface{ setApp(*App) }); ok {
+				m.setApp(a)
 			}
 			_, mounted, _ := strings.Cut(pattern, " ")
 			a.widgetTags[tag] = widgetelement.Config{Tag: tag, Attrs: wd.widgetAttrs(), Self: true, Path: mounted}

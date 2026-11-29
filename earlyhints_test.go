@@ -53,14 +53,14 @@ func TestNFR_04_LinkHeaders(t *testing.T) {
 		return rec.Header().Values("Link")
 	}
 	want := []string{
-		"</_gx/app.css>; rel=preload; as=style",
-		"</_gx/gx.js>; rel=modulepreload",
-		"</_gx/nfr04-adapter.js>; rel=modulepreload",
+		"<" + gx.AppStylesheetURL() + ">; rel=preload; as=style",
+		"<" + app.RuntimeURL("gx.js") + ">; rel=modulepreload",
+		"<" + app.RuntimeURL("nfr04-adapter.js") + ">; rel=modulepreload",
 	}
 	if got := get("/nfr04"); !slices.Equal(got, want) {
 		t.Errorf("page with a signal: Link = %q, want %q", got, want)
 	}
-	if got, want := get("/home"), []string{"</_gx/app.css>; rel=preload; as=style"}; !slices.Equal(got, want) {
+	if got, want := get("/home"), []string{"<" + gx.AppStylesheetURL() + ">; rel=preload; as=style"}; !slices.Equal(got, want) {
 		t.Errorf("plain page: Link = %q, want %q", got, want)
 	}
 }
@@ -72,7 +72,7 @@ func TestNFR_04_LinkHeadersUnderCSP(t *testing.T) {
 	app := hintsApp(t)
 	rec := httptest.NewRecorder()
 	gx.CSP(gx.CSPOptions{})(app).ServeHTTP(rec, httptest.NewRequest("GET", "/nfr04", nil))
-	want := []string{"</_gx/app.css>; rel=preload; as=style"}
+	want := []string{"<" + gx.AppStylesheetURL() + ">; rel=preload; as=style"}
 	if got := rec.Header().Values("Link"); !slices.Equal(got, want) {
 		t.Errorf("Link = %q, want %q", got, want)
 	}
@@ -115,9 +115,9 @@ func TestNFR_04_EarlyHints(t *testing.T) {
 		t.Errorf("the first request of a route got the hints %q; the app does not know the files yet", got)
 	}
 	want := []string{
-		"</_gx/app.css>; rel=preload; as=style",
-		"</_gx/gx.js>; rel=modulepreload",
-		"</_gx/nfr04-adapter.js>; rel=modulepreload",
+		"<" + gx.AppStylesheetURL() + ">; rel=preload; as=style",
+		"<" + app.RuntimeURL("gx.js") + ">; rel=modulepreload",
+		"<" + app.RuntimeURL("nfr04-adapter.js") + ">; rel=modulepreload",
 	}
 	if got := hinted(h2, "/nfr04"); !slices.Equal(got, want) {
 		t.Errorf("second request over HTTP/2: hints %q, want %q", got, want)
@@ -155,16 +155,16 @@ func TestNFR_04_NavModuleLinkHeader(t *testing.T) {
 	rec := httptest.NewRecorder()
 	app.ServeHTTP(rec, httptest.NewRequest("GET", "/nav", nil))
 	want := []string{
-		"</_gx/gx.js>; rel=modulepreload",
-		"</_gx/nfr04-adapter.js>; rel=modulepreload",
-		"</_gx/nav.js>; rel=modulepreload",
+		"<" + app.RuntimeURL("gx.js") + ">; rel=modulepreload",
+		"<" + app.RuntimeURL("nfr04-adapter.js") + ">; rel=modulepreload",
+		"<" + app.RuntimeURL("nav.js") + ">; rel=modulepreload",
 	}
 	if got := rec.Header().Values("Link"); !slices.Equal(got, want) {
 		t.Errorf("Link = %q, want %q", got, want)
 	}
 	asset := httptest.NewRecorder()
-	app.ServeHTTP(asset, httptest.NewRequest("GET", "/_gx/nav.js", nil))
+	app.ServeHTTP(asset, httptest.NewRequest("GET", app.RuntimeURL("nav.js"), nil))
 	if asset.Code != http.StatusOK || asset.Body.Len() == 0 {
-		t.Errorf("GET /_gx/nav.js = %d with %d bytes", asset.Code, asset.Body.Len())
+		t.Errorf("GET %s = %d with %d bytes", app.RuntimeURL("nav.js"), asset.Code, asset.Body.Len())
 	}
 }

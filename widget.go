@@ -16,7 +16,13 @@ type widget[In any, P any] struct {
 	bind    func(*http.Request) (In, error)
 	load    func(*Ctx, In) (P, error)
 	view    func(P) Node
+	// app is the app that mounts the widget: it names the island loader
+	// below the hash of its runtime set (REQ-RTE-21).
+	app *App
 }
+
+// setApp records the app that mounts the widget.
+func (wd *widget[In, P]) setApp(a *App) { wd.app = a }
 
 // Widget builds a widget from a loader and a view (REQ-ISL-10, DR-09). A
 // widget is a component that a page of a different site uses as a custom
@@ -105,10 +111,19 @@ func (wd *widget[In, P]) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		// The widget script loads the bundle when the HTML has a marker
 		// of a behaviour module, or when a toast comes.
 		Behaviors: BasePath() + "/_gx/" + widgetBehaviors(),
-		Islands:   BasePath() + "/_gx/island.js",
+		Islands:   wd.islandsURL(),
 		Style:     widgetStylePath(wd.tag),
 		Build:     buildID(),
 	})
+}
+
+// islandsURL returns the URL of the island loader: below the hash of the
+// runtime set of the app, or the old URL for a widget that no app mounts.
+func (wd *widget[In, P]) islandsURL() string {
+	if wd.app != nil {
+		return wd.app.runtimeURL("island.js")
+	}
+	return BasePath() + "/_gx/island.js"
 }
 
 // widgetAnswer is the first answer of a widget route.

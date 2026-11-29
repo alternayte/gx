@@ -84,7 +84,7 @@ func TestREQ_PLG_04_InvokeLoadsTheAdapter(t *testing.T) {
 		return gx.El("html", nil, gx.El("head", nil), gx.El("body", nil,
 			gx.El("button", gx.Attrs{gx.Invoke("POST", "/undo", "")}, gx.Text("Undo"))))
 	})
-	if !strings.Contains(body, "/_gx/nfr04-adapter.js") {
+	if !hasRuntime(body, "nfr04-adapter.js") {
 		t.Fatalf("page lacks the adapter runtime:\n%s", body)
 	}
 }

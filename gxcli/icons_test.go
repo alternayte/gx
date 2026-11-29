@@ -16,6 +16,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/gxcli"
 	"github.com/alternayte/gx/internal/execname"
 	"github.com/alternayte/gx/internal/pagefind"
@@ -143,7 +145,10 @@ func TestREQ_STY_06_IconDeadCode(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	mod := "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repo) + "\n"
+	mod := modtest.GoMod(repo)
+	if err := os.WriteFile(filepath.Join(dir, "go.sum"), []byte(modtest.SumFor(mod)), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o644); err != nil {
 		t.Fatal(err)
 	}

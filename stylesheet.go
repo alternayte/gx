@@ -9,24 +9,45 @@ import (
 
 // stylesheet is the built Tailwind stylesheet of the app (REQ-STY-01 to
 // REQ-STY-03). The scaffold's main installs it with gx.SetStylesheet; the
-// app serves it at /_gx/app.css and links it in the page head.
+// app serves it at /_gx/app.<hash>.css and links it in the page head. The
+// old URL /_gx/app.css stays, with an entity tag (REQ-STY-13).
 var stylesheetState struct {
-	mu  sync.RWMutex
-	css []byte
+	mu    sync.RWMutex
+	sheet sheetFile
+}
+
+// sheetFile is the app stylesheet, the name of its file with the hash of
+// its content, and its entity tag.
+type sheetFile struct {
+	css  []byte
+	name string
+	tag  string
 }
 
 // SetStylesheet installs the app stylesheet.
 func SetStylesheet(css []byte) {
+	sheet := sheetFile{css: append([]byte(nil), css...)}
+	if len(css) > 0 {
+		sum := sha256.Sum256(css)
+		sheet.name = "app." + hex.EncodeToString(sum[:6]) + ".css"
+		sheet.tag = `"` + hex.EncodeToString(sum[:12]) + `"`
+	}
 	stylesheetState.mu.Lock()
 	defer stylesheetState.mu.Unlock()
-	stylesheetState.css = append([]byte(nil), css...)
+	stylesheetState.sheet = sheet
 }
 
 // Stylesheet returns the installed stylesheet, or nil.
 func Stylesheet() []byte {
+	return append([]byte(nil), appSheet().css...)
+}
+
+// appSheet returns the installed stylesheet. Its bytes are not copied: the
+// caller does not change them.
+func appSheet() sheetFile {
 	stylesheetState.mu.RLock()
 	defer stylesheetState.mu.RUnlock()
-	return append([]byte(nil), stylesheetState.css...)
+	return stylesheetState.sheet
 }
 
 // stylesheetLink returns the link tag of the stylesheet of a page: the
@@ -48,10 +69,11 @@ func stylesheetURL(pattern string) string {
 	if name != "" {
 		return BasePath() + routeSheetPath + name
 	}
-	if len(Stylesheet()) == 0 {
+	sheet := appSheet()
+	if len(sheet.css) == 0 {
 		return ""
 	}
-	return BasePath() + "/_gx/app.css"
+	return BasePath() + "/_gx/" + sheet.name
 }
 
 // routeSheetPath is the path of the stylesheets of the routes. The name of
@@ -96,9 +118,10 @@ func hasRouteSheets() bool {
 }
 
 // serveRouteSheet serves the stylesheet of a route by its name.
-func serveRouteSheet(w http.ResponseWriter, r *http.Request) {
+func (a *App) serveRouteSheet(w http.ResponseWriter, r *http.Request) {
 	routeSheets.mu.RLock()
-	css, ok := routeSheets.files[r.PathValue("file")]
+	name := r.PathValue("file")
+	css, ok := routeSheets.files[name]
 	routeSheets.mu.RUnlock()
 	if !ok {
 		http.NotFound(w, r)
@@ -107,5 +130,5 @@ func serveRouteSheet(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
 	// The name has the hash of the content.
 	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-	_, _ = w.Write(css)
+	a.serveFile(w, r, `"`+name+`"`, css, false)
 }

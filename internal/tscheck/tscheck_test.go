@@ -17,6 +17,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/internal/compiler"
 	"github.com/alternayte/gx/internal/tscheck"
 )
@@ -49,7 +51,8 @@ func writeTree(t *testing.T, files map[string]string) string {
 func app(t *testing.T, island string) string {
 	t.Helper()
 	dir := writeTree(t, map[string]string{
-		"go.mod":        "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repoRoot(t)) + "\n",
+		"go.mod":        modtest.GoMod(repoRoot(t)),
+		"go.sum":        modtest.GoSum(repoRoot(t)),
 		"dash/props.go": "package dash\n\ntype ChartProps struct {\n\tTitle string `json:\"title\"`\n\tData  []int  `json:\"data\"`\n}\n",
 		"dash/Chart.ts": island,
 	})

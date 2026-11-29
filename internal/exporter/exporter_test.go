@@ -13,6 +13,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/internal/exporter"
 )
 
@@ -46,9 +48,10 @@ func writeTree(t *testing.T, files map[string]string) string {
 // a file, the assets copy, 404.html writes and the search index runs over
 // the output (REQ-EXP-01).
 func TestREQ_EXP_01_StaticExport(t *testing.T) {
-	mod := "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repoRoot(t)) + "\n"
+	mod := modtest.GoMod(repoRoot(t))
 	dir := writeTree(t, map[string]string{
 		"go.mod":               mod,
+		"go.sum":               modtest.SumFor(mod),
 		"products/routes.go":   "package products\n\nimport \"github.com/alternayte/gx\"\n\ntype Home struct {\n\tgx.Route `GET /home`\n}\n\nvar Routes = gx.Collect(HomePage)\n",
 		"products/page.go":     "package products\n\nimport \"github.com/alternayte/gx\"\n\nvar HomePage = gx.Page(func(c *gx.Ctx, in Home) (HomeViewProps, error) {\n\treturn HomeViewProps{}, nil\n}, HomeView)\n",
 		"products/HomeView.gx": "package products\n\n<h1 id=\"home\">Hello export</h1>\n",
@@ -90,9 +93,10 @@ func TestREQ_EXP_01_StaticExport(t *testing.T) {
 // .md copy of every page, a page skipped through frontmatter and a section
 // removed with <docs.LLMSkip> (REQ-CNT-08).
 func TestREQ_CNT_08_LLMS(t *testing.T) {
-	mod := "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repoRoot(t)) + "\n"
+	mod := modtest.GoMod(repoRoot(t))
 	dir := writeTree(t, map[string]string{
 		"go.mod":                 mod,
+		"go.sum":                 modtest.SumFor(mod),
 		"content/docs/index.md":  "---\ntitle: Home\ndescription: The docs home.\n---\n\n# Home\n\nStart here.\n",
 		"content/docs/start.md":  "---\ntitle: Introduction\ndescription: Start here.\n---\n\n# Introduction\n\nWelcome.\n\n<docs.LLMSkip>\nSecret setup text.\n</docs.LLMSkip>\n\nMore text.\n",
 		"content/docs/hidden.md": "---\ntitle: Hidden\ndescription: Not for models.\nllms: skip\n---\n\n# Hidden\n\nHidden body.\n",
@@ -160,9 +164,10 @@ func TestREQ_CNT_08_LLMS(t *testing.T) {
 // robots.txt: charset, title template, description, canonical, Open Graph
 // and Twitter card (REQ-CNT-09).
 func TestREQ_CNT_09_HeadMeta(t *testing.T) {
-	mod := "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repoRoot(t)) + "\n"
+	mod := modtest.GoMod(repoRoot(t))
 	dir := writeTree(t, map[string]string{
 		"go.mod":                mod,
+		"go.sum":                modtest.SumFor(mod),
 		"gx.toml":               "[site]\nurl = \"https://docs.example.com\"\ntitle = \"Deedbox docs\"\ntitle_template = \"%s | Deedbox docs\"\ndescription = \"Event sourcing docs.\"\n",
 		"content/docs/index.md": "---\ntitle: Home\ndescription: The docs home.\n---\n\n# Home\n",
 		"content/docs/start.md": "---\ntitle: Introduction\ndescription: Start here.\n---\n\n# Introduction\n",
@@ -214,9 +219,10 @@ func TestREQ_CNT_09_HeadMeta(t *testing.T) {
 // width and height attributes, loading="lazy" and the resized srcset
 // (REQ-CNT-11).
 func TestREQ_CNT_11_Images(t *testing.T) {
-	mod := "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repoRoot(t)) + "\n"
+	mod := modtest.GoMod(repoRoot(t))
 	dir := writeTree(t, map[string]string{
 		"go.mod":                mod,
+		"go.sum":                modtest.SumFor(mod),
 		"content/docs/index.md": "---\ntitle: Home\n---\n\n# Home\n\n![Dot](/images/dot.png)\n",
 		"products/content.go":   "package products\n\nimport (\n\t\"github.com/alternayte/gx\"\n\t\"github.com/alternayte/gx/content\"\n)\n\ntype DocMeta struct {\n\tTitle string `yaml:\"title\"`\n}\n\nvar Docs = gx.Collection[DocMeta](\"content/docs\")\n\nfunc View(e gx.Entry[DocMeta]) gx.Node {\n\tnode, err := content.Body(e.Body)\n\tif err != nil {\n\t\treturn gx.Text(err.Error())\n\t}\n\treturn node\n}\n\nvar Routes = gx.Collect(gx.ContentEntries(Docs, View))\n\nfunc init() { content.Install() }\n",
 		"main.go":               "package main\n\nimport (\n\t\"net/http\"\n\t\"os\"\n\n\t\"github.com/alternayte/gx\"\n\t\"app/products\"\n)\n\nfunc main() {\n\tapp := gx.New(gx.Config{})\n\tapp.Group(\"/\", products.Routes)\n\t_ = http.ListenAndServe(os.Getenv(\"GX_DEV_ADDR\"), app)\n}\n",

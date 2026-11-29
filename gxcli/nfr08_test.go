@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -90,9 +91,15 @@ func TestNFR_08_OneBinary(t *testing.T) {
 	if status != http.StatusOK || !strings.Contains(page, "One binary") {
 		t.Fatalf("GET / = %d\n%s", status, page)
 	}
-	for _, want := range []string{"/_gx/gx.js", "/_gx/datastar.js", "/_gx/app.css"} {
-		if !strings.Contains(page, want) {
+	// The page names the runtime below the hash of the runtime set and the
+	// stylesheet by the hash of its content (REQ-RTE-21).
+	for _, want := range []string{`/_gx/v/[0-9a-f]{12}/gx\.js`, `/_gx/v/[0-9a-f]{12}/datastar\.js`, `/_gx/app\.[0-9a-f]{12}\.css`} {
+		url := regexp.MustCompile(want).FindString(page)
+		if url == "" {
 			t.Fatalf("the page does not load %s:\n%s", want, page)
+		}
+		if status, body := get(url); status != http.StatusOK || body == "" {
+			t.Fatalf("GET %s = %d, %d bytes", url, status, len(body))
 		}
 	}
 	for path, want := range map[string]string{

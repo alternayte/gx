@@ -11,6 +11,8 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/internal/exporter"
 	"github.com/alternayte/gx/internal/gxstyles"
 )
@@ -27,7 +29,8 @@ func exportApp(t *testing.T, extra map[string]string) string {
 func exportAppFiles(t *testing.T, extra map[string]string) map[string]string {
 	t.Helper()
 	files := map[string]string{
-		"go.mod":                  "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repoRoot(t)) + "\n",
+		"go.mod":                  modtest.GoMod(repoRoot(t)),
+		"go.sum":                  modtest.GoSum(repoRoot(t)),
 		"gx.toml":                 "[site]\nurl = \"https://example.test\"\ntitle = \"Export\"\n",
 		"products/route/route.go": "package route\n\nimport \"github.com/alternayte/gx\"\n\ntype Home struct {\n\tgx.Route `GET /{$}`\n}\n\ntype Show struct {\n\tgx.Route `GET /products/{id}`\n\tID int64\n}\n",
 		"products/page.go":        "package products\n\nimport (\n\t\"github.com/alternayte/gx\"\n\t\"app/products/route\"\n)\n\nvar HomePage = gx.Page(func(c *gx.Ctx, in route.Home) (HomeViewProps, error) {\n\treturn HomeViewProps{}, nil\n}, HomeView)\n\nvar ShowPage = gx.Page(func(c *gx.Ctx, in route.Show) (ShowViewProps, error) {\n\treturn ShowViewProps{ID: in.ID}, nil\n}, ShowView).Static(func() ([]route.Show, error) {\n\treturn []route.Show{{ID: 1}, {ID: 2}}, nil\n})\n\nvar Routes = gx.Collect(HomePage, ShowPage)\n",
@@ -99,7 +102,10 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-var hashedAsset = regexp.MustCompile(`/_gx/([a-z]+)\.([0-9a-f]{8})\.(js|css)`)
+var (
+	runtimeAsset = regexp.MustCompile(`/_gx/v/([0-9a-f]{12})/([a-z-]+\.js)`)
+	hashedSheet  = regexp.MustCompile(`/_gx/app\.([0-9a-f]{12})\.css`)
+)
 
 // TestREQ_EXP_01_PagesInputsAndHashedAssets covers the export of an app:
 // every GET page without params, every input from .Static, content-hashed
@@ -129,20 +135,35 @@ func TestREQ_EXP_01_PagesInputsAndHashedAssets(t *testing.T) {
 		}
 	}
 
-	// Each asset the page names has its content hash in the name.
-	named := map[string]bool{}
-	for _, m := range hashedAsset.FindAllStringSubmatch(home, -1) {
-		named[m[1]+"."+m[3]] = true
-		body := read(strings.TrimPrefix(m[0], "/"))
-		sum := sha256.Sum256([]byte(body))
-		if got := hex.EncodeToString(sum[:])[:8]; got != m[2] {
-			t.Fatalf("%s holds content with hash %s", m[0], got)
+	// Each runtime file the page names is below the hash of the runtime
+	// set, and the stylesheet has the hash of its content in its name
+	// (REQ-RTE-21, REQ-STY-13).
+	named, dirs := map[string]bool{}, map[string]bool{}
+	for _, m := range runtimeAsset.FindAllStringSubmatch(home, -1) {
+		named[m[2]] = true
+		dirs[m[1]] = true
+		if read(strings.TrimPrefix(m[0], "/")) == "" {
+			t.Fatalf("%s is empty", m[0])
 		}
 	}
-	for _, want := range []string{"gx.js", "datastar.js", "app.css"} {
+	if len(dirs) != 1 {
+		t.Fatalf("index.html names the runtime below %d hashes, want one:\n%s", len(dirs), home)
+	}
+	for _, want := range []string{"gx.js", "datastar.js"} {
 		if !named[want] {
-			t.Fatalf("index.html names no hashed %s:\n%s", want, home)
+			t.Fatalf("index.html names no %s below the hash of the runtime:\n%s", want, home)
 		}
+	}
+	css := hashedSheet.FindStringSubmatch(home)
+	if css == nil {
+		t.Fatalf("index.html names no hashed app stylesheet:\n%s", home)
+	}
+	body := read(strings.TrimPrefix(css[0], "/"))
+	if sum := sha256.Sum256([]byte(body)); hex.EncodeToString(sum[:6]) != css[1] {
+		t.Fatalf("%s holds content with a different hash", css[0])
+	}
+	if !strings.Contains(body, ".exported-rule") {
+		t.Fatalf("the stylesheet %q lacks the app rule", css[0])
 	}
 	for _, plain := range []string{`"/_gx/gx.js"`, `"/_gx/datastar.js"`, `"/_gx/app.css"`} {
 		if strings.Contains(home, plain) {
@@ -154,12 +175,9 @@ func TestREQ_EXP_01_PagesInputsAndHashedAssets(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, e := range entries {
-		if !hashedAsset.MatchString("/_gx/" + e.Name()) {
+		if e.Name() != "v" && !hashedSheet.MatchString("/_gx/"+e.Name()) {
 			t.Fatalf("_gx/%s has no content hash", e.Name())
 		}
-	}
-	if css := hashedAsset.FindString(home[strings.Index(home, "stylesheet"):]); !strings.Contains(read(strings.TrimPrefix(css, "/")), ".exported-rule") {
-		t.Fatalf("the stylesheet %q lacks the app rule", css)
 	}
 
 	// Public files keep their names: a host and a browser ask for them.

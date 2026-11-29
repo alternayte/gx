@@ -17,7 +17,7 @@ gx export --out dist --site https://docs.example.com
 | Output | Content |
 | --- | --- |
 | One `index.html` for each page | Each `GET` page with no path variable, and each input of a page with `.Static(...)`. |
-| `_gx/` | The scripts and the stylesheet. Each file name holds a hash of its content. |
+| `_gx/` | The scripts of the runtime below `_gx/v/<hash>/`, and the stylesheet. The hash changes when a file changes. |
 | The public files | Each file of `Config.Public`, with its own name. |
 | `404.html` | The not-found page of the app. |
 | `sitemap.xml`, `robots.txt` | Written when the site has a URL. |

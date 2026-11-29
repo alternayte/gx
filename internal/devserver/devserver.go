@@ -174,6 +174,13 @@ func (s *server) run(ctx context.Context) error {
 
 	appURL := &url.URL{Scheme: "http", Host: net.JoinHostPort("127.0.0.1", strconv.Itoa(s.appPort))}
 	proxy := httputil.NewSingleHostReverseProxy(appURL)
+	director := proxy.Director
+	proxy.Director = func(r *http.Request) {
+		director(r)
+		// The dev client goes into the HTML of the app, so the app
+		// answers with no compression (REQ-RTE-21).
+		r.Header.Set("Accept-Encoding", "identity")
+	}
 	proxy.ModifyResponse = s.injectDevClient
 
 	mux := http.NewServeMux()

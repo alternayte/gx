@@ -49,7 +49,7 @@ func TestREQ_STY_13_RouteStylesheet(t *testing.T) {
 		t.Errorf("two routes with the same content link %q and %q, want one file", own, twin)
 	}
 	for _, path := range []string{"/home", "/empty"} {
-		if got := href(get(path).Body.String()); got != "/_gx/app.css" {
+		if got := href(get(path).Body.String()); got != gx.AppStylesheetURL() {
 			t.Errorf("%s links %q, want the stylesheet of the app", path, got)
 		}
 	}

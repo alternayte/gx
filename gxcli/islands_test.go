@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/gxcli"
 )
 
@@ -20,7 +22,8 @@ func islandApp(t *testing.T, island string) string {
 	repo := filepath.Clean(filepath.Join(filepath.Dir(file), ".."))
 	dir := t.TempDir()
 	for rel, content := range map[string]string{
-		"go.mod":        "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repo) + "\n",
+		"go.mod":        modtest.GoMod(repo),
+		"go.sum":        modtest.GoSum(repo),
 		"dash/props.go": "package dash\n\ntype ChartProps struct {\n\tTitle string `json:\"title\"`\n}\n",
 		"dash/Chart.ts": island,
 	} {

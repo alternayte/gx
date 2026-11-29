@@ -49,7 +49,7 @@ func TestREQ_DEV_13_BudgetInGxCheck(t *testing.T) {
 	if code != 1 || !strings.Contains(out, "GX9001") {
 		t.Fatalf("a JS budget of 1000 bytes: exit %d, want 1 with GX9001\n%s", code, out)
 	}
-	for _, want := range []string{"gx.toml:1:1", "the route GET /", "bytes of JS (gzipped)", "its budget is 1000", "/_gx/gx."} {
+	for _, want := range []string{"gx.toml:1:1", "the route GET /", "bytes of JS (gzipped)", "its budget is 1000", "/gx.js"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the finding lacks %q:\n%s", want, out)
 		}

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/internal/compiler"
 )
 
@@ -70,6 +72,9 @@ func runModule(t *testing.T, dir string, args ...string) string {
 // (REQ-CNT-05).
 func TestREQ_CNT_05_DocsKit(t *testing.T) {
 	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "go.sum"), []byte(modtest.SumFor(moduleWithGx(t))), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(moduleWithGx(t)), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -150,6 +155,7 @@ func TestREQ_CNT_05_CodeFile(t *testing.T) {
 	pageGx := "package docs\n\n<Code code={gx.CodeFile(\"content/sample.go\", \"2-3\")} />\n"
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
+		"go.sum":               modtest.SumFor(moduleWithGx(t)),
 		"content/sample.go":    src,
 		"ui/docs/Code.gx":      codeGx,
 		"ui/docs/Page.gx":      pageGx,
@@ -170,6 +176,7 @@ func TestREQ_CNT_05_CodeFile(t *testing.T) {
 	// A line range past the end of the file is GX8004.
 	bad := writeTree(t, map[string]string{
 		"go.mod":            moduleWithGx(t),
+		"go.sum":            modtest.SumFor(moduleWithGx(t)),
 		"content/sample.go": src,
 		"ui/docs/Code.gx":   codeGx,
 		"ui/docs/Page.gx":   "package docs\n\n<Code code={gx.CodeFile(\"content/sample.go\", \"2-99\")} />\n",
@@ -182,6 +189,7 @@ func TestREQ_CNT_05_CodeFile(t *testing.T) {
 	// A missing file is GX8004 too.
 	missing := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
+		"go.sum":          modtest.SumFor(moduleWithGx(t)),
 		"ui/docs/Code.gx": codeGx,
 		"ui/docs/Page.gx": "package docs\n\n<Code code={gx.CodeFile(\"content/nope.txt\", \"1\")} />\n",
 	})

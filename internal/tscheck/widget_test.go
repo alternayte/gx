@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alternayte/gx/internal/modtest"
+
 	"github.com/alternayte/gx/internal/compiler"
 	"github.com/alternayte/gx/internal/tscheck"
 )
@@ -51,7 +53,8 @@ const hostConfig = `{
 // domain event has the type of the Go struct. A wrong use is an error.
 func TestREQ_ISL_17_WidgetTypesCheckInAHost(t *testing.T) {
 	app := writeTree(t, map[string]string{
-		"go.mod":              "module app\n\ngo 1.25.0\n\nrequire github.com/alternayte/gx v0.0.0\n\nreplace github.com/alternayte/gx => " + filepath.ToSlash(repoRoot(t)) + "\n",
+		"go.mod":              modtest.GoMod(repoRoot(t)),
+		"go.sum":              modtest.GoSum(repoRoot(t)),
 		"cart/route/route.go": "package route\n\nimport \"github.com/alternayte/gx\"\n\ntype Widget struct {\n\tgx.Route `GET /cart`\n\tCurrency string `query:\"currency\" default:\"EUR\"`\n\tCompact  bool   `query:\"compact\"`\n\tLimit    int    `query:\"limit\"`\n}\n",
 		"cart/Cart.gx":        "package cart\n\nprops {\n  Currency string\n}\n\n<section>{p.Currency}</section>\n",
 		"cart/cart.go": "package cart\n\nimport (\n\t\"app/cart/route\"\n\n\t\"github.com/alternayte/gx\"\n)\n\n" +
