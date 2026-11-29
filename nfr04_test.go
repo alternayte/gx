@@ -81,28 +81,31 @@ func TestNFR_04_FeatureScripts(t *testing.T) {
 		core    bool
 		adapter bool
 		modules []string
+		// nav is true when the page loads the morph navigation module
+		// (REQ-RTE-12).
+		nav bool
 	}{
 		{"signals", func() gx.Node {
 			return gx.El("input", gx.Attrs{
 				{Key: "data-signals", Value: "{}"},
 				{Key: "data-bind", Value: "$q"},
 			})
-		}, true, true, nil},
+		}, true, true, nil, false},
 		{"form", func() gx.Node {
 			return gx.El("form", gx.Attrs{{Key: "data-gx-form", Value: "signup"}})
-		}, true, true, nil},
+		}, true, true, nil, false},
 		{"navigation", func() gx.Node {
 			return gx.El("div", gx.Attrs{{Key: "data-gx-slot", Value: "page"}})
-		}, true, true, nil},
+		}, true, true, nil, true},
 		{"page-shell behaviour", func() gx.Node {
 			return gx.El("div", gx.Attrs{{Key: "data-gx-theme", Value: "dark"}})
-		}, true, false, nil},
+		}, true, false, nil, false},
 		{"component behaviour", func() gx.Node {
 			return gx.El("div", gx.Attrs{{Key: "data-gx-roving", Value: ""}})
-		}, false, false, []string{"behavior"}},
+		}, false, false, []string{"behavior"}, false},
 		{"tabs behaviour", func() gx.Node {
 			return gx.El("div", gx.Attrs{{Key: "data-gx-tabs", Value: ""}})
-		}, false, false, []string{"tabs"}},
+		}, false, false, []string{"tabs"}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -112,6 +115,9 @@ func TestNFR_04_FeatureScripts(t *testing.T) {
 			}
 			if got := strings.Contains(body, "/_gx/nfr04-adapter.js"); got != tt.adapter {
 				t.Fatalf("adapter runtime = %v, want %v:\n%s", got, tt.adapter, body)
+			}
+			if got := strings.Contains(body, "/_gx/nav.js"); got != tt.nav {
+				t.Fatalf("navigation module = %v, want %v:\n%s", got, tt.nav, body)
 			}
 			if got := modulesOf(body); !slices.Equal(got, tt.modules) {
 				t.Fatalf("behaviour modules = %v, want %v:\n%s", got, tt.modules, body)

@@ -133,3 +133,38 @@ func TestNFR_04_EarlyHints(t *testing.T) {
 		t.Errorf("HTTP/1.1 got the hints %q, want none", got)
 	}
 }
+
+// hintsNavRoute is the input of a page in a layout with morph navigation.
+type hintsNavRoute struct{}
+
+func (hintsNavRoute) Pattern() string          { return "GET /nav" }
+func (hintsNavRoute) Bind(*http.Request) error { return nil }
+
+// TestNFR_04_NavModuleLinkHeader checks that a page with a layout slot names
+// the morph navigation module in its Link header with rel=modulepreload, so
+// it loads with no extra round trip, after the core runtime that it uses
+// (NFR-04, REQ-RTE-12).
+func TestNFR_04_NavModuleLinkHeader(t *testing.T) {
+	layout := gx.Layout(
+		func(*gx.Ctx) (struct{}, error) { return struct{}{}, nil },
+		func(_ struct{}, children gx.Node) gx.Node { return gx.El("main", nil, children) })
+	page := gx.Page(func(*gx.Ctx, hintsNavRoute) (struct{}, error) { return struct{}{}, nil },
+		func(struct{}) gx.Node { return gx.El("h1", nil, gx.Text("Nav page")) })
+	app := gx.New(gx.Config{Adapter: &nfr04Adapter{}})
+	app.Group("/", layout, gx.Nav(gx.MorphNavigation), gx.Collect(page))
+	rec := httptest.NewRecorder()
+	app.ServeHTTP(rec, httptest.NewRequest("GET", "/nav", nil))
+	want := []string{
+		"</_gx/gx.js>; rel=modulepreload",
+		"</_gx/nfr04-adapter.js>; rel=modulepreload",
+		"</_gx/nav.js>; rel=modulepreload",
+	}
+	if got := rec.Header().Values("Link"); !slices.Equal(got, want) {
+		t.Errorf("Link = %q, want %q", got, want)
+	}
+	asset := httptest.NewRecorder()
+	app.ServeHTTP(asset, httptest.NewRequest("GET", "/_gx/nav.js", nil))
+	if asset.Code != http.StatusOK || asset.Body.Len() == 0 {
+		t.Errorf("GET /_gx/nav.js = %d with %d bytes", asset.Code, asset.Body.Len())
+	}
+}

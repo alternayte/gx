@@ -8,7 +8,13 @@ import (
 
 func readRuntimeJS(t *testing.T) string {
 	t.Helper()
-	data, err := os.ReadFile("runtime/js/gx.js")
+	return readModuleJS(t, "gx")
+}
+
+// readModuleJS returns one built module of the runtime.
+func readModuleJS(t *testing.T, module string) string {
+	t.Helper()
+	data, err := os.ReadFile("runtime/js/" + module + ".js")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -17,9 +23,10 @@ func readRuntimeJS(t *testing.T) string {
 
 // TestREQ_STY_09_NavigationTransitionRuntime covers the runtime half of
 // layout-aware view transitions: navigation runs inside
-// document.startViewTransition (REQ-STY-09).
+// document.startViewTransition (REQ-STY-09). Morph navigation is the nav
+// module (REQ-RTE-12).
 func TestREQ_STY_09_NavigationTransitionRuntime(t *testing.T) {
-	js := readRuntimeJS(t)
+	js := readModuleJS(t, "nav")
 	if !strings.Contains(js, "startViewTransition") {
 		t.Fatal("the runtime does not start a view transition")
 	}

@@ -60,6 +60,12 @@ if ! cmp -s "$tmp/tool.js" runtime/js/tool.js; then
   diff -u runtime/js/tool.js "$tmp/tool.js" >&2 || true
   exit 1
 fi
+bun build runtime/js/nav.ts --outfile "$tmp/nav.js" --target browser --minify >/dev/null
+if ! cmp -s "$tmp/nav.js" runtime/js/nav.js; then
+  echo "rule: runtime/js/nav.js is stale; run just runtime" >&2
+  diff -u runtime/js/nav.js "$tmp/nav.js" >&2 || true
+  exit 1
+fi
 bun build runtime/js/dev.ts --outfile "$tmp/devclient.js" --target browser --minify >/dev/null
 if ! cmp -s "$tmp/devclient.js" internal/devserver/devclient.js; then
   echo "rule: internal/devserver/devclient.js is stale; run just runtime" >&2

@@ -286,6 +286,12 @@ func (a *App) scriptNodes(needs *runtimeNeeds) []Node {
 	if needs.adapter {
 		out = append(out, a.runtimeScripts())
 	}
+	// The morph navigation module runs after the core runtime: it uses
+	// the core through __gx (REQ-RTE-12). The page links it in its head,
+	// and the Link header names it with rel=modulepreload (NFR-04).
+	if needs.nav {
+		out = append(out, behaviorRuntime("nav"))
+	}
 	// Each behaviour module joins only the page that carries its
 	// marker (REQ-REG-07).
 	if needs.behavior {

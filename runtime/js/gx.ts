@@ -5,9 +5,10 @@ import { installCSRF } from './csrf'
 import { keep, type Kept } from './optimistic'
 import { share, type Deps, type Values } from './room'
 //
-// It owns the parts an adapter does not: layout-aware navigation (REQ-RTE-12),
-// active links (REQ-RTE-13), the dev duplicate-scope check (REQ-ACT-06) and
-// the JavaScript halves of the gxc helpers (REQ-ACT-13).
+// It owns the parts an adapter does not: active links (REQ-RTE-13), the dev
+// duplicate-scope check (REQ-ACT-06) and the JavaScript halves of the gxc
+// helpers (REQ-ACT-13). Morph navigation is its own module, nav.js
+// (REQ-RTE-12).
 
 export const gx = {
   // len counts Unicode code points, like Go's utf8.RuneCountInString.
@@ -30,6 +31,9 @@ export const gx = {
   // share gives the values of the shared signals of a component to its
   // room (REQ-ACT-21).
   share: (el: Element, values: Values): void => share(el, values, roomDeps),
+  // busy and active serve the morph navigation module (REQ-RTE-12).
+  busy: (...els: (Element | null)[]): (() => void) => busy(...els),
+  active: (): void => updateActive(),
 }
 
 ;(globalThis as { __gx?: typeof gx }).__gx = gx
@@ -69,49 +73,6 @@ const updateActive = (): void => {
       a.removeAttribute('data-active')
     }
   })
-}
-
-// reduceMotion reports the user's motion preference (REQ-STY-10).
-const reduceMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-// dedupeTransitionNames keeps the first view-transition-name and clears
-// duplicates before a transition (REQ-STY-08).
-const dedupeTransitionNames = (): void => {
-  const seen = new Set<string>()
-  document.querySelectorAll<HTMLElement>('[style*="view-transition-name"]').forEach((el) => {
-    const name = el.style.getPropertyValue('view-transition-name')
-    if (name === '') return
-    if (seen.has(name)) {
-      el.style.removeProperty('view-transition-name')
-      el.style.removeProperty('view-transition-class')
-      if (document.querySelector('meta[name="gx-dev"]')) {
-        console.warn(`gx: duplicate view-transition-name ${name}; the first element keeps it`)
-      }
-      return
-    }
-    seen.add(name)
-  })
-}
-
-// withViewTransition runs update inside a view transition when the browser
-// supports one and the user allows motion (REQ-STY-09, REQ-STY-10).
-const withViewTransition = async (update: () => Promise<void>): Promise<void> => {
-  const doc = document as Document & {
-    startViewTransition?: (cb: () => Promise<void>) => { finished: Promise<void> }
-  }
-  if (typeof doc.startViewTransition !== 'function' || reduceMotion()) {
-    await update()
-    return
-  }
-  dedupeTransitionNames()
-  const transition = doc.startViewTransition(async () => {
-    await update()
-  })
-  try {
-    await transition.finished
-  } catch {
-    // A skipped transition is not a page error.
-  }
 }
 
 // installShell wires the docs-shell behaviours (REQ-CNT-06): theme select,
@@ -482,9 +443,6 @@ const applyFrame = (frame: Frame): void => {
   )
 }
 
-const layoutChain = (): string[] =>
-  [...document.querySelectorAll('[data-gx-slot]')].map((el) => el.getAttribute('data-gx-slot') ?? '')
-
 // readFrames applies every SSE frame of a Gx response.
 const readFrames = async (res: Response): Promise<void> => {
   if (!res.body) return
@@ -510,9 +468,6 @@ const readFrames = async (res: Response): Promise<void> => {
 type AnswerAdapter = { apply: (res: Response) => Promise<void> }
 
 const isStream = (res: Response): boolean => (res.headers.get('Content-Type') ?? '').includes('text/event-stream')
-
-// hasPatches reports whether an answer holds patches, not a page.
-const hasPatches = (res: Response): boolean => isStream(res) || res.headers.get('Gx-Answer') === 'patches'
 
 // applyAnswer applies the patches of one answer through the adapter.
 const applyAnswer = async (res: Response): Promise<void> => {
@@ -718,117 +673,11 @@ const sendForm = async (form: HTMLFormElement, submitter: HTMLElement | null): P
   return true
 }
 
-// navigate fetches the patch of a page and applies it. keep is for the
-// reload of the dev loop: the page is the same, so the scroll position and
-// the signal values stay (REQ-DEV-03).
-const navigate = async (url: string, push: boolean, keep = false): Promise<void> => {
-  const headers: Record<string, string> = {
-    'Gx-Nav': '1',
-    'Gx-Layouts': layoutChain().join(','),
-    'Datastar-Request': 'true',
-    Accept: 'text/event-stream',
-  }
-  if (keep) headers['Gx-Dev-Reload'] = '1'
-  // fetch throws when a same-origin link redirects to a different origin
-  // (CORS): the browser loads that link in full too.
-  const res = await fetch(url, { headers, credentials: 'same-origin' }).catch(() => undefined)
-  // A page with no layout slot answers HTML, not patches: load it in full.
-  if (!res || !res.ok || !res.body || !hasPatches(res) || res.headers.get('Gx-Nav') === 'full') {
-    if (keep) location.reload()
-    else location.href = url
-    return
-  }
-  // The new page can have a stylesheet of its own (REQ-STY-13). It loads
-  // with no effect on the page of now, and takes the place of the
-  // stylesheet of now when the new page is in the document. The rules of
-  // two stylesheets never apply at the same time: their order decides
-  // between a class and its variant.
-  const sheets = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href*="/_gx/"]')]
-  const need = res.headers.get('Gx-Sheet') ?? ''
-  let fresh: HTMLLinkElement | undefined
-  if (need !== '' && !sheets.some((l) => l.getAttribute('href') === need)) {
-    const link = document.createElement('link')
-    link.rel = 'stylesheet'
-    link.media = 'not all'
-    link.href = need
-    await new Promise<void>((done) => {
-      link.onload = link.onerror = () => done()
-      document.head.append(link)
-    })
-    fresh = link
-  }
-  // A morph can make the page short for a moment, and the browser then
-  // moves the scroll position to the top. keep puts it back.
-  const left = window.scrollX
-  const top = window.scrollY
-  await withViewTransition(async () => {
-    // Gx owns scroll: scroll before the morph so an on:visible element of
-    // the new page never sees the old scroll position.
-    if (!keep) window.scrollTo(0, 0)
-    await applyAnswer(res)
-    if (fresh) {
-      fresh.media = 'all'
-      for (const old of sheets) old.remove()
-    }
-    if (keep) window.scrollTo(left, top)
-    if (push) {
-      history.pushState({ gx: true }, '', url)
-      ;(gx as typeof gx & { shownPage?: (url: string) => void }).shownPage?.(url)
-    }
-    updateActive()
-  })
-}
-
-// The dev client morphs the page through navigate after a rebuild
-// (REQ-DEV-03).
-;(gx as typeof gx & { navigate?: typeof navigate }).navigate = navigate
 // An adapter with an HTML answer hands the head of a navigation to the
 // runtime (REQ-ACT-09).
 ;(gx as typeof gx & { mergeHead?: typeof mergeHead }).mergeHead = mergeHead
 
 if (typeof document !== 'undefined') {
-  document.addEventListener('click', (e) => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-    if (!document.querySelector('[data-gx-slot]')) return
-    const anchor = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
-    if (!anchor) return
-    if (anchor.target && anchor.target !== '_self') return
-    if (anchor.hasAttribute('download') || anchor.dataset.gxNav === 'off') return
-    const raw = anchor.getAttribute('href') ?? ''
-    if (raw.startsWith('#')) return
-    const url = new URL(anchor.href, document.baseURI)
-    if (url.origin !== location.origin) return
-    if (url.pathname === location.pathname && url.search === location.search) return
-    e.preventDefault()
-    go(url.pathname + url.search + url.hash, true, anchor)
-  })
-  // The browser sends popstate for a link to a fragment of the same page
-  // too. Only a change of the path or of the query is a navigation: a
-  // fragment link must not load the page again.
-  // go navigates and marks the link and the document as busy. A new
-  // navigation takes the mark of the pending one.
-  let pending: (() => void) | undefined
-  const go = (url: string, push: boolean, link: Element | null) => {
-    pending?.()
-    const done = (pending = busy(link, document.documentElement))
-    void navigate(url, push).finally(() => {
-      if (pending === done) {
-        done()
-        pending = undefined
-      }
-    })
-  }
-  let shown = location.pathname + location.search
-  window.addEventListener('popstate', () => {
-    const next = location.pathname + location.search
-    if (next === shown) return
-    shown = next
-    go(next, false, null)
-  })
-  ;(gx as typeof gx & { shownPage?: (url: string) => void }).shownPage = (url: string) => {
-    const u = new URL(url, location.href)
-    shown = u.pathname + u.search
-  }
   document.addEventListener('submit', (e) => {
     if (!adapterPresent()) return
     const form = (e.target as Element | null)?.closest?.('form[data-gx-form]') as HTMLFormElement | null
@@ -842,7 +691,6 @@ if (typeof document !== 'undefined') {
   installShellEvents()
   installShell()
   installSearch()
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual' 
   document.addEventListener('DOMContentLoaded', updateActive)
   updateActive()
   document.addEventListener('DOMContentLoaded', checkInstances)

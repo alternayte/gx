@@ -351,10 +351,10 @@ Layout builds a layout from an optional loader and a view that takes the loaded 
 ### func Nav
 
 ```go
-func Nav(mode Navigation) navOption
+func Nav(mode Navigation, opts ...navSetting) navOption
 ```
 
-Nav sets the navigation mode of the routes that follow it in a Group.
+Nav sets the navigation mode of the routes that follow it in a Group. KeepFocus and Prefetch are options of MorphNavigation, for example gx.Nav(gx.MorphNavigation, gx.KeepFocus, gx.Prefetch(gx.PrefetchHover)). Nav panics when it gets an option with FullNavigation.
 
 ### func Nonce
 
@@ -411,6 +411,14 @@ func PathValue(r *http.Request, name string) string
 ```
 
 PathValue reads a path variable through the Params reader, or through r.PathValue when no reader is set.
+
+### func Prefetch
+
+```go
+func Prefetch(mode PrefetchMode) navSetting
+```
+
+Prefetch is an option of Nav. It sets when the links of the pages load their page before the click. The runtime keeps each answer for 10 s, and a write request clears the answers that it keeps.
 
 ### func Redirect
 
@@ -2184,6 +2192,26 @@ const (
 )
 ```
 
+### type PrefetchMode
+
+```go
+type PrefetchMode uint8
+```
+
+PrefetchMode selects when a link of a morph navigation loads its page before the click. The attribute data-gx-prefetch="hover", "viewport" or "none" on a link overrides the mode of the app.
+
+```go
+const (
+    // PrefetchNone loads a page only when the user clicks its link.
+    PrefetchNone PrefetchMode = iota
+    // PrefetchHover loads a page 100 ms after the pointer or the focus
+    // comes to its link, or after a touch on the link.
+    PrefetchHover
+    // PrefetchViewport loads a page when its link comes into the viewport.
+    PrefetchViewport
+)
+```
+
 ### type RedirectPatch
 
 ```go
@@ -2948,6 +2976,14 @@ var IsURL = Rule{
 ```
 
 IsURL rejects a non-empty string that is not an http or https URL. It is named IsURL because gx.URL is the typed link value.
+
+### KeepFocus
+
+```go
+const KeepFocus navSetting = 1
+```
+
+KeepFocus is an option of Nav. After a morph navigation, focus stays where it is and no live region announces the new page.
 
 ### MaxFormRows
 

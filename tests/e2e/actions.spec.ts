@@ -280,6 +280,104 @@ test('REQ-RTE-12 a navigation in flight marks the link and the document busy', a
   await page.waitForFunction(() => !document.querySelector('[aria-busy]'), undefined, { timeout: 2000 })
 })
 
+// Two navigations in a row: the answer of the first is slow. Only the newest
+// navigation applies its answer and pushes its URL (issue 14).
+test('REQ-RTE-12 a slow earlier navigation never replaces a newer page', async () => {
+  await page.route('**/about', async (route) => {
+    if (route.request().headers()['gx-nav']) await Bun.sleep(1500)
+    await route.continue().catch(() => {})
+  })
+  await page.click('a:text-is("About")')
+  await page.click('a:text-is("Sign up")')
+  await page.waitForFunction(() => document.title === 'Gx shop signup', undefined, { timeout: 5000 })
+  await Bun.sleep(2000)
+  expect(await page.title()).toBe('Gx shop signup')
+  expect(await page.evaluate(() => location.pathname)).toBe('/signup')
+  // The slow navigation pushed no entry: Back goes to the first page.
+  await page.goBack()
+  await page.waitForFunction(() => document.title === 'Gx shop home', undefined, { timeout: 5000 })
+  expect(await page.evaluate(() => location.pathname)).toBe('/')
+})
+
+// tall makes every page of the layout long, so it can scroll. The style is
+// in the head, and a morph navigation keeps the head.
+async function tall(): Promise<void> {
+  await page.addStyleTag({ content: 'main { min-height: 6000px } #hero { margin-top: 3000px }' })
+}
+
+// visit clicks a link with no scroll of its own, as a user who scrolled to a
+// link does.
+async function visit(selector: string): Promise<void> {
+  await page.evaluate((s) => (document.querySelector(s) as HTMLElement).click(), selector)
+}
+
+test('REQ-RTE-12 Back restores the scroll position of the page', async () => {
+  await tall()
+  await page.evaluate(() => window.scrollTo(0, 1500))
+  await page.waitForFunction(() => window.scrollY === 1500)
+  await visit('nav a[href="/about"]')
+  await page.waitForFunction(() => document.title === 'Gx shop about', undefined, { timeout: 5000 })
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  await page.goBack()
+  await page.waitForFunction(() => document.title === 'Gx shop home', undefined, { timeout: 5000 })
+  await page.waitForFunction(() => window.scrollY === 1500, undefined, { timeout: 2000 })
+})
+
+test('REQ-RTE-12 a link with a hash scrolls to its element', async () => {
+  await tall()
+  await page.evaluate(() => {
+    const a = document.createElement('a')
+    a.id = 'to-hero'
+    a.href = '/about#hero'
+    a.textContent = 'To the hero'
+    document.querySelector('main')?.prepend(a)
+  })
+  await visit('#to-hero')
+  await page.waitForFunction(() => document.title === 'Gx shop about', undefined, { timeout: 5000 })
+  expect(await page.evaluate(() => location.hash)).toBe('#hero')
+  await page.waitForFunction(() => window.scrollY > 2500, undefined, { timeout: 2000 })
+  const top = await page.evaluate(() => document.getElementById('hero')?.getBoundingClientRect().top ?? -1)
+  expect(Math.abs(top)).toBeLessThan(2)
+})
+
+test('REQ-RTE-12 a navigation moves focus to the h1 and announces the title', async () => {
+  await page.focus('nav a[href="/about"]')
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => document.title === 'Gx shop about', undefined, { timeout: 5000 })
+  await page.waitForFunction(() => document.activeElement?.tagName === 'H1', undefined, { timeout: 2000 })
+  expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('About')
+  expect(await page.getAttribute('h1', 'tabindex')).toBe('-1')
+  expect(await page.getAttribute('[data-gx-announcer]', 'aria-live')).toBe('polite')
+  expect(await page.textContent('[data-gx-announcer]')).toBe('Gx shop about')
+})
+
+// A hover prefetches the page; the click then uses the kept answer and sends
+// no request (issue 16).
+test('REQ-RTE-12 a hover prefetch makes the click send no request', async () => {
+  const sent: { prefetch: boolean }[] = []
+  page.on('request', (req) => {
+    const h = req.headers()
+    if (h['gx-nav']) sent.push({ prefetch: h['gx-prefetch'] === '1' })
+  })
+  await page.evaluate(() => {
+    const a = document.createElement('a')
+    a.id = 'prefetch-about'
+    a.href = '/about'
+    a.textContent = 'About, prefetched'
+    a.setAttribute('data-gx-prefetch', 'hover')
+    document.querySelector('main')?.prepend(a)
+  })
+  await page.hover('#prefetch-about')
+  const deadline = Date.now() + 3000
+  while (sent.length === 0 && Date.now() < deadline) await Bun.sleep(50)
+  expect(sent).toEqual([{ prefetch: true }])
+  await Bun.sleep(300)
+  await page.click('#prefetch-about')
+  await page.waitForFunction(() => document.title === 'Gx shop about', undefined, { timeout: 5000 })
+  expect(await page.evaluate(() => location.pathname)).toBe('/about')
+  expect(sent).toEqual([{ prefetch: true }])
+})
+
 test('REQ-RTE-12 JS off keeps navigation links plain', async () => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const plain = await context.newPage()

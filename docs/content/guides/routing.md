@@ -211,6 +211,48 @@ With no JavaScript, or between two different layouts, a link is a full load.
 
 A navigation that takes more than 100 ms sets `aria-busy="true"` on the clicked link and on the `html` element. The mark goes when the new page is in, or when the navigation fails. A new click takes the mark of the earlier one. Use the mark to show progress with CSS, for example `html[aria-busy="true"] { cursor: progress; }`.
 
+A page with a layout slot loads the module `nav.js` after `gx.js`. Its `Link` header names the module, so the browser gets it with no extra round trip. A page with no layout slot does not load it.
+
+A new click cancels the navigation in flight. Only the newest navigation changes the page and the address.
+
+### Scroll and focus
+
+A new page shows at the top. When the URL has a hash, for example `/docs#install`, the page shows at the element with that `id`. Back and Forward show each page at the scroll position that it had.
+
+After a navigation, focus goes to the element with the attribute `data-gx-focus`. When the page has no such element, focus goes to the first `h1`. The runtime gives that element `tabindex="-1"` when it cannot take focus. A polite live region then reads the title of the new page, so a screen reader user hears the change.
+
+To keep focus where it is, add `gx.KeepFocus`:
+
+```go
+server.Group("/", app.Layout, gx.Nav(gx.MorphNavigation, gx.KeepFocus), home.Routes)
+```
+
+With `gx.KeepFocus`, the live region reads nothing.
+
+### Prefetch
+
+A link can load its page before the click. The click then uses that answer and does not wait for the server. Set the mode of the app with `gx.Prefetch`:
+
+```go
+server.Group("/", app.Layout, gx.Nav(gx.MorphNavigation, gx.Prefetch(gx.PrefetchHover)), home.Routes)
+```
+
+- `gx.PrefetchHover` loads the page 100 ms after the pointer or the focus comes to the link, or after a touch on the link.
+- `gx.PrefetchViewport` loads the page when the link comes into the viewport.
+- `gx.PrefetchNone` loads the page on the click only. It is the default.
+
+The attribute `data-gx-prefetch` on a link sets the mode of that link. It overrides the mode of the app:
+
+```gx
+<a href={route.Settings{}} data-gx-prefetch="hover">Settings</a>
+<a href={route.Journal{}} data-gx-prefetch="viewport">Journal</a>
+<a href={route.Report{}} data-gx-prefetch="none">Report</a>
+```
+
+A prefetch sends the request of a navigation with the header `Gx-Prefetch: 1`. Your handler can read the header to skip work or to count prefetches. The runtime keeps each answer for 10 seconds. It uses an answer only when the layouts of the page are the same as at the prefetch. A write request, for example a form submit or a `POST` action, clears all kept answers.
+
+The runtime does not prefetch when the browser asks to save data, for a link to a different origin, or for a link that a morph navigation does not take. A link with `target`, `download` or `data-gx-nav="off"` is such a link.
+
 ## Error pages
 
 `server.Errors(notFound, forbidden, serverError)` sets a component for each status. Each one is `func(*gx.Ctx) gx.Node`.

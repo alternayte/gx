@@ -49,6 +49,12 @@ var islandRuntimeJS []byte
 //go:embed runtime/js/tool.js
 var toolRuntimeJS []byte
 
+// navRuntimeJS is the built morph navigation module (REQ-RTE-12). A page
+// loads it only when it has a layout slot.
+//
+//go:embed runtime/js/nav.js
+var navRuntimeJS []byte
+
 // themeRuntime returns the script tag of the theme script. It has no defer
 // and no module type, so the parser runs it before it paints.
 func themeRuntime() Node {
@@ -65,8 +71,8 @@ func coreRuntime() Node {
 	})
 }
 
-// behaviorRuntime returns the script tag of one behaviour module
-// (REQ-REG-07): behavior, tabs, toast or overlay.
+// behaviorRuntime returns the script tag of one module of the runtime:
+// behavior, tabs, toast or overlay (REQ-REG-07), island, tool or nav.
 func behaviorRuntime(module string) Node {
 	return El("script", Attrs{
 		{Key: "type", Value: "module"},
@@ -99,6 +105,9 @@ type runtimeNeeds struct {
 	island bool
 	// tool is true when an element of the page invokes a tool (REQ-AI-06).
 	tool bool
+	// nav is true when the page has a layout slot: it loads the morph
+	// navigation module (REQ-RTE-12).
+	nav bool
 	// theme is true when the page has a theme control; the stored theme
 	// then applies before the first paint.
 	theme bool
@@ -163,6 +172,9 @@ func scanRuntimeNeeds(n Node) runtimeNeeds {
 			}
 			if a.Key == toolAttr {
 				needs.tool = true
+			}
+			if a.Key == "data-gx-slot" {
+				needs.nav = true
 			}
 			switch {
 			case adapterMarker(a.Key):

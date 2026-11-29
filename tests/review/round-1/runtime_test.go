@@ -218,7 +218,7 @@ func TestREQ_RTE_12_LayoutsWithTheSameFileNameAndLine(t *testing.T) {
 		t.Fatalf("the shop page has no layout slot:\n%s", rec.Body.String())
 	}
 
-	// It follows a link to the admin page, as runtime/js/gx.ts does.
+	// It follows a link to the admin page, as runtime/js/nav.ts does.
 	req := httptest.NewRequest("GET", "/admin", nil)
 	req.Header.Set("Gx-Nav", "1")
 	req.Header.Set("Gx-Layouts", strings.Join(held, ","))

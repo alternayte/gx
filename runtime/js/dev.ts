@@ -35,10 +35,24 @@ const clearOverlay = (): void => {
   document.getElementById('gx-dev-overlay')?.remove()
 }
 
-const reload = (): void => {
+type Navigate = (url: string, push: boolean, keep: boolean) => Promise<void>
+
+// navModule loads the morph navigation module next to gx.js when the page
+// has none: a page with no layout slot does not load it (REQ-RTE-12).
+const navModule = async (): Promise<Navigate | undefined> => {
+  const runtime = (globalThis as { __gx?: { navigate?: Navigate } }).__gx
+  if (!runtime) return undefined
+  if (!runtime.navigate) {
+    const core = document.querySelector<HTMLScriptElement>('script[type="module"][src$="/_gx/gx.js"]')
+    if (!core) return undefined
+    await import(new URL('nav.js', core.src).href).catch(() => undefined)
+  }
+  return runtime.navigate
+}
+
+const reload = async (): Promise<void> => {
   clearOverlay()
-  const nav = (globalThis as { __gx?: { navigate?: (url: string, push: boolean, keep: boolean) => Promise<void> } }).__gx
-    ?.navigate
+  const nav = await navModule()
   if (typeof nav === 'function') {
     // keep: the page is the same, so its state stays (REQ-DEV-03).
     void nav(location.pathname + location.search, false, true)
@@ -55,7 +69,7 @@ source.addEventListener('overlay', (e) => {
     // ignore a malformed frame
   }
 })
-source.addEventListener('reload', reload)
+source.addEventListener('reload', () => void reload())
 
 // The capture of a fixture (REQ-AI-12): a button opens a dialog with the
 // components of the current page; Save writes the props of the last render

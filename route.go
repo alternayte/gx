@@ -320,7 +320,7 @@ func New(cfg Config) *App {
 // (REQ-RTE-18).
 func (a *App) registerAssets(adapter Adapter) {
 	assets := map[string][]byte{
-		"gx.js": coreRuntimeJS, "behavior.js": behaviorRuntimeJS,
+		"gx.js": coreRuntimeJS, "nav.js": navRuntimeJS, "behavior.js": behaviorRuntimeJS,
 		"tabs.js": tabsRuntimeJS, "toast.js": toastRuntimeJS, "overlay.js": overlayRuntimeJS,
 	}
 	for name, data := range adapter.Assets() {
@@ -506,7 +506,7 @@ func (a *App) publicFile(r *http.Request) string {
 func (a *App) Group(prefix string, parts ...any) *App {
 	var mw []func(http.Handler) http.Handler
 	var layouts []layoutDef
-	nav := FullNavigation
+	nav := navOption{mode: FullNavigation}
 	var origins *originPolicy
 	add := func(h Handler) {
 		if shared, ok := h.(*sharedRoute); ok {
@@ -516,9 +516,9 @@ func (a *App) Group(prefix string, parts ...any) *App {
 		}
 		route := h
 		if len(layouts) > 0 {
-			route = &layoutHandler{inner: h, layouts: layouts, morph: nav == MorphNavigation}
+			route = &layoutHandler{inner: h, layouts: layouts, morph: nav.mode == MorphNavigation, nav: nav}
 		}
-		if nav == MorphNavigation {
+		if nav.mode == MorphNavigation {
 			route = &navHandler{inner: route}
 		}
 		// Middleware wraps the layout and the navigation, so it runs
@@ -573,7 +573,7 @@ func (a *App) Group(prefix string, parts ...any) *App {
 		case func(http.Handler) http.Handler:
 			mw = append(mw, v)
 		case navOption:
-			nav = v.mode
+			nav = v
 		case originsOption:
 			origins = origins.with(v)
 		case layoutDef:
@@ -711,6 +711,9 @@ type layoutHandler struct {
 	layouts []layoutDef
 	// morph wraps every layout's children in a named slot (REQ-RTE-12).
 	morph bool
+	// nav holds the options of the morph navigation that the slots
+	// carry (REQ-RTE-12).
+	nav navOption
 }
 
 func (h *layoutHandler) Pattern() string { return h.inner.Pattern() }
@@ -827,7 +830,7 @@ func (h *layoutHandler) wrapFrom(page Node, props []any, from int) Node {
 	for i := len(h.layouts) - 1; i >= from; i-- {
 		children := n
 		if h.morph {
-			children = slotNode(h.layouts[i].gxID(), n)
+			children = slotNode(h.layouts[i].gxID(), h.nav, n)
 		}
 		n = h.layouts[i].gxView(props[i], children)
 	}

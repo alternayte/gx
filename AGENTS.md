@@ -40,5 +40,6 @@ The spec is `docs/SDD.md`; it and the build state in `docs/build/` stay local an
 - widget: a component that a Gx server renders into a custom element on a page of a different site. Avoid: exported element, exported web component, embed.
 - host: the page of a different site that uses a widget; it is not a Gx app. Avoid: consumer, embedder, parent page.
 - template value: what generated code returns from a component: its constant static strings and its list of dynamic values. Avoid: render tree, compiled template.
-- room: the set of viewers that share one shared signal; its key comes from a loader. Avoid: channel, topic.
+- room: the set of viewers that share one shared signal; its key comes from a loader. Avoid: channel.
 - shared signal: a signal whose value each viewer in a room sees; it is not durable. Avoid: synced signal, global signal.
+- topic: a signed key that a loader gives a component with gx.TopicKey; server code calls app.Publish with the key, and each page that listens runs its own action. Avoid: channel, feed.
