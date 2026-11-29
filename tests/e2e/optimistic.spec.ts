@@ -87,3 +87,14 @@ test('REQ-ACT-18 the answer of the server wins', async () => {
   expect(seen[0]).toBe('0')
   expect(seen[seen.length - 1]).toBe('100')
 })
+
+test('REQ-ACT-18 a rule failure of a tampered signal shows an error toast and puts the value back', async () => {
+  const answer = page.waitForResponse((res) => res.url().endsWith('/basket/star-check'))
+  await page.click('#star-check')
+  const res = await answer
+  expect(res.status()).toBe(200)
+  expect(res.headers()['gx-error']).toBe('1')
+  expect(await settle('0')).toEqual(['0', '99', '0'])
+  await page.waitForSelector('#gx-toaster [data-gx-toast][data-kind="error"]')
+  expect((await page.textContent('#gx-toaster')) ?? '').toContain('at most 5')
+})

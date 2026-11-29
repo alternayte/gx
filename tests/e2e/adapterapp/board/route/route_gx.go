@@ -339,6 +339,22 @@ func (in Seen) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of SignIn.
+func (SignIn) Pattern() string { return "GET /signin" }
+
+// Bind fills SignIn from the request.
+func (in *SignIn) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of SignIn.
+func (in SignIn) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("signin")
+	return gx.BasePath() + b.String()
+}
+
 // Pattern returns the method and pattern of Swap.
 func (Swap) Pattern() string { return "PUT /swap" }
 

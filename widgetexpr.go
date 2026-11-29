@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+
+	"github.com/alternayte/gx/internal/onevent"
 )
 
 // A client attribute has two forms (SI-15). For a page of the app it is the
@@ -165,7 +167,8 @@ func widgetOn(value string) (Attr, bool) {
 		return Attr{}, false
 	}
 	event, every, mods := ParseOn(fields[3])
-	mods, _ = cutOptimistic(mods)
+	mods, _ = cutMod(mods, "optimistic")
+	mods, _ = cutMod(mods, onevent.Concurrent)
 	key := "data-gx-on:" + event
 	switch event {
 	case "load":

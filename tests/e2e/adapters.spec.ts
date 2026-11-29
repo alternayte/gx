@@ -360,6 +360,79 @@ for (const adapter of adapters) {
     expect(problems).toEqual([])
   })
 
+  // slow delays the answers of one path, so a test sees the request in
+  // flight. It counts the requests that the browser sends.
+  async function slow(path: string): Promise<{ sent: number }> {
+    const seen = { sent: 0 }
+    await page.route(`**${path}`, async (route) => {
+      seen.sent++
+      await Bun.sleep(600)
+      await route.continue()
+    })
+    return seen
+  }
+
+  test(`REQ-ACT-08 ${adapter}: a double click of a slow action sends one request and marks the button busy`, async () => {
+    await open(adapter, '/')
+    const seen = await slow('/count/busy')
+    await page.dblclick('#busy')
+    await waitFor('aria-busy on the button', async () => (await page.getAttribute('#busy', 'aria-busy')) === 'true')
+    await waitForText('#busy-value', '1')
+    await waitFor('the mark to go', async () => (await page.getAttribute('#busy', 'aria-busy')) === null)
+    await Bun.sleep(300)
+    expect(seen.sent).toBe(1)
+    expect(await number('#busy-value')).toBe(1)
+    // The button works again after the answer.
+    await page.click('#busy')
+    await waitForText('#busy-value', '2')
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-ACT-08 ${adapter}: a concurrent element sends a request for each click`, async () => {
+    await open(adapter, '/')
+    const seen = await slow('/count/many')
+    await page.dblclick('#many')
+    await waitFor('two requests', async () => seen.sent === 2)
+    await waitFor('the mark to go', async () => (await page.getAttribute('#many', 'aria-busy')) === null, 8000)
+    expect(seen.sent).toBe(2)
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-ACT-01 ${adapter}: a toast queued with a redirect shows on the next page, one time`, async () => {
+    await open(adapter, '/join')
+    await page.waitForSelector('form[data-gx-form]')
+    await page.fill('form[data-gx-form] input[type="text"]', 'robin')
+    await page.click('#join-submit')
+    await page.waitForSelector('#about')
+    await page.waitForSelector('#gx-toaster [data-gx-toast][data-kind="success"]')
+    expect((await page.textContent('#gx-toaster')) ?? '').toContain('Joined')
+    await page.reload()
+    await page.waitForSelector('#about')
+    expect(await page.$$('#gx-toaster [data-gx-toast]')).toHaveLength(0)
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-FRM-05 ${adapter}: a submit that a middleware redirects to the sign-in page loads that page`, async () => {
+    await open(adapter, '/join')
+    await page.waitForSelector('form[data-gx-form]')
+    await page.context().addCookies([{ name: 'signedout', value: '1', url: urls[adapter] }])
+    await page.fill('form[data-gx-form] input[type="text"]', 'robin')
+    await page.click('#join-submit')
+    await page.waitForSelector('#signin')
+    expect(new URL(page.url()).pathname).toBe('/signin')
+    expect(await page.title()).toBe('Sign in')
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-ACT-09 ${adapter}: an on: action that a middleware redirects to the sign-in page loads that page`, async () => {
+    await open(adapter, '/')
+    await page.context().addCookies([{ name: 'signedout', value: '1', url: urls[adapter] }])
+    await page.click('#inc')
+    await page.waitForSelector('#signin')
+    expect(new URL(page.url()).pathname).toBe('/signin')
+    expect(problems).toEqual([])
+  })
+
   test(`REQ-ACT-09 ${adapter}: a link navigates inside the layout with no page load`, async () => {
     await open(adapter, '/')
     await page.evaluate(() => {

@@ -31,6 +31,7 @@ func GxDevSymbols() gx.DevPackage {
 			"Routes":      reflect.ValueOf(&Routes).Elem(),
 			"SetQty":      reflect.ValueOf(&SetQty).Elem(),
 			"Star":        reflect.ValueOf(&Star).Elem(),
+			"StarCheck":   reflect.ValueOf(&StarCheck).Elem(),
 			"StarFail":    reflect.ValueOf(&StarFail).Elem(),
 			"StarSet":     reflect.ValueOf(&StarSet).Elem(),
 			"Stars":       reflect.ValueOf(Stars),

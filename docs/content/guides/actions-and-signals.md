@@ -116,6 +116,10 @@ items := p.Items
 | `c.Toast(text)` | Shows a toast in the toaster region. |
 | `nil` with no call | Answers 204. The page does not change. |
 
+A redirect loads the next page in full. A toast that the handler queues with a redirect does not go to the current page. It goes in the signed cookie `gx_flash`. `gx.Toaster()` shows it on the next page. Read [Forms](/guides/forms/#the-answers-of-a-submit).
+
+An answer that is a page and not patches loads that page in full. An example is the redirect to the sign-in page that a middleware sends for an expired session.
+
 Gx generates a function for each fragment and a `Signals` struct for each component with signals. Here they are `IndexViewItems` and `IndexViewSignals`.
 
 A fragment of a component with signals takes the instance key as its first parameter. `gx.ScopeKey` reads the key from the request.
@@ -268,8 +272,19 @@ An `on:` directive takes a browser event name.
 | `.window` | Listens on the window. |
 | `.debounce(300ms)` | Waits until the events stop. |
 | `.throttle(1s)` | Runs at most one time in the period. |
+| `.concurrent` | Sends a request for each event, also while a request of the element is in flight. |
 
 Three special events invoke a `GET` action with no click: `load`, `visible` and `interval(5s)`. Use them for a part that loads late and for polling.
+
+## A request in flight
+
+An element that invokes an action gets `aria-busy="true"` when its request takes more than 100 ms. The mark goes when the answer arrives or fails. A second event of the element before the answer arrives sends no request, so a double click sends one request. Style the pending state with CSS:
+
+```css
+button[aria-busy="true"] { opacity: 0.6; cursor: progress; }
+```
+
+The modifier `.concurrent` keeps the mark and sends a request for each event. The events `load`, `visible` and `interval` set no mark, and they send each request.
 
 ## One scope for each instance
 
@@ -288,3 +303,5 @@ A value from the server in a client expression goes into the page as JSON. The r
 ## Errors
 
 An action that returns an error shows a toast in production. In `gx dev`, the error overlay shows the error.
+
+A rule failure of the input, such as a tampered signal value, shows an error toast with the field and the message. The answer has status 200 and the header `Gx-Error`, so the runtime puts the values of an optimistic update back.

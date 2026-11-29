@@ -155,9 +155,15 @@ var join = gx.Form(func(c *gx.Ctx, in *route.Join) error {
 	if in.Name == "taken" {
 		return gx.FieldError(&in.Name, "name.taken")
 	}
+	// The toast shows on the page of the redirect (REQ-ACT-01).
+	c.Toast("Joined", gx.ToastSuccess)
 	return c.Redirect(route.About{})
 }, JoinView)
 
+var signInPage = gx.Page(func(c *gx.Ctx, in route.SignIn) (SignInProps, error) {
+	return SignInProps{}, nil
+}, SignIn)
+
 // Routes lists every page, action and form of the slice.
 var Routes = gx.Collect(homePage, aboutPage, inc, addLast, addFirst, swap, drop, leave, notify, emit, fail, quiet,
-	fade, lazy, seen, tick, count, joinPage, join)
+	fade, lazy, seen, tick, count, joinPage, join, signInPage)

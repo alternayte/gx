@@ -10,6 +10,8 @@ import (
 	"go/types"
 	"strconv"
 	"strings"
+
+	"github.com/alternayte/gx/internal/onevent"
 )
 
 // clientSite is one attributed parsed client expression (REQ-ACT-07).
@@ -201,6 +203,9 @@ func adapterAttrName(name string) (string, error) {
 		switch label {
 		case "prevent", "stop", "once", "outside", "window", "capture", "passive":
 			out += "__" + label
+		case onevent.Concurrent:
+			// A modifier of Gx, not of the event: the adapter drops
+			// the guard of the action call (REQ-ACT-08).
 		case "debounce", "throttle", "delay":
 			if value == "" {
 				return "", fmt.Errorf("%s() needs a duration", label)

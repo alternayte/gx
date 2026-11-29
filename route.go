@@ -432,8 +432,14 @@ func (a *App) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	a.sendEarlyHints(w, r)
 	r, needs := withRuntimeNeeds(r)
+	r = withFlash(r)
 	b := newBufferedWriter()
 	a.serveBuffered(b, r)
+	if flashOf(r) != nil && strings.Contains(b.header.Get("Content-Type"), "text/html") {
+		// A page read the flash: clear it before the body goes out
+		// (REQ-ACT-01).
+		clearFlash(b.header, r)
+	}
 	// The mux set the pattern of the route on the request.
 	needs.pattern = r.Pattern
 	if needs.signals && a.adapter != nil && !a.adapter.Signals() {

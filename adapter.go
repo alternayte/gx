@@ -180,10 +180,11 @@ func (a *App) flush(w http.ResponseWriter, r *http.Request, b *bufferedWriter, n
 // the request has the same tag (REQ-RTE-21). The loaders and the render ran:
 // the tag saves the transfer. A page with a CSP nonce has no tag: a 304 would
 // pair the body of before with a new nonce, and the browser would refuse
-// each script. A partial navigation and a widget answer have no tag.
+// each script. A partial navigation and a widget answer have no tag. A page
+// that read a flash has no tag: a 304 must not hide the toasts (REQ-ACT-01).
 func pageTag(w http.ResponseWriter, r *http.Request, body []byte, needs *runtimeNeeds) bool {
 	if r == nil || (r.Method != http.MethodGet && r.Method != http.MethodHead) ||
-		(needs != nil && needs.nonce != "") || r.Header.Get("Gx-Nav") != "" || isWidgetRequest(r) {
+		(needs != nil && needs.nonce != "") || r.Header.Get("Gx-Nav") != "" || isWidgetRequest(r) || flashOf(r) != nil {
 		return false
 	}
 	// A tag of the app stays: the app knows the version of its page.

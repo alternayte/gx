@@ -1,7 +1,7 @@
 // The Gx browser runtime. `just runtime` builds this file to gx.js, which
 // package gx embeds. Keep it free of bare imports: users never run a
 // bundler for the core runtime.
-import { installCSRF } from './csrf'
+import { installCSRF, loadHeader } from './csrf'
 import { keep, type Kept } from './optimistic'
 import { share, type Deps, type Values } from './room'
 //
@@ -34,7 +34,22 @@ export const gx = {
   // busy and active serve the morph navigation module (REQ-RTE-12).
   busy: (...els: (Element | null)[]): (() => void) => busy(...els),
   active: (): void => updateActive(),
+  // pend starts the expression of an on: action of a user event
+  // (REQ-ACT-08). It marks the element busy, and it is false while a
+  // request of the element is in flight, so the action does not run a
+  // second time. A concurrent element passes many: it always runs.
+  pend: (el: Element, many?: number): boolean => {
+    const p = pending.get(el)
+    if (p && !many) return false
+    if (p) p.n++
+    else pending.set(el, { n: 1, done: busy(el) })
+    return true
+  },
 }
+
+// pending holds the elements of on: actions with a request in flight: the
+// number of requests and the function that clears the mark (REQ-ACT-08).
+const pending = new WeakMap<Element, { n: number; done: () => void }>()
 
 ;(globalThis as { __gx?: typeof gx }).__gx = gx
 
@@ -665,6 +680,8 @@ const sendForm = async (form: HTMLFormElement, submitter: HTMLElement | null): P
     credentials: 'same-origin',
     body,
   }).catch(() => undefined)
+  // The answer is a page, and the fetch wrapper loads it (REQ-FRM-05).
+  if (res?.headers.has(loadHeader)) return false
   if (!res || !res.ok || !res.body) {
     form.submit()
     return false
@@ -678,6 +695,17 @@ const sendForm = async (form: HTMLFormElement, submitter: HTMLElement | null): P
 ;(gx as typeof gx & { mergeHead?: typeof mergeHead }).mergeHead = mergeHead
 
 if (typeof document !== 'undefined') {
+  // Datastar 1.0.4 sends the datastar-fetch event finished at the end of
+  // each request of an element, and error before it for an error status.
+  // The element of an on: action is then free again (REQ-ACT-08).
+  document.addEventListener('datastar-fetch', (e) => {
+    const { type, el } = (e as CustomEvent<{ type: string; el: Element }>).detail
+    const p = pending.get(el)
+    if (p && (type === 'error' || (type === 'finished' && !--p.n))) {
+      pending.delete(el)
+      p.done()
+    }
+  })
   document.addEventListener('submit', (e) => {
     if (!adapterPresent()) return
     const form = (e.target as Element | null)?.closest?.('form[data-gx-form]') as HTMLFormElement | null

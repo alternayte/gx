@@ -291,17 +291,24 @@ func TestREQ_ACT_08_DatastarOn(t *testing.T) {
 	old := gx.AdapterOf(nil)
 	defer gx.SetAdapter(old)
 	gx.SetAdapter(datastar.Adapter())
+	// A user event starts with the guard of the runtime; .concurrent
+	// keeps the mark and drops the guard; a background event has neither
+	// (REQ-ACT-08).
+	const guard, mark = "__gx.pend(el)&amp;&amp;", "__gx.pend(el,1)&amp;&amp;"
 	for _, tc := range []struct{ spec, want string }{
-		{"click", `data-on:click="@post(&#39;/act&#39;)"`},
-		{"click.prevent", `data-on:click__prevent="@post(&#39;/act&#39;)"`},
-		{"click.stop.once", `data-on:click__stop__once="@post(&#39;/act&#39;)"`},
-		{"click.outside", `data-on:click__outside="@post(&#39;/act&#39;)"`},
-		{"keydown.window", `data-on:keydown__window="@post(&#39;/act&#39;)"`},
-		{"input.debounce(300ms)", `data-on:input__debounce.300ms="@post(&#39;/act&#39;)"`},
-		{"scroll.throttle(1s)", `data-on:scroll__throttle.1s="@post(&#39;/act&#39;)"`},
+		{"click", `data-on:click="` + guard + `@post(&#39;/act&#39;)"`},
+		{"click.prevent", `data-on:click__prevent="` + guard + `@post(&#39;/act&#39;)"`},
+		{"click.stop.once", `data-on:click__stop__once="` + guard + `@post(&#39;/act&#39;)"`},
+		{"click.outside", `data-on:click__outside="` + guard + `@post(&#39;/act&#39;)"`},
+		{"keydown.window", `data-on:keydown__window="` + guard + `@post(&#39;/act&#39;)"`},
+		{"input.debounce(300ms)", `data-on:input__debounce.300ms="` + guard + `@post(&#39;/act&#39;)"`},
+		{"scroll.throttle(1s)", `data-on:scroll__throttle.1s="` + guard + `@post(&#39;/act&#39;)"`},
+		{"click.concurrent", `data-on:click="` + mark + `@post(&#39;/act&#39;)"`},
+		{"click.concurrent.prevent", `data-on:click__prevent="` + mark + `@post(&#39;/act&#39;)"`},
 		{"load", `data-init="@post(&#39;/act&#39;)"`},
 		{"visible", `data-on-intersect="@post(&#39;/act&#39;)"`},
 		{"interval(5s)", `data-on-interval__duration.5s="@post(&#39;/act&#39;)"`},
+		{"interval(5s).concurrent", `data-on-interval__duration.5s="@post(&#39;/act&#39;)"`},
 	} {
 		got := gx.String(gx.El("i", gx.Attrs{gx.On(tc.spec, "POST", "/act", "")}))
 		if want := "<i " + tc.want + "></i>"; got != want {
@@ -396,5 +403,37 @@ func TestREQ_ACT_16_UpdateContract(t *testing.T) {
 	body = serve(t, h, httptest.NewRequest("POST", "/act", nil)).Body.String()
 	if !strings.Contains(body, `id="pair-a"`) || !strings.Contains(body, `id="pair-b"`) {
 		t.Errorf("a request with no hashes did not get each fragment:\n%s", body)
+	}
+}
+
+// rulesRoute is an action input whose rules fail for a quantity over 5.
+type rulesRoute struct{ Qty int }
+
+func (rulesRoute) Pattern() string { return "POST /rules" }
+
+func (in *rulesRoute) Bind(r *http.Request) error {
+	in.Qty = 99
+	return nil
+}
+
+func (in *rulesRoute) Rules() gx.Rules {
+	return gx.Rules{gx.Field(&in.Qty, gx.Max(5))}
+}
+
+// TestREQ_ACT_18_RuleFailureAnswersAnErrorToast checks the answer of an on:
+// action whose rules fail: status 200, the Gx-Error header and an error
+// toast in the event stream, the wire of a handler error. The runtime then
+// shows the toast and puts optimistic signals back.
+func TestREQ_ACT_18_RuleFailureAnswersAnErrorToast(t *testing.T) {
+	h := gx.Action(func(c *gx.Ctx, in rulesRoute) error { return nil })
+	rec := serve(t, h, httptest.NewRequest("POST", "/rules", nil))
+	body := rec.Body.String()
+	if rec.Code != http.StatusOK || rec.Header().Get("Gx-Error") != "1" || !strings.Contains(rec.Header().Get("Content-Type"), "text/event-stream") {
+		t.Fatalf("rule failure = %d, Gx-Error %q, Content-Type %q, want 200 with Gx-Error and an event stream", rec.Code, rec.Header().Get("Gx-Error"), rec.Header().Get("Content-Type"))
+	}
+	for _, want := range []string{"selector #gx-toaster", `data-kind="error"`, "at most 5"} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("SSE body lacks %q:\n%s", want, body)
+		}
 	}
 }

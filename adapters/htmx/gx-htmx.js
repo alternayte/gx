@@ -27,6 +27,41 @@
     if (xhr && xhr.status >= 400 && xhr.getResponseHeader('Gx-Answer') !== 'patches') e.detail.shouldSwap = false
   })
 
+  // An answer that is a page and not patches loads in full: the request
+  // followed a redirect, for example of a middleware to a sign-in page, or
+  // the answer is HTML that the adapter did not write (REQ-ACT-09).
+  document.addEventListener('htmx:beforeSwap', function (e) {
+    var xhr = e.detail.xhr
+    if (!xhr || xhr.status >= 300 || xhr.getResponseHeader('Gx-Answer') === 'patches') return
+    var info = e.detail.pathInfo
+    var sent = new URL(info.finalRequestPath || info.requestPath, location.href).href
+    var html = (xhr.getResponseHeader('Content-Type') || '').indexOf('text/html') >= 0
+    if (xhr.responseURL !== sent || html) {
+      e.detail.shouldSwap = false
+      location.href = xhr.responseURL
+    }
+  })
+
+  // The element of an on: action of a user event carries data-gx-busy: it
+  // gets aria-busy after 100 ms while its request is in flight
+  // (REQ-ACT-08).
+  var marks = new Map()
+  document.addEventListener('htmx:beforeRequest', function (e) {
+    var el = e.detail.elt
+    if (!el.hasAttribute('data-gx-busy') || !window.__gx) return
+    var m = marks.get(el) || { n: 0, done: window.__gx.busy(el) }
+    m.n++
+    marks.set(el, m)
+  })
+  document.addEventListener('htmx:afterRequest', function (e) {
+    var el = e.detail.elt
+    var m = marks.get(el)
+    if (m && !--m.n) {
+      marks.delete(el)
+      m.done()
+    }
+  })
+
   // A morph keeps the content that an island wrote (REQ-ISL-04).
   var callbacks = {
     beforeNodeMorphed: function (from) {

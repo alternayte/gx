@@ -183,6 +183,8 @@ func ToastNode(p ToastPatch) Node {
 }
 
 // Toaster renders the plain region that Toast patches into (REQ-REG-11).
+// On the page after a redirect it holds the toasts that the handler queued
+// with the redirect (REQ-ACT-01).
 func Toaster() Node {
 	return El("div", Attrs{
 		{Key: "id", Value: "gx-toaster"},
@@ -190,7 +192,7 @@ func Toaster() Node {
 		{Key: "aria-label", Value: "Notifications"},
 		{Key: "aria-live", Value: "polite"},
 		{Key: "data-gx-toaster", Value: ""},
-	})
+	}, flashNode{})
 }
 
 type toastKey struct{}

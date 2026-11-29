@@ -103,9 +103,13 @@ func (a *action[In]) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writeWidgetError(w, http.StatusUnprocessableEntity, violation.Key, violation.Field)
 			return
 		}
-		// A tampered signal value is a field error, not a handler
-		// error (SI-13). M5 turns this into a form re-render.
-		http.Error(w, violation.Error(), http.StatusUnprocessableEntity)
+		// A tampered signal value is a field error (SI-13). The answer
+		// is the wire of a handler error: status 200, so the adapter
+		// stream reaches the browser, an error toast, and the Gx-Error
+		// header, so the runtime puts optimistic signals back
+		// (REQ-ACT-18).
+		w.Header().Set(errorHeader, "1")
+		respondAction(w, r, &Response{Patches: []Patch{ToastPatch{Text: violation.Error(), Kind: ToastError}}})
 		return
 	}
 	ctx := &Ctx{W: w, R: r, res: &Response{}}
@@ -138,12 +142,17 @@ func (a *action[In]) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		respondWidget(w, r, ctx.res)
 		return
 	}
+	respondAction(w, r, flash(w, r, ctx.res))
+}
+
+// respondAction writes the answer of an action through the adapter.
+func respondAction(w http.ResponseWriter, r *http.Request, res *Response) {
 	adapter := AdapterOf(r)
 	if adapter == nil {
 		http.Error(w, "gx: no adapter is set", http.StatusInternalServerError)
 		return
 	}
-	if err := adapter.Respond(w, r, ctx.res); err != nil {
+	if err := adapter.Respond(w, r, res); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }

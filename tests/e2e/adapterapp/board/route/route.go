@@ -105,3 +105,9 @@ type Join struct {
 func (in *Join) Rules() gx.Rules {
 	return gx.Rules{gx.Field(&in.Name, gx.Required, gx.MinLen(3))}
 }
+
+// SignIn is the page that the middleware of a signed-out viewer sends a
+// write to.
+type SignIn struct {
+	gx.Route `GET /signin`
+}

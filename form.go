@@ -473,7 +473,7 @@ func (f *form[In, P]) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							return
 						}
 					}
-					f.redirect(w, r, re.url)
+					f.redirect(w, r, re.url, ctx.res)
 					return
 				}
 				ctx.res.Err = err
@@ -535,6 +535,11 @@ func patchWriter(r *http.Request) (func(http.ResponseWriter, *Response) error, b
 // redirect when the request is not an adapter request.
 func (f *form[In, P]) respond(w http.ResponseWriter, r *http.Request, res *Response) {
 	write, ok := patchWriter(r)
+	if !isWidgetRequest(r) {
+		// The toasts of an answer with a redirect show on the next
+		// page, with the adapter and with the 303 (REQ-ACT-01).
+		res = flash(w, r, res)
+	}
 	if !ok {
 		for _, p := range res.Patches {
 			if rp, ok := p.(RedirectPatch); ok {
@@ -550,15 +555,17 @@ func (f *form[In, P]) respond(w http.ResponseWriter, r *http.Request, res *Respo
 	}
 }
 
-// redirect answers a redirect error (REQ-FRM-05).
-func (f *form[In, P]) redirect(w http.ResponseWriter, r *http.Request, url string) {
-	if write, ok := patchWriter(r); ok {
-		if err := write(w, &Response{Patches: []Patch{RedirectPatch{URL: url}}}); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+// redirect answers a redirect error (REQ-FRM-05). The toasts that the
+// handler queued go with it to a page; a widget gets the redirect only.
+func (f *form[In, P]) redirect(w http.ResponseWriter, r *http.Request, url string, queued *Response) {
+	res := &Response{}
+	for _, p := range queued.Patches {
+		if t, ok := p.(ToastPatch); ok && !isWidgetRequest(r) {
+			res.Patches = append(res.Patches, t)
 		}
-		return
 	}
-	http.Redirect(w, r, url, http.StatusSeeOther)
+	res.Patches = append(res.Patches, RedirectPatch{URL: url})
+	f.respond(w, r, res)
 }
 
 // invalid re-renders the form (REQ-FRM-02). With an adapter it patches the

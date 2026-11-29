@@ -99,6 +99,8 @@ var Signup = gx.Form(func(c *gx.Ctx, in *route.Signup) error {
 	if in.Email == "taken@example.com" {
 		return gx.FieldError(&in.Email, "email.taken")
 	}
+	// The toast shows on the page of the redirect.
+	c.Toast("Welcome", gx.ToastSuccess)
 	return c.Redirect(route.Index{})
 }, SignupView)
 
@@ -179,6 +181,11 @@ A form with a file field gets `enctype="multipart/form-data"`. Gx checks the siz
 | A rule fails | Only the form element is patched. | Status 422 with the full page. |
 | The handler returns `gx.FieldError` | The form shows that error. | The same, with status 422. |
 | The handler redirects | The browser goes to the page. | Status 303. |
+| A middleware answers with a page, such as a redirect to a sign-in page | The browser loads that page. | The browser shows that page. |
+
+A toast that the handler queues before a redirect shows on the next page, with JavaScript and without it. The `Signup` handler above shows one. Gx puts the toasts in the cookie `gx_flash`. The server signs the cookie with the app secret. The cookie is `HttpOnly`, and it lives for 10 seconds.
+
+The next page reads the cookie one time and clears it. `gx.Toaster()` shows the toasts in that page. A page with no `gx.Toaster()` drops them. A cookie that the server did not sign shows no toast.
 
 A value of the wrong type, such as text in the age field, is a field error with the key `invalid`. It is not a 400.
 
@@ -190,7 +197,7 @@ With JavaScript, a submit that takes more than 100 ms sets `aria-busy="true"` on
 button[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 ```
 
-A request of an `on:` directive, such as `on:interval`, sets no mark.
+An element that invokes an action with an `on:` directive gets the same mark. Read [Actions and signals](/guides/actions-and-signals/#a-request-in-flight).
 
 ## Messages
 

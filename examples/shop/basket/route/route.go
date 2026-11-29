@@ -36,6 +36,18 @@ type StarSet struct {
 	gx.Route `POST /basket/star-set`
 }
 
+// StarCheck sends the stars of the page. Its rules allow at most 5, so a
+// tampered value gets a field error (SI-13).
+type StarCheck struct {
+	gx.Route `POST /basket/star-check`
+	Stars    int `signal:"stars"`
+}
+
+// Rules declares the limit of the stars.
+func (in *StarCheck) Rules() gx.Rules {
+	return gx.Rules{gx.Field(&in.Stars, gx.Max(5))}
+}
+
 // SetQty sets the quantity of a line. It has rules, so a call with a bad
 // quantity gets a field error (REQ-ACT-19).
 type SetQty struct {

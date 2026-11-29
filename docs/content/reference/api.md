@@ -1775,10 +1775,21 @@ type Invocation struct {
     // request (REQ-ACT-18). The runtime puts the signals back at the
     // first failure, so the adapter must not send the request again.
     Optimistic bool
+    // Concurrent is true for the modifier .concurrent: the element can
+    // send a request while its earlier request is in flight.
+    Concurrent bool
 }
 ```
 
 Invocation is one client call of an action on an event.
+
+#### func (Invocation) Background
+
+```go
+func (inv Invocation) Background() bool
+```
+
+Background reports whether no user makes the event of the invocation: load, visible and interval. The element of such an event gets no pending mark and no guard. The element of every other event gets aria-busy while its request is in flight, and sends no second request then, unless the invocation is Concurrent.
 
 ### type IslandBundle
 
@@ -2138,7 +2149,7 @@ ToastNode is the plain markup of one toast. An app that sets Config.Toast render
 func Toaster() Node
 ```
 
-Toaster renders the plain region that Toast patches into.
+Toaster renders the plain region that Toast patches into. On the page after a redirect it holds the toasts that the handler queued with the redirect.
 
 #### func Value
 

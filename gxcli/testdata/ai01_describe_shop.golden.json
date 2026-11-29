@@ -9421,6 +9421,25 @@
       ]
     },
     {
+      "type": "github.com/alternayte/gx/examples/shop/basket/route.StarCheck",
+      "method": "POST",
+      "pattern": "POST /basket/star-check",
+      "fields": [
+        {
+          "name": "Stars",
+          "type": "int",
+          "source": "signal",
+          "key": "stars"
+        }
+      ],
+      "kind": "action",
+      "handler": "basket.StarCheck",
+      "prefix": "/",
+      "layouts": [
+        "ShellLayout"
+      ]
+    },
+    {
       "type": "github.com/alternayte/gx/examples/shop/basket/route.StarFail",
       "method": "POST",
       "pattern": "POST /basket/star-fail",
@@ -9902,6 +9921,16 @@
       "method": "POST",
       "pattern": "POST /basket/star",
       "signals": [],
+      "external": false
+    },
+    {
+      "handler": "basket.StarCheck",
+      "route": "github.com/alternayte/gx/examples/shop/basket/route.StarCheck",
+      "method": "POST",
+      "pattern": "POST /basket/star-check",
+      "signals": [
+        "stars"
+      ],
       "external": false
     },
     {

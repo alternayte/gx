@@ -24,7 +24,20 @@ func main() {
 	}
 	app := gx.New(gx.Config{Adapter: adapter})
 	app.Group("/", board.Layout, gx.Nav(gx.MorphNavigation), board.Routes)
-	log.Fatal(http.ListenAndServe("127.0.0.1:"+os.Getenv("PORT"), refuse(gx.CSP(policy)(app))))
+	log.Fatal(http.ListenAndServe("127.0.0.1:"+os.Getenv("PORT"), refuse(signedOut(gx.CSP(policy)(app)))))
+}
+
+// signedOut answers a write with a 303 to the sign-in page when the browser
+// holds the cookie "signedout", as the middleware of an app does for an
+// expired session. The answer is a page, not patches.
+func signedOut(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, err := r.Cookie("signedout"); err == nil && r.Method != http.MethodGet {
+			http.Redirect(w, r, "/signin", http.StatusSeeOther)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // refuse answers a write with the 403 of the CSRF check when the browser

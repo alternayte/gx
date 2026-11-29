@@ -218,6 +218,75 @@ func (in Star) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of StarCheck.
+func (StarCheck) Pattern() string { return "POST /basket/star-check" }
+
+// GxBindForm fills StarCheck and returns one message key per field
+// that did not convert (REQ-FRM-07).
+func (in *StarCheck) GxBindForm(r *http.Request) (map[string]string, error) {
+	errs := map[string]string{}
+	signals, err := gx.Signals(r)
+	if err != nil {
+		return nil, err
+	}
+	if err := gx.BindSignal(signals, gx.Scope(r), "stars", &in.Stars); err != nil {
+		return nil, err
+	}
+	return errs, nil
+}
+
+// Bind fills StarCheck from the request.
+func (in *StarCheck) Bind(r *http.Request) error {
+	errs, err := in.GxBindForm(r)
+	if err != nil {
+		return err
+	}
+	for _, name := range gx.FieldNames(errs) {
+		return fmt.Errorf("gx: %s: %s", name, errs[name])
+	}
+	return nil
+}
+
+// URL returns the path of StarCheck.
+func (in StarCheck) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("basket")
+	b.WriteString("/")
+	b.WriteString("star-check")
+	return gx.BasePath() + b.String()
+}
+
+// StarCheckForm is the generated form value of StarCheck (REQ-FRM-03).
+type StarCheckForm struct {
+	gx.FormMeta
+	Stars gx.FormField[int]
+}
+
+// GxFormValue fills the form value of StarCheck (REQ-FRM-03).
+func (in *StarCheck) GxFormValue(errs map[string]string) gx.FormValue {
+	f := StarCheckForm{FormMeta: gx.FormMeta{Name: "starCheck", ID: "starCheck-form", Action: in.URL(), Method: "POST", Enctype: ""}}
+	f.Stars = gx.FormField[int]{Name: "", ID: gx.FieldID("starCheck", ""), Value: in.Stars, ErrorKey: errs[""], Error: gx.Translate(errs[""], gx.DefaultMessage(errs[""])), Constraints: gx.Attrs{gx.Attr{Key: "max", Value: "5", Kind: gx.AttrText}}, ValidateURL: gx.ValidateURL(in.URL(), "")}
+	return f
+}
+
+// GxFieldName returns the form field name of a field pointer (REQ-FRM-02).
+func (in *StarCheck) GxFieldName(ptr any) string {
+	switch ptr {
+	case any(&in.Stars):
+		return ""
+	}
+	return ""
+}
+
+// GxNewForm returns a fresh StarCheck (REQ-FRM-02).
+func (in *StarCheck) GxNewForm() gx.FormInput { return &StarCheck{} }
+
+// GxRunForm calls the form handler with the concrete input type (REQ-FRM-02).
+func (in *StarCheck) GxRunForm(ctx *gx.Ctx, fn any) error {
+	return fn.(func(*gx.Ctx, *StarCheck) error)(ctx, in)
+}
+
 // Pattern returns the method and pattern of StarFail.
 func (StarFail) Pattern() string { return "POST /basket/star-fail" }
 

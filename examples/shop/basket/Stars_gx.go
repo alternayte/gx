@@ -32,13 +32,15 @@ func Stars(p StarsProps) gx.Node {
 //line Stars.gx:12:3
 		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "rounded-md border border-border px-2 text-sm", Kind: gx.AttrText}, gx.Attr{Key: "id", Value: "star-fail", Kind: gx.AttrText}, gx.On("click.optimistic", "POST", (route.StarFail{}).URL(), gx.ScopeString("basket.Stars", p.GxKey)), gx.Client("data-on:click__capture", gx.Keep(gx.KeepSignal("basket.Stars", p.GxKey, "stars"))+gx.SignalPath("basket.Stars", p.GxKey, "stars")+"++", gx.ExprOp("keep", gx.ExprOp("do", gx.ExprOp("++", gx.ExprPath("basket.Stars", p.GxKey, "stars")))))}),
 //line Stars.gx:13:3
+		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "rounded-md border border-border px-2 text-sm", Kind: gx.AttrText}, gx.Attr{Key: "id", Value: "star-check", Kind: gx.AttrText}, gx.On("click.optimistic", "POST", (route.StarCheck{}).URL(), gx.ScopeString("basket.Stars", p.GxKey)), gx.Client("data-on:click__capture", gx.Keep(gx.KeepSignal("basket.Stars", p.GxKey, "stars"))+gx.SignalPath("basket.Stars", p.GxKey, "stars")+" = "+gx.JSON(99), gx.ExprOp("keep", gx.ExprOp("do", gx.ExprOp("=", gx.ExprPath("basket.Stars", p.GxKey, "stars"), gx.ExprValue(99)))))}),
+//line Stars.gx:14:3
 		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "rounded-md border border-border px-2 text-sm", Kind: gx.AttrText}, gx.Attr{Key: "id", Value: "star-set", Kind: gx.AttrText}, gx.On("click.optimistic", "POST", (route.StarSet{}).URL(), gx.ScopeString("basket.Stars", p.GxKey)), gx.Client("data-on:click__capture", gx.Keep(gx.KeepSignal("basket.Stars", p.GxKey, "stars"))+gx.SignalPath("basket.Stars", p.GxKey, "stars")+"++", gx.ExprOp("keep", gx.ExprOp("do", gx.ExprOp("++", gx.ExprPath("basket.Stars", p.GxKey, "stars")))))}),
 	)
 }
 
 var _tStars0 = gx.NewTemplate(
-	[]string{"\n\n<div", ">\n  <span>Stars: <b", ">0</b></span>\n  <button", ">Star</button>\n  <button", ">Star, and the server fails</button>\n  <button", ">Star, and the server sets 100</button>\n</div>\n"},
-	[]int{0, 2, 1, 1, 1},
-	[]gx.TemplateEl{{Slot: 0, Start: 2, EndStatic: 5, End: 46}, {Slot: 1, Start: 17, EndStatic: 2, End: 6}, {Slot: 2, Start: 16, EndStatic: 3, End: 14}, {Slot: 3, Start: 17, EndStatic: 4, End: 36}, {Slot: 4, Start: 39, EndStatic: 5, End: 39}},
+	[]string{"\n\n<div", ">\n  <span>Stars: <b", ">0</b></span>\n  <button", ">Star</button>\n  <button", ">Star, and the server fails</button>\n  <button", ">Star 99 times</button>\n  <button", ">Star, and the server sets 100</button>\n</div>\n"},
+	[]int{0, 2, 1, 1, 1, 1},
+	[]gx.TemplateEl{{Slot: 0, Start: 2, EndStatic: 6, End: 46}, {Slot: 1, Start: 17, EndStatic: 2, End: 6}, {Slot: 2, Start: 16, EndStatic: 3, End: 14}, {Slot: 3, Start: 17, EndStatic: 4, End: 36}, {Slot: 4, Start: 39, EndStatic: 5, End: 23}, {Slot: 5, Start: 26, EndStatic: 6, End: 39}},
 	[]gx.TemplateRoot{{El: 0, Slot: -1}},
 )

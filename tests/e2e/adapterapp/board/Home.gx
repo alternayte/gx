@@ -46,6 +46,10 @@ props {
   <button id="slow" type="button" on:click.debounce(300ms)={route.Count{Name: "slow"}}>Slow</button>
   {value("fast-value", 0)}
   <button id="fast" type="button" on:click.throttle(2s)={route.Count{Name: "fast"}}>Fast</button>
+  {value("busy-value", 0)}
+  <button id="busy" type="button" on:click={route.Count{Name: "busy"}}>Busy</button>
+  {value("many-value", 0)}
+  <button id="many" type="button" on:click.concurrent={route.Count{Name: "many"}}>Many</button>
   {value("key-value", 0)}
   <div on:keydown.window={route.Count{Name: "key"}}></div>
   {value("outer-value", 0)}

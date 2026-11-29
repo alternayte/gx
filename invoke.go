@@ -1,6 +1,10 @@
 package gx
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/alternayte/gx/internal/onevent"
+)
 
 // An invocation is the client call of one action. Its syntax belongs to the
 // adapter (REQ-PLG-04), and a component has no request when it builds its
@@ -42,7 +46,17 @@ type Invocation struct {
 	// request (REQ-ACT-18). The runtime puts the signals back at the
 	// first failure, so the adapter must not send the request again.
 	Optimistic bool
+	// Concurrent is true for the modifier .concurrent: the element can
+	// send a request while its earlier request is in flight.
+	Concurrent bool
 }
+
+// Background reports whether no user makes the event of the invocation:
+// load, visible and interval. The element of such an event gets no pending
+// mark and no guard. The element of every other event gets aria-busy while
+// its request is in flight, and sends no second request then, unless the
+// invocation is Concurrent.
+func (inv Invocation) Background() bool { return onevent.Background(inv.Event) }
 
 // Modifier is one event modifier of an Invocation. Value is the text in
 // its parentheses, for example "300ms" for debounce(300ms).
@@ -112,16 +126,17 @@ func (st *renderState) resolveOn(value string) []Attr {
 	}
 	inv := Invocation{Method: fields[0], URL: externalURL(fields[0], fields[1]), Scope: fields[2]}
 	inv.Event, inv.Every, inv.Mods = ParseOn(fields[3])
-	inv.Mods, inv.Optimistic = cutOptimistic(inv.Mods)
+	inv.Mods, inv.Optimistic = cutMod(inv.Mods, "optimistic")
+	inv.Mods, inv.Concurrent = cutMod(inv.Mods, onevent.Concurrent)
 	return adapter.On(inv)
 }
 
-// cutOptimistic removes the mark of an optimistic update from the modifiers
-// of an On placeholder. The compiler writes the mark; it is not a modifier
-// of the event.
-func cutOptimistic(mods []Modifier) ([]Modifier, bool) {
+// cutMod removes a modifier of Gx from the modifiers of an On placeholder:
+// the mark of an optimistic update that the compiler writes, or
+// .concurrent. Neither is a modifier of the event.
+func cutMod(mods []Modifier, name string) ([]Modifier, bool) {
 	for i, mod := range mods {
-		if mod.Name == "optimistic" {
+		if mod.Name == name {
 			return append(mods[:i:i], mods[i+1:]...), true
 		}
 	}

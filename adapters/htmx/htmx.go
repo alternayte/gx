@@ -268,7 +268,18 @@ func (a adapter) On(inv gx.Invocation) []gx.Attr {
 			return nil
 		}
 	}
-	return []gx.Attr{call, {Key: "hx-trigger", Value: trigger}}
+	attrs := []gx.Attr{call, {Key: "hx-trigger", Value: trigger}}
+	if !inv.Background() {
+		// gx-htmx.js marks the element with aria-busy after 100 ms while
+		// its request is in flight. htmx drops an event of the element
+		// while its request is in flight, unless the invocation is
+		// concurrent.
+		attrs = append(attrs, gx.Attr{Key: "data-gx-busy", Value: ""})
+		if !inv.Concurrent {
+			attrs = append(attrs, gx.Attr{Key: "hx-sync", Value: "this:drop"})
+		}
+	}
+	return attrs
 }
 
 // ReadSignals answers with an error: htmx has no signals.

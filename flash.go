@@ -1,0 +1,168 @@
+package gx
+
+import (
+	"bytes"
+	"context"
+	"crypto/hmac"
+	"encoding/base64"
+	"encoding/json"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// A toast that a handler queues with a redirect shows on the next page
+// (REQ-ACT-01). The redirect is a full load, so the toast travels in a short
+// cookie that the next page reads one time.
+const (
+	// flashCookie is the name of the cookie.
+	flashCookie = "gx_flash"
+	// flashDomain is the first part of the signature, so a signature of
+	// a room is not valid for a flash.
+	flashDomain = "gx.flash"
+	// flashLife is the life of the cookie, in the browser and on the
+	// server.
+	flashLife = 10 * time.Second
+	// flashMax is the largest cookie value. A browser keeps a cookie of
+	// 4096 bytes with its name and attributes.
+	flashMax = 3584
+)
+
+// flash moves the toasts of an answer with a redirect into the flash cookie
+// and returns the answer without them: the old page does not show a toast
+// that the load then removes. An answer with no redirect or no toast is
+// returned as it is. When the toasts are too large for one cookie, the
+// first toasts that fit go.
+func flash(w http.ResponseWriter, r *http.Request, res *Response) *Response {
+	redirect := false
+	var toasts []ToastPatch
+	rest := make([]Patch, 0, len(res.Patches))
+	for _, p := range res.Patches {
+		switch t := p.(type) {
+		case ToastPatch:
+			toasts = append(toasts, t)
+			continue
+		case RedirectPatch:
+			redirect = true
+		}
+		rest = append(rest, p)
+	}
+	if !redirect || len(toasts) == 0 {
+		return res
+	}
+	for n := len(toasts); n > 0; n-- {
+		value, err := flashValue(toasts[:n], time.Now().Add(flashLife))
+		if err != nil || len(value) > flashMax {
+			continue
+		}
+		http.SetCookie(w, &http.Cookie{
+			Name:     flashCookie,
+			Value:    value,
+			Path:     "/",
+			MaxAge:   int(flashLife / time.Second),
+			HttpOnly: true,
+			SameSite: http.SameSiteLaxMode,
+			Secure:   r.TLS != nil,
+		})
+		break
+	}
+	out := *res
+	out.Patches = rest
+	return &out
+}
+
+// flashValue returns the cookie value of the toasts: the toasts as JSON, the
+// time of the expiry and the signature of the server over both, each part
+// in base64.
+func flashValue(toasts []ToastPatch, expiry time.Time) (string, error) {
+	data, err := json.Marshal(toasts)
+	if err != nil {
+		return "", err
+	}
+	unix := strconv.FormatInt(expiry.Unix(), 10)
+	return base64.RawURLEncoding.EncodeToString(data) + "." + unix + "." + signRoom(flashDomain, unix, string(data)), nil
+}
+
+// flashToasts returns the toasts of a cookie value. A value that the server
+// did not sign, or a value after its expiry, holds no toast.
+func flashToasts(value string) []ToastPatch {
+	parts := strings.Split(value, ".")
+	if len(parts) != 3 {
+		return nil
+	}
+	data, err := base64.RawURLEncoding.DecodeString(parts[0])
+	if err != nil || !hmac.Equal([]byte(parts[2]), []byte(signRoom(flashDomain, parts[1], string(data)))) {
+		return nil
+	}
+	unix, err := strconv.ParseInt(parts[1], 10, 64)
+	if err != nil || !time.Now().Before(time.Unix(unix, 0)) {
+		return nil
+	}
+	var toasts []ToastPatch
+	if json.Unmarshal(data, &toasts) != nil {
+		return nil
+	}
+	return toasts
+}
+
+type flashKey struct{}
+
+// pageFlash holds the toasts of the flash cookie of a page request.
+type pageFlash struct{ toasts []ToastPatch }
+
+// withFlash reads the flash cookie of a request for a full page: a GET that
+// is not a partial navigation, a prefetch or a widget. The request then
+// carries the toasts for gx.Toaster.
+func withFlash(r *http.Request) *http.Request {
+	if r.Method != http.MethodGet || r.Header.Get("Gx-Nav") != "" || r.Header.Get("Gx-Prefetch") != "" || isWidgetRequest(r) {
+		return r
+	}
+	c, err := r.Cookie(flashCookie)
+	if err != nil {
+		return r
+	}
+	return r.WithContext(context.WithValue(r.Context(), flashKey{}, &pageFlash{toasts: flashToasts(c.Value)}))
+}
+
+// flashOf returns the flash of a page request, or nil.
+func flashOf(r *http.Request) *pageFlash {
+	if r == nil {
+		return nil
+	}
+	f, _ := r.Context().Value(flashKey{}).(*pageFlash)
+	return f
+}
+
+// clearFlash clears the flash cookie after a page that read it: the toasts
+// show one time. A page with no gx.Toaster drops them.
+func clearFlash(h http.Header, r *http.Request) {
+	c := &http.Cookie{
+		Name:     flashCookie,
+		Path:     "/",
+		MaxAge:   -1,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+		Secure:   r.TLS != nil,
+	}
+	h.Add("Set-Cookie", c.String())
+}
+
+// flashNode renders the toasts of the flash of the request inside
+// gx.Toaster.
+type flashNode struct{}
+
+func (flashNode) node() {}
+
+func (flashNode) render(b *bytes.Buffer, st *renderState) {
+	if st == nil {
+		return
+	}
+	f := flashOf(st.request)
+	if f == nil {
+		return
+	}
+	for _, p := range f.toasts {
+		renderNode(b, RenderToast(st.request, p), st)
+	}
+}

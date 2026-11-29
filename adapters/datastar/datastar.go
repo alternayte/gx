@@ -207,7 +207,23 @@ func (a adapter) On(inv gx.Invocation) []gx.Attr {
 			key += "." + mod.Value
 		}
 	}
-	return []gx.Attr{{Key: key, Value: call.Value}}
+	return []gx.Attr{{Key: key, Value: pend(inv) + call.Value}}
+}
+
+// pend returns the guard that starts the expression of a user event: the
+// runtime marks the element with aria-busy after 100 ms, and with a request
+// of the element in flight the guard is false, so the action does not run.
+// The runtime clears it on the datastar-fetch events finished and error. A
+// concurrent invocation gets the mark and no guard. A background event gets
+// neither.
+func pend(inv gx.Invocation) string {
+	switch {
+	case inv.Background():
+		return ""
+	case inv.Concurrent:
+		return "__gx.pend(el,1)&&"
+	}
+	return "__gx.pend(el)&&"
 }
 
 // ReadSignals decodes the request signals, adapter-native, into dst.

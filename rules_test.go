@@ -28,7 +28,9 @@ func (in *tamperRoute) Rules() gx.Rules {
 }
 
 // TestSI_13_TamperedSignal checks a signal-bound field that fails its rules
-// answers a field error (SI-13).
+// answers a field error (SI-13): an error toast through the adapter with
+// status 200 and the Gx-Error header, the wire of a handler error, so the
+// runtime puts optimistic signals back (REQ-ACT-18).
 func TestSI_13_TamperedSignal(t *testing.T) {
 	a := &fakeAdapter{}
 	h := gx.Action(func(c *gx.Ctx, in tamperRoute) error { return nil })
@@ -42,8 +44,13 @@ func TestSI_13_TamperedSignal(t *testing.T) {
 		app.ServeHTTP(rec, req)
 		return rec
 	}
-	if rec := post(`{"qty":99}`); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "at most 5") {
-		t.Fatalf("tampered = %d %q, want 422 with the max message", rec.Code, rec.Body.String())
+	rec := post(`{"qty":99}`)
+	if rec.Code != http.StatusOK || rec.Header().Get("Gx-Error") != "1" || !a.responded || len(a.res.Patches) != 1 {
+		t.Fatalf("tampered = %d, Gx-Error %q, adapter answer %v, want 200 with Gx-Error and one patch", rec.Code, rec.Header().Get("Gx-Error"), a.res)
+	}
+	toast, ok := a.res.Patches[0].(gx.ToastPatch)
+	if !ok || toast.Kind != gx.ToastError || !strings.Contains(toast.Text, "at most 5") {
+		t.Fatalf("tampered patch = %#v, want an error toast with the max message", a.res.Patches[0])
 	}
 	if rec := post(`{"qty":3}`); rec.Code != http.StatusNoContent {
 		t.Fatalf("valid = %d, want 204", rec.Code)

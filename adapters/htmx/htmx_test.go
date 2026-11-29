@@ -146,13 +146,19 @@ func TestREQ_ACT_08_HtmxOn(t *testing.T) {
 	old := gx.AdapterOf(nil)
 	defer gx.SetAdapter(old)
 	gx.SetAdapter(htmx.Adapter())
+	// A user event marks its element busy and drops a second event while
+	// its request is in flight; .concurrent keeps the mark only; a
+	// background event has neither (REQ-ACT-08).
+	const guard, mark = ` data-gx-busy="" hx-sync="this:drop"`, ` data-gx-busy=""`
 	for _, tc := range []struct{ spec, method, want string }{
-		{"click", "POST", `hx-post="/act" hx-trigger="click"`},
-		{"click", "DELETE", `hx-delete="/act" hx-trigger="click"`},
-		{"click.stop.once", "POST", `hx-post="/act" hx-trigger="click consume once"`},
-		{"keydown.window", "POST", `hx-post="/act" hx-trigger="keydown from:window"`},
-		{"input.debounce(300ms)", "POST", `hx-post="/act" hx-trigger="input delay:300ms"`},
-		{"scroll.throttle(1s)", "POST", `hx-post="/act" hx-trigger="scroll throttle:1s"`},
+		{"click", "POST", `hx-post="/act" hx-trigger="click"` + guard},
+		{"click", "DELETE", `hx-delete="/act" hx-trigger="click"` + guard},
+		{"click.stop.once", "POST", `hx-post="/act" hx-trigger="click consume once"` + guard},
+		{"keydown.window", "POST", `hx-post="/act" hx-trigger="keydown from:window"` + guard},
+		{"input.debounce(300ms)", "POST", `hx-post="/act" hx-trigger="input delay:300ms"` + guard},
+		{"scroll.throttle(1s)", "POST", `hx-post="/act" hx-trigger="scroll throttle:1s"` + guard},
+		{"click.concurrent", "POST", `hx-post="/act" hx-trigger="click"` + mark},
+		{"click.once.concurrent", "POST", `hx-post="/act" hx-trigger="click once"` + mark},
 		{"load", "GET", `hx-get="/act" hx-trigger="load"`},
 		{"visible", "GET", `hx-get="/act" hx-trigger="intersect"`},
 		{"interval(5s)", "GET", `hx-get="/act" hx-trigger="every 5s"`},
@@ -181,7 +187,7 @@ func TestREQ_ACT_09_HtmxPage(t *testing.T) {
 		`<script defer src="/_gx/htmx.js" data-gx-adapter="htmx"></script>`,
 		`<script defer src="/_gx/idiomorph.js"></script>`,
 		`<script defer src="/_gx/gx-htmx.js"></script>`,
-		`<button hx-post="/act" hx-trigger="click">Add</button>`,
+		`<button hx-post="/act" hx-trigger="click" data-gx-busy="" hx-sync="this:drop">Add</button>`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("page lacks %s:\n%s", want, body)

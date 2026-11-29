@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/alternayte/gx/internal/gxconfig"
+	"github.com/alternayte/gx/internal/onevent"
 )
 
 // adapterTraits is what the compiler knows of one hypermedia adapter
@@ -100,7 +101,7 @@ func (r *typesResult) needsSignals(site *clientSite) string {
 	}
 	for _, mod := range mods {
 		label, _ := splitMod(mod)
-		if !traits.mods[label] {
+		if !traits.mods[label] && label != onevent.Concurrent {
 			return "it has no " + Quoted("."+label) + " modifier"
 		}
 	}

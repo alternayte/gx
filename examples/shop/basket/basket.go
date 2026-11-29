@@ -145,7 +145,11 @@ var StarSet = gx.Action(func(c *gx.Ctx, in route.StarSet) error {
 	return c.SetSignals(StarsSignals{Stars: 100})
 })
 
+// StarCheck answers with nothing. Its rules fail for more than 5 stars, and
+// the page then shows an error toast and puts the stars back.
+var StarCheck = gx.Action(func(c *gx.Ctx, in route.StarCheck) error { return nil })
+
 // Routes collects the basket page and its actions.
 // The routes of the room of the shared note are in the same group, so a
 // viewer of a room passes the middleware of the pages.
-var Routes = append(gx.Collect(BasketPage, Bump, Reset, Star, StarFail, StarSet, SetQty, Count), NoteRoom...)
+var Routes = append(gx.Collect(BasketPage, Bump, Reset, Star, StarFail, StarSet, StarCheck, SetQty, Count), NoteRoom...)

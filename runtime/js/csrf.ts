@@ -80,13 +80,44 @@ export const fragmentsInit = (
   }
 }
 
+// loadHeader marks the empty answer that the fetch wrapper gives in the
+// place of a page that the browser now loads.
+export const loadHeader = 'Gx-Load'
+
+// isPage reports whether the answer of a request of an action or a form is a
+// page and not patches: fetch followed a redirect, for example of a
+// middleware to a sign-in page, or the answer is HTML that the adapter did
+// not write.
+export const isPage = (res: Response): boolean =>
+  res.ok &&
+  (res.redirected ||
+    ((res.headers.get('Content-Type') ?? '').includes('text/html') && res.headers.get('Gx-Answer') !== 'patches'))
+
+// loadPage loads a page answer in full: the runtime cannot know that the
+// page has the layout of the current page. Datastar gets an empty answer,
+// or it would patch the page into the current page.
+const loadPage = (res: Response): Response => {
+  if (!isPage(res)) return res
+  location.href = res.url
+  return new Response(null, { status: 204, headers: { [loadHeader]: '1' } })
+}
+
+// isAction reports whether a request is the request of an action or a form:
+// Datastar and the Gx runtime send Datastar-Request. A morph navigation
+// sends Gx-Nav and handles a page itself.
+const isAction = (input: RequestInfo | URL, init: RequestInit | undefined): boolean => {
+  const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined))
+  return headers.has('Datastar-Request') && !headers.has('Gx-Nav')
+}
+
 // installCSRF wraps fetch so every same-origin write carries the token and
 // the hashes of the fragments of the page. restore gets the values of an
-// optimistic update when its request fails (REQ-ACT-18).
+// optimistic update when its request fails (REQ-ACT-18). The answer of an
+// action or a form that is a page loads in full (REQ-FRM-05).
 export const installCSRF = (restore: (kept: Kept) => void = () => {}): void => {
   const native = globalThis.fetch.bind(globalThis)
-  globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> =>
-    watch(
+  globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const res = watch(
       native(
         input,
         fragmentsInit(
@@ -99,4 +130,6 @@ export const installCSRF = (restore: (kept: Kept) => void = () => {}): void => {
       take(),
       restore,
     )
+    return isAction(input, init) ? res.then(loadPage) : res
+  }
 }

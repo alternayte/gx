@@ -77,29 +77,37 @@ func Home(p HomeProps) gx.Node {
 //line Home.gx:48:3
 		gx.Open("button", gx.Attrs{gx.Attr{Key: "id", Value: "fast", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.On("click.throttle(2s)", "POST", (route.Count{Name: "fast"}).URL(), "")}),
 //line Home.gx:49:3
-		value("key-value", 0),
+		value("busy-value", 0),
 //line Home.gx:50:3
-		gx.Open("div", gx.Attrs{gx.On("keydown.window", "POST", (route.Count{Name: "key"}).URL(), "")}),
+		gx.Open("button", gx.Attrs{gx.Attr{Key: "id", Value: "busy", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.On("click", "POST", (route.Count{Name: "busy"}).URL(), "")}),
 //line Home.gx:51:3
-		value("outer-value", 0),
+		value("many-value", 0),
 //line Home.gx:52:3
-		value("inner-value", 0),
+		gx.Open("button", gx.Attrs{gx.Attr{Key: "id", Value: "many", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.On("click.concurrent", "POST", (route.Count{Name: "many"}).URL(), "")}),
 //line Home.gx:53:3
+		value("key-value", 0),
+//line Home.gx:54:3
+		gx.Open("div", gx.Attrs{gx.On("keydown.window", "POST", (route.Count{Name: "key"}).URL(), "")}),
+//line Home.gx:55:3
+		value("outer-value", 0),
+//line Home.gx:56:3
+		value("inner-value", 0),
+//line Home.gx:57:3
 		gx.Open("div", gx.Attrs{gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style("padding: 24px"))), Kind: gx.AttrStyle}, gx.Attr{Key: "id", Value: "outer", Kind: gx.AttrText}, gx.On("click", "POST", (route.Count{Name: "outer"}).URL(), "")}),
-//line Home.gx:54:5
+//line Home.gx:58:5
 		gx.Open("button", gx.Attrs{gx.Attr{Key: "id", Value: "inner", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.On("click.stop", "POST", (route.Count{Name: "inner"}).URL(), "")}),
-//line Home.gx:58:1
+//line Home.gx:62:1
 		gx.Open("section", gx.Attrs{gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style("margin-top: 300vh"))), Kind: gx.AttrStyle}}),
-//line Home.gx:59:3
+//line Home.gx:63:3
 		gx.Open("div", gx.Attrs{gx.On("visible", "GET", (route.Seen{}).URL(), "")}),
-//line Home.gx:59:34
+//line Home.gx:63:34
 		value("seen-value", 0),
 	)
 }
 
 var _tHome0 = gx.NewTemplate(
-	[]string{"", "\n<h1", ">Board</h1>\n\n<section>\n  ", "\n  <button", ">Add one</button>\n</section>\n\n<section>\n  <div", "><p>start</p></div>\n  <button", ">Add last</button>\n  <button", ">Add first</button>\n</section>\n\n<section>\n  ", "\n  <button", ">Swap</button>\n  ", "\n  <button", ">Drop</button>\n</section>\n\n<section>\n  <button", ">Leave</button>\n  <button", ">Notify</button>\n  <button", ">Emit</button>\n  <button", ">Fail</button>\n  <button", ">Quiet</button>\n  ", "\n  <button", ">Fade</button>\n</section>\n\n<section>\n  <div", ">", "</div>\n  <div", ">", "</div>\n  ", "\n  <button", ">Once</button>\n  ", "\n  <button", ">Slow</button>\n  ", "\n  <button", ">Fast</button>\n  ", "\n  <div", "></div>\n  ", "\n  ", "\n  <div", ">\n    <button", ">Inner</button>\n  </div>\n</section>\n\n<section", ">\n  <div", ">", "</div>\n</section>\n"},
-	[]int{0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 0, 1, 2},
-	[]gx.TemplateEl{{Slot: 1, Start: 1, EndStatic: 2, End: 11}, {Slot: 3, Start: 3, EndStatic: 4, End: 17}, {Slot: 4, Start: 42, EndStatic: 5, End: 19}, {Slot: 5, Start: 22, EndStatic: 6, End: 18}, {Slot: 6, Start: 21, EndStatic: 7, End: 19}, {Slot: 8, Start: 3, EndStatic: 9, End: 14}, {Slot: 10, Start: 3, EndStatic: 11, End: 14}, {Slot: 11, Start: 39, EndStatic: 12, End: 15}, {Slot: 12, Start: 18, EndStatic: 13, End: 16}, {Slot: 13, Start: 19, EndStatic: 14, End: 14}, {Slot: 14, Start: 17, EndStatic: 15, End: 14}, {Slot: 15, Start: 17, EndStatic: 16, End: 15}, {Slot: 17, Start: 3, EndStatic: 18, End: 14}, {Slot: 18, Start: 39, EndStatic: 20, End: 6}, {Slot: 20, Start: 9, EndStatic: 22, End: 6}, {Slot: 23, Start: 3, EndStatic: 24, End: 14}, {Slot: 25, Start: 3, EndStatic: 26, End: 14}, {Slot: 27, Start: 3, EndStatic: 28, End: 14}, {Slot: 29, Start: 3, EndStatic: 30, End: 7}, {Slot: 32, Start: 3, EndStatic: 34, End: 24}, {Slot: 33, Start: 6, EndStatic: 34, End: 15}, {Slot: 34, Start: 37, EndStatic: 37, End: 17}, {Slot: 35, Start: 4, EndStatic: 37, End: 6}},
-	[]gx.TemplateRoot{{El: -1, Slot: 0}, {El: 0, Slot: -1}, {El: -1, Slot: -1, Name: "section"}, {El: -1, Slot: -1, Name: "section"}, {El: -1, Slot: -1, Name: "section"}, {El: -1, Slot: -1, Name: "section"}, {El: -1, Slot: -1, Name: "section"}, {El: 21, Slot: -1}},
+	[]string{"", "\n<h1", ">Board</h1>\n\n<section>\n  ", "\n  <button", ">Add one</button>\n</section>\n\n<section>\n  <div", "><p>start</p></div>\n  <button", ">Add last</button>\n  <button", ">Add first</button>\n</section>\n\n<section>\n  ", "\n  <button", ">Swap</button>\n  ", "\n  <button", ">Drop</button>\n</section>\n\n<section>\n  <button", ">Leave</button>\n  <button", ">Notify</button>\n  <button", ">Emit</button>\n  <button", ">Fail</button>\n  <button", ">Quiet</button>\n  ", "\n  <button", ">Fade</button>\n</section>\n\n<section>\n  <div", ">", "</div>\n  <div", ">", "</div>\n  ", "\n  <button", ">Once</button>\n  ", "\n  <button", ">Slow</button>\n  ", "\n  <button", ">Fast</button>\n  ", "\n  <button", ">Busy</button>\n  ", "\n  <button", ">Many</button>\n  ", "\n  <div", "></div>\n  ", "\n  ", "\n  <div", ">\n    <button", ">Inner</button>\n  </div>\n</section>\n\n<section", ">\n  <div", ">", "</div>\n</section>\n"},
+	[]int{0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 0, 1, 2},
+	[]gx.TemplateEl{{Slot: 1, Start: 1, EndStatic: 2, End: 11}, {Slot: 3, Start: 3, EndStatic: 4, End: 17}, {Slot: 4, Start: 42, EndStatic: 5, End: 19}, {Slot: 5, Start: 22, EndStatic: 6, End: 18}, {Slot: 6, Start: 21, EndStatic: 7, End: 19}, {Slot: 8, Start: 3, EndStatic: 9, End: 14}, {Slot: 10, Start: 3, EndStatic: 11, End: 14}, {Slot: 11, Start: 39, EndStatic: 12, End: 15}, {Slot: 12, Start: 18, EndStatic: 13, End: 16}, {Slot: 13, Start: 19, EndStatic: 14, End: 14}, {Slot: 14, Start: 17, EndStatic: 15, End: 14}, {Slot: 15, Start: 17, EndStatic: 16, End: 15}, {Slot: 17, Start: 3, EndStatic: 18, End: 14}, {Slot: 18, Start: 39, EndStatic: 20, End: 6}, {Slot: 20, Start: 9, EndStatic: 22, End: 6}, {Slot: 23, Start: 3, EndStatic: 24, End: 14}, {Slot: 25, Start: 3, EndStatic: 26, End: 14}, {Slot: 27, Start: 3, EndStatic: 28, End: 14}, {Slot: 29, Start: 3, EndStatic: 30, End: 14}, {Slot: 31, Start: 3, EndStatic: 32, End: 14}, {Slot: 33, Start: 3, EndStatic: 34, End: 7}, {Slot: 36, Start: 3, EndStatic: 38, End: 24}, {Slot: 37, Start: 6, EndStatic: 38, End: 15}, {Slot: 38, Start: 37, EndStatic: 41, End: 17}, {Slot: 39, Start: 4, EndStatic: 41, End: 6}},
+	[]gx.TemplateRoot{{El: -1, Slot: 0}, {El: 0, Slot: -1}, {El: -1, Slot: -1, Name: "section"}, {El: -1, Slot: -1, Name: "section"}, {El: -1, Slot: -1, Name: "section"}, {El: -1, Slot: -1, Name: "section"}, {El: -1, Slot: -1, Name: "section"}, {El: 23, Slot: -1}},
 )

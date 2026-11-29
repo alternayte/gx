@@ -400,6 +400,8 @@ func renderNode(b *bytes.Buffer, n Node, st *renderState) {
 		writeAttrs(b, t.name, t.attrs, st)
 	case goneNode:
 		st.goneFragment(string(t))
+	case flashNode:
+		t.render(b, st)
 	}
 }
 
