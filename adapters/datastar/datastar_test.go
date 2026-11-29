@@ -309,6 +309,7 @@ func TestREQ_ACT_08_DatastarOn(t *testing.T) {
 		{"visible", `data-on-intersect="@post(&#39;/act&#39;)"`},
 		{"interval(5s)", `data-on-interval__duration.5s="@post(&#39;/act&#39;)"`},
 		{"interval(5s).concurrent", `data-on-interval__duration.5s="@post(&#39;/act&#39;)"`},
+		{"topic", `data-on:gx-topic="@post(&#39;/act&#39;)"`},
 	} {
 		got := gx.String(gx.El("i", gx.Attrs{gx.On(tc.spec, "POST", "/act", "")}))
 		if want := "<i " + tc.want + "></i>"; got != want {

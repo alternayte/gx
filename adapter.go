@@ -339,6 +339,11 @@ func (a *App) scriptNodes(needs *runtimeNeeds) []Node {
 	if needs.tool {
 		out = append(out, a.behaviorRuntime("tool"))
 	}
+	// The topic module opens the stream of the topics of the page and
+	// tells each listening element (REQ-ACT-22).
+	if needs.topic && needs.adapter {
+		out = append(out, a.behaviorRuntime("topic"))
+	}
 	return out
 }
 

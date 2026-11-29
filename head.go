@@ -14,8 +14,8 @@ type Meta struct {
 
 // Link is one link tag in the head. Two links merge when they have the same
 // Rel and Href; a canonical or a manifest link merges by its Rel, as a page
-// has one of each (REQ-RTE-11). A font preload is
-// Link{Rel: "preload", Href: "/fonts/a.woff2", As: "font", Type: "font/woff2", CrossOrigin: "anonymous"}.
+// has one of each (REQ-RTE-11). A font preload has the Rel "preload", the As
+// "font", the Type of the font file and the CrossOrigin "anonymous".
 type Link struct {
 	Rel  string `json:"rel,omitempty"`
 	Href string `json:"href,omitempty"`

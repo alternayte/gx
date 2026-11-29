@@ -4,9 +4,11 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 
 	"adapterapp/board"
 
@@ -24,7 +26,25 @@ func main() {
 	}
 	app := gx.New(gx.Config{Adapter: adapter})
 	app.Group("/", board.Layout, gx.Nav(gx.MorphNavigation), board.Routes)
-	log.Fatal(http.ListenAndServe("127.0.0.1:"+os.Getenv("PORT"), refuse(signedOut(gx.CSP(policy)(app)))))
+	mux := http.NewServeMux()
+	mux.Handle("/", refuse(signedOut(gx.CSP(policy)(app))))
+	// The suite changes the value of a topic key and publishes the key
+	// from a goroutine with no request (REQ-ACT-22). The count is the
+	// number of Publish calls of a burst.
+	mux.HandleFunc("POST /publish/{key}", func(w http.ResponseWriter, r *http.Request) {
+		key := r.PathValue("key")
+		count, _ := strconv.Atoi(r.URL.Query().Get("count"))
+		board.Bump(key)
+		go func() {
+			for i := 0; i < max(count, 1); i++ {
+				if err := app.Publish(context.Background(), key); err != nil {
+					log.Print(err)
+				}
+			}
+		}()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	log.Fatal(http.ListenAndServe("127.0.0.1:"+os.Getenv("PORT"), mux))
 }
 
 // signedOut answers a write with a 303 to the sign-in page when the browser

@@ -200,6 +200,10 @@ func (a adapter) On(inv gx.Invocation) []gx.Attr {
 		if inv.Every != "" {
 			key += "__duration." + inv.Every
 		}
+	case "topic":
+		// The topic module dispatches gx-topic on the element when its
+		// topic changes (REQ-ACT-22).
+		key = "data-on:gx-topic"
 	}
 	for _, mod := range inv.Mods {
 		key += "__" + mod.Name

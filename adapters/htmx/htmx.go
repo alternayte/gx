@@ -251,6 +251,10 @@ func (a adapter) On(inv gx.Invocation) []gx.Attr {
 			return nil
 		}
 		trigger = "every " + inv.Every
+	case "topic":
+		// The topic module dispatches gx-topic on the element when its
+		// topic changes (REQ-ACT-22).
+		trigger = "gx-topic"
 	}
 	for _, mod := range inv.Mods {
 		switch mod.Name {

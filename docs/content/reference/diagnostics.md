@@ -74,6 +74,8 @@ Each page shows the cause, an example that gives the diagnostic, and the fix.
 | [GX4012](/errors/GX4012/) | Hint: `c.Update` takes a component with no fragment. |
 | [GX4013](/errors/GX4013/) | Optimistic directive has no action, or writes no signal. |
 | [GX4014](/errors/GX4014/) | Shared signal in a component with no `gx.Room` prop. |
+| [GX4015](/errors/GX4015/) | `on:topic` has no `gx.Topic`, or no action. |
+| [GX4016](/errors/GX4016/) | Hint: topic key with no `Publish`, or `Publish` with no listener. |
 
 ## Styles and transitions
 

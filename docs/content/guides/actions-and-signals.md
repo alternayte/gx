@@ -247,6 +247,27 @@ An app with one replica needs no setup. For more than one replica, give `gx.Conf
 
 `gx dev` writes the bus of the app to its log. `gx check` reports [GX4014](/errors/GX4014/) for a shared signal with no room. Under the htmx adapter a signal is a compile error.
 
+## Server topics
+
+A server topic tells an open page that data changed. Use it when code outside a request changes the data of a page: a background job, a queue worker or a second process.
+
+1. Give the component a prop of type `gx.Topic`.
+2. In the loader, make the topic: `gx.TopicKey(c, "orders:"+userID)`. The middleware of the group ran before the loader, so the loader decides who can listen.
+3. In the component, write the directive with an action: `<ul id="orders" on:topic(p.Orders)={route.Fresh{}}>`.
+4. When the data changes, call `app.Publish(ctx, "orders:"+userID)`. Any goroutine can call it. It needs no request.
+
+Each open page that listens to the key runs its own action. The action runs with the session and the props of its viewer, as each action does, and its answer patches the page. The stream carries only the name of the topic, never HTML or data.
+
+- **The key has a signature.** The page carries a token of the key with an expiry and a signature of the server. The stream answers 403 to a token that the server did not sign, or that expired. A room token is not valid as a topic token.
+- **The token has an expiry.** A new token is valid for one hour or more. The stream gives the page a new token before the expiry.
+- **A page has one stream.** The stream at `/_gx/topics` carries each topic of the page. The page opens it again when a patch or a navigation changes its topics.
+- **A burst gives one run.** The first message for a stream starts a wait of 250 ms. The stream then sends one event for each topic that changed. 100 `Publish` calls in 100 ms run the action of a page one time.
+- **The bus carries the messages.** `Publish` goes through `gx.Config.Bus`. Two replicas with a shared bus reach the pages of each other. Each replica needs the same `Secret`.
+- **A message is not durable.** A page with no connection misses the message. It shows the new data at its next load.
+- **The page loads the module only when it needs it.** A page with no `on:topic` loads no `topic.js` and opens no stream.
+
+`on:topic` works under the Datastar adapter and under the htmx adapter. It takes no modifier. `gx check` reports [GX4015](/errors/GX4015/) for an argument that is not a `gx.Topic`. It gives the hint [GX4016](/errors/GX4016/) for a constant key with no `Publish`, and for a `Publish` of a constant key that no `gx.TopicKey` makes.
+
 ## The JSON wire
 
 `.API()` on an action gives it a JSON answer for a client that is not a page: a mobile app or a script. The page still gets its patches from the same action.
@@ -274,7 +295,7 @@ An `on:` directive takes a browser event name.
 | `.throttle(1s)` | Runs at most one time in the period. |
 | `.concurrent` | Sends a request for each event, also while a request of the element is in flight. |
 
-Three special events invoke a `GET` action with no click: `load`, `visible` and `interval(5s)`. Use them for a part that loads late and for polling.
+Three special events invoke a `GET` action with no click: `load`, `visible` and `interval(5s)`. Use them for a part that loads late and for polling. The event `topic(p.Orders)` runs an action when server code publishes the key of the topic (see [Server topics](#server-topics)).
 
 ## A request in flight
 
@@ -284,7 +305,7 @@ An element that invokes an action gets `aria-busy="true"` when its request takes
 button[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 ```
 
-The modifier `.concurrent` keeps the mark and sends a request for each event. The events `load`, `visible` and `interval` set no mark, and they send each request.
+The modifier `.concurrent` keeps the mark and sends a request for each event. The events `load`, `visible`, `interval` and `topic` set no mark, and they send each request.
 
 ## One scope for each instance
 

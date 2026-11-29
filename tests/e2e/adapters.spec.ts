@@ -456,4 +456,81 @@ for (const adapter of adapters) {
     expect(await page.evaluate(() => (window as unknown as { stay?: boolean }).stay)).toBe(true)
     expect(problems).toEqual([])
   })
+
+  // publish changes the value of a topic key and publishes the key count
+  // times from a goroutine of the app with no request (REQ-ACT-22).
+  const publish = async (key: string, count = 1): Promise<void> => {
+    const res = await fetch(`${urls[adapter]}/publish/${encodeURIComponent(key)}?count=${count}`, { method: 'POST' })
+    expect(res.status).toBe(204)
+  }
+
+  // streams records the topic module and the topic streams that a page
+  // asks for.
+  const streams = (p: Page): string[] => {
+    const seen: string[] = []
+    p.on('request', (r) => {
+      if (r.url().includes('/topic.js') || r.url().includes('/_gx/topics')) seen.push(r.url())
+    })
+    return seen
+  }
+
+  const waitStream = (seen: string[]): Promise<void> =>
+    waitFor('the topic stream', async () => seen.some((u) => u.includes('/_gx/topics?t=')))
+
+  test(`REQ-ACT-22 ${adapter}: a Publish from a goroutine morphs the page of the key within 1 s, and no other page`, async () => {
+    problems = []
+    page = await browser.newPage()
+    const seen = streams(page)
+    await page.goto(urls[adapter] + '/orders/orders:1')
+    const other = await browser.newPage()
+    const otherSeen = streams(other)
+    try {
+      await other.goto(urls[adapter] + '/orders/orders:2')
+      await waitStream(seen)
+      await waitStream(otherSeen)
+      // The stream is open when the browser has its answer.
+      await Bun.sleep(200)
+      const value = await number('#orders-value')
+      const runs = await number('#orders-runs')
+      const otherValue = Number(((await other.textContent('#orders-value')) ?? '').trim())
+      await publish('orders:1')
+      const start = Date.now()
+      await waitForText('#orders-value', String(value + 1), 1000)
+      expect(Date.now() - start).toBeLessThan(1000)
+      expect(await number('#orders-runs')).toBe(runs + 1)
+      // A burst of Publish calls runs the action of the page one time.
+      await publish('orders:1', 20)
+      await waitForText('#orders-value', String(value + 2), 1000)
+      await Bun.sleep(600)
+      expect(await number('#orders-runs')).toBe(runs + 2)
+      // The page of a different key does not change.
+      expect(Number(((await other.textContent('#orders-value')) ?? '').trim())).toBe(otherValue)
+      expect(await other.$$eval('[data-gx-topic]', (els) => els.length)).toBe(1)
+      // A background event marks nothing busy.
+      expect(await page.getAttribute('#orders', 'aria-busy')).toBeNull()
+      expect(problems).toEqual([])
+    } finally {
+      await other.close()
+    }
+  })
+
+  test(`NFR-04 ${adapter}: a page with no on:topic loads no topic.js and opens no stream; a navigation to one loads it`, async () => {
+    problems = []
+    page = await browser.newPage()
+    const seen = streams(page)
+    await page.goto(urls[adapter] + '/')
+    await waitForText('#lazy-value', '1')
+    await Bun.sleep(500)
+    expect(seen).toEqual([])
+    // A morph navigation brings the first element that listens.
+    await page.click('#nav-orders')
+    await page.waitForSelector('#orders-key')
+    await waitStream(seen)
+    expect(seen.some((u) => u.includes('/topic.js'))).toBe(true)
+    await Bun.sleep(200)
+    const value = await number('#orders-value')
+    await publish('orders:1')
+    await waitForText('#orders-value', String(value + 1), 1000)
+    expect(problems).toEqual([])
+  })
 }

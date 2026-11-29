@@ -236,6 +236,7 @@ func (s *Session) recheck(path string) {
 	for _, name := range pr.frags {
 		refs[name] = synthRef{file: f, code: CodeFragment}
 	}
+	refs[synth+"-t"] = synthRef{file: f, code: CodeTopic}
 	for idx, name := range pr.defs {
 		fld := f.Props[idx]
 		refs[name] = synthRef{file: f, line: fld.At.Line, col: fld.At.Col}

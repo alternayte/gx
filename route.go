@@ -252,13 +252,13 @@ type Config struct {
 	// that file before any route, so the binary needs no file beside it
 	// (NFR-08).
 	Public fs.FS
-	// Bus carries the values of shared signals between the replicas of
-	// the app (REQ-ACT-22). With no bus, the in-memory bus of Gx carries
-	// them inside one process.
+	// Bus carries the values of shared signals and the messages of
+	// App.Publish between the replicas of the app (REQ-ACT-22). With no
+	// bus, the in-memory bus of Gx carries them inside one process.
 	Bus Bus
-	// Secret signs the room keys of shared signals (SI-17). Each replica
-	// of the app needs the same secret. With no secret, the process makes
-	// its own.
+	// Secret signs the room keys of shared signals and the topic keys
+	// (SI-17). Each replica of the app needs the same secret. With no
+	// secret, the process makes its own.
 	Secret []byte
 	// DisableCompression turns off the brotli and gzip compression of the
 	// answers, for an app behind a proxy that compresses (REQ-RTE-21).
@@ -305,6 +305,9 @@ type App struct {
 	// rooms holds the rooms of the shared signals of this app
 	// (REQ-ACT-21).
 	rooms *roomHub
+	// topics holds the server topics that the streams of this app listen
+	// to (REQ-ACT-22). They use the bus of the rooms.
+	topics *topicHub
 }
 
 // appRoute is one mounted route as registered.
@@ -319,6 +322,7 @@ func New(cfg Config) *App {
 	SetSecret(cfg.Secret)
 	logBus(cfg.Bus)
 	a := &App{mux: http.NewServeMux(), patterns: map[string]bool{}, errorViews: map[int]func(*Ctx) Node{}, adapter: cfg.Adapter, toast: cfg.Toast, public: cfg.Public, rooms: newRoomHub(cfg.Bus), noCompress: cfg.DisableCompression}
+	a.topics = newTopicHub(a.rooms.bus)
 	a.mux.Handle("GET /_gx/app.css", http.HandlerFunc(a.serveStylesheet))
 
 	a.mux.Handle("GET "+routeSheetPath+"{file}", http.HandlerFunc(a.serveRouteSheet))
@@ -343,6 +347,7 @@ func (a *App) registerAssets(adapter Adapter) {
 	assets := map[string][]byte{
 		"gx.js": coreRuntimeJS, "nav.js": navRuntimeJS, "behavior.js": behaviorRuntimeJS,
 		"tabs.js": tabsRuntimeJS, "toast.js": toastRuntimeJS, "overlay.js": overlayRuntimeJS,
+		"topic.js": topicRuntimeJS,
 	}
 	for name, data := range adapter.Assets() {
 		assets[name] = data
@@ -561,6 +566,12 @@ func (a *App) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if a.serveHashed(w, r) {
+		return
+	}
+	// The stream of the topics of a page checks its tokens; it passes no
+	// middleware of a group (REQ-ACT-22, SI-17).
+	if r.Method == http.MethodGet && r.URL.Path == topicsPath {
+		a.serveTopics(w, r)
 		return
 	}
 	// Buffer a page so the document shell, the stylesheet and the scripts

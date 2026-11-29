@@ -197,6 +197,17 @@ func adapterAttrName(name string) (string, error) {
 		if dur, ok := parenValue(event); ok {
 			out += "__duration." + dur
 		}
+	case event == onevent.Topic || strings.HasPrefix(event, onevent.Topic+"("):
+		// The topic module dispatches gx-topic on the element
+		// (REQ-ACT-22). The server coalesces a burst, so the event has
+		// no modifier.
+		if arg, _ := parenValue(event); strings.TrimSpace(arg) == "" {
+			return "", fmt.Errorf("on:topic needs a topic: write on:topic(p.Orders)")
+		}
+		if len(mods) > 0 {
+			return "", fmt.Errorf("on:topic takes no modifier")
+		}
+		out = "data-on:gx-topic"
 	}
 	for _, mod := range mods {
 		label, value := splitMod(mod)
@@ -216,6 +227,21 @@ func adapterAttrName(name string) (string, error) {
 		}
 	}
 	return out, nil
+}
+
+// topicArg returns the argument of an on:topic directive: the Go expression
+// of its gx.Topic (REQ-ACT-22). ok is false for every other attribute.
+func topicArg(name string) (arg string, ok bool) {
+	spec, isOn := strings.CutPrefix(name, "on:")
+	if !isOn {
+		return "", false
+	}
+	event, _ := splitOnSpec(spec)
+	if event != onevent.Topic && !strings.HasPrefix(event, onevent.Topic+"(") {
+		return "", false
+	}
+	arg, _ = parenValue(event)
+	return strings.TrimSpace(arg), true
 }
 
 // splitOnSpec splits an on: spec into the event and its modifiers.

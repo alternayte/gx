@@ -111,3 +111,16 @@ func (in *Join) Rules() gx.Rules {
 type SignIn struct {
 	gx.Route `GET /signin`
 }
+
+// Orders is the page that listens to the server topic of its key
+// (REQ-ACT-22).
+type Orders struct {
+	gx.Route `GET /orders/{key}`
+	Key      string
+}
+
+// FreshOrders runs when server code publishes the key of the page.
+type FreshOrders struct {
+	gx.Route `POST /orders/{key}/fresh`
+	Key      string
+}

@@ -8,13 +8,17 @@ import "strings"
 // earlier request of the element is in flight.
 const Concurrent = "concurrent"
 
+// Topic is the event of a server topic: on:topic(t) runs its action when
+// server code publishes the key of t (REQ-ACT-22).
+const Topic = "topic"
+
 // Background reports whether the event is one that no user makes: the
 // element of such an event gets no pending mark and no guard. The event can
 // carry its period, as in "interval(5s)".
 func Background(event string) bool {
 	name, _, _ := strings.Cut(event, "(")
 	switch name {
-	case "load", "visible", "interval":
+	case "load", "visible", "interval", Topic:
 		return true
 	}
 	return false

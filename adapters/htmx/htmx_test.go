@@ -162,6 +162,7 @@ func TestREQ_ACT_08_HtmxOn(t *testing.T) {
 		{"load", "GET", `hx-get="/act" hx-trigger="load"`},
 		{"visible", "GET", `hx-get="/act" hx-trigger="intersect"`},
 		{"interval(5s)", "GET", `hx-get="/act" hx-trigger="every 5s"`},
+		{"topic", "POST", `hx-post="/act" hx-trigger="gx-topic"`},
 	} {
 		got := gx.String(gx.El("i", gx.Attrs{gx.On(tc.spec, tc.method, "/act", "")}))
 		if want := "<i " + tc.want + "></i>"; got != want {

@@ -35,8 +35,10 @@ type Invocation struct {
 	// Scope names the invoking component instance, or is empty
 	// (REQ-ACT-03).
 	Scope string
-	// Event is the name of a DOM event, or "load", "visible" or
-	// "interval".
+	// Event is the name of a DOM event, or "load", "visible",
+	// "interval" or "topic". The element of a topic event carries the
+	// token of its topic; the runtime dispatches the DOM event gx-topic on
+	// it when the topic changes (REQ-ACT-22).
 	Event string
 	// Every is the period of an interval event, for example "5s".
 	Every string
@@ -52,7 +54,7 @@ type Invocation struct {
 }
 
 // Background reports whether no user makes the event of the invocation:
-// load, visible and interval. The element of such an event gets no pending
+// load, visible, interval and topic. The element of such an event gets no pending
 // mark and no guard. The element of every other event gets aria-busy while
 // its request is in flight, and sends no second request then, unless the
 // invocation is Concurrent.

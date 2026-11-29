@@ -11,12 +11,12 @@ const (
 	CodeFileName = "GX1001"
 	CodeStale    = "GX1002"
 
-	CodeRouteField = "GX3000"
-	CodePathVar    = "GX3001"
-	CodePathField  = "GX3002"
-	CodeUnmounted  = "GX3003"
-	CodeDuplicate  = "GX3004"
-	CodeRoutePkg   = "GX3005"
+	CodeRouteField  = "GX3000"
+	CodePathVar     = "GX3001"
+	CodePathField   = "GX3002"
+	CodeUnmounted   = "GX3003"
+	CodeDuplicate   = "GX3004"
+	CodeRoutePkg    = "GX3005"
 	CodeRouteMethod = "GX3006"
 
 	CodeRequiredProp     = "GX2001"
@@ -78,6 +78,8 @@ const (
 	CodeUpdateNoFragment = "GX4012"
 	CodeOptimistic       = "GX4013"
 	CodeSharedSignal     = "GX4014"
+	CodeTopic            = "GX4015"
+	CodeTopicKey         = "GX4016"
 	CodeActionMethod     = "GX4009"
 	CodeSignalRules      = "GX4008"
 
@@ -187,6 +189,8 @@ var Catalog = []Info{
 	{CodeUpdateNoFragment, "c.Update takes a component with no fragment"},
 	{CodeOptimistic, "optimistic directive has no action or writes no signal"},
 	{CodeSharedSignal, "shared signal in a component with no gx.Room prop"},
+	{CodeTopic, "on:topic has no gx.Topic or no action"},
+	{CodeTopicKey, "topic key with no Publish, or Publish with no listener"},
 	{CodeEnum, "gx.Enum misses a constant of its type"},
 	{CodeTransition, "duplicate view-transition-name in one template"},
 	{CodeRuntimeClass, "class string is built at runtime"},

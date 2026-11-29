@@ -166,4 +166,33 @@ var signInPage = gx.Page(func(c *gx.Ctx, in route.SignIn) (SignInProps, error) {
 
 // Routes lists every page, action and form of the slice.
 var Routes = gx.Collect(homePage, aboutPage, inc, addLast, addFirst, swap, drop, leave, notify, emit, fail, quiet,
-	fade, lazy, seen, tick, count, joinPage, join, signInPage)
+	fade, lazy, seen, tick, count, joinPage, join, signInPage, ordersPage, freshOrders)
+
+// orders holds the value of each topic key and the number of runs of the
+// action of a page that listens to it (REQ-ACT-22).
+var orders = struct {
+	sync.Mutex
+	value, runs map[string]int
+}{value: map[string]int{}, runs: map[string]int{}}
+
+// Bump adds one to the value of the key. The publish endpoint of the app
+// calls it before it publishes the key.
+func Bump(key string) {
+	orders.Lock()
+	orders.value[key]++
+	orders.Unlock()
+}
+
+var ordersPage = gx.Page(func(c *gx.Ctx, in route.Orders) (OrdersProps, error) {
+	orders.Lock()
+	defer orders.Unlock()
+	return OrdersProps{Key: in.Key, Topic: gx.TopicKey(c, in.Key), Value: orders.value[in.Key], Runs: orders.runs[in.Key]}, nil
+}, Orders)
+
+var freshOrders = gx.Action(func(c *gx.Ctx, in route.FreshOrders) error {
+	orders.Lock()
+	orders.runs[in.Key]++
+	v, runs := orders.value[in.Key], orders.runs[in.Key]
+	orders.Unlock()
+	return c.Patch(value("orders-value", v), value("orders-runs", runs))
+})

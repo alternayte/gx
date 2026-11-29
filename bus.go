@@ -5,8 +5,8 @@ import (
 	"sync"
 )
 
-// Bus carries the values of shared signals between the replicas of an app
-// (REQ-ACT-22). Publish gives a message to each subscriber of the topic, on
+// Bus carries the values of shared signals and the messages of App.Publish
+// between the replicas of an app (REQ-ACT-22). Publish gives a message to each subscriber of the topic, on
 // each replica. Subscribe calls receive for each message of the topic until
 // the caller calls cancel.
 //

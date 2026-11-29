@@ -1,0 +1,17 @@
+package board
+
+import "adapterapp/board/route"
+
+props {
+  Key   string
+  Topic gx.Topic
+  Value int
+  Runs  int
+}
+
+<gx.Head title="Orders" />
+<section id="orders" on:topic(p.Topic)={route.FreshOrders{Key: p.Key}}>
+  <h1 id="orders-key">{p.Key}</h1>
+  {value("orders-value", p.Value)}
+  {value("orders-runs", p.Runs)}
+</section>

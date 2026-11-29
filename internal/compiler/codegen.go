@@ -14,6 +14,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/alternayte/gx/internal/onevent"
 )
 
 // Generate generates Go source for every .gx file under root. The result maps
@@ -681,6 +683,8 @@ func (g *gen) attrsExpr(el *Element) string {
 	var static []string
 	var classParts []string
 	var styleParts []string
+	// topics counts the on:topic directives of the element.
+	topics := 0
 	if el == g.rootEl && len(g.file.Signals) > 0 {
 		static = append(static, g.signalsAttrs()...)
 		static = append(static, g.sharedAttrs()...)
@@ -820,7 +824,23 @@ func (g *gen) attrsExpr(el *Element) string {
 						static = append(static, mark)
 					}
 				}
-				if v, ok, isAction := g.actionAttr(a, site); isAction {
+				v, ok, isAction := g.actionAttr(a, site)
+				if arg, isTopic := topicArg(a.Name); isTopic {
+					// on:topic runs an action with the session of the
+					// viewer; the element carries the token of its topic
+					// (REQ-ACT-22).
+					switch {
+					case !isAction:
+						g.fail(a, CodeTopic, "on:topic", "the handler is not an action: write on:topic(p.Orders)={route.Fresh{...}}")
+					case topics > 0:
+						g.fail(a, CodeTopic, "on:topic", "an element listens to one topic: put the second on:topic on a child element")
+					case ok && arg != "":
+						topics++
+						static = append(static, v, fmt.Sprintf("gx.Attr{Key: %s, Value: gx.TopicToken(%s), Kind: gx.AttrText}", strconv.Quote("data-gx-topic"), arg))
+					}
+					continue
+				}
+				if isAction {
 					if ok {
 						if hasOptimistic(el, a) {
 							// The action of an optimistic update does
@@ -1451,6 +1471,11 @@ func (g *gen) actionAttr(a *Attr, site *clientSite) (v string, ok, isAction bool
 	}
 	if _, good := g.clientAttrName(a); !good {
 		return "", false, true
+	}
+	if _, isTopic := topicArg(a.Name); isTopic {
+		// The argument is a server value: the element carries its token,
+		// and the event is the event of every topic (REQ-ACT-22).
+		spec = onevent.Topic
 	}
 	t := &transpiler{
 		res:       g.res,

@@ -76,6 +76,8 @@ type probe struct {
 	frags       []string       // synthetic names of the fragment scope probes
 	clients     []*clientSite
 	clientDiags []Diagnostic
+	// topics counts the arguments of on:topic in the probe.
+	topics int
 }
 
 // analyze type-checks every .gx file in dirs. It generates shadow Go files in
@@ -126,6 +128,7 @@ func (l *loader) analyze(root string, dirs []string) (*typesResult, []Diagnostic
 			for _, fs := range pr.frags {
 				refs[fs] = synthRef{file: f, code: CodeFragment}
 			}
+			refs[synth+"-t"] = synthRef{file: f, code: CodeTopic}
 			path := filepath.Join(dir, base+"_gx.go")
 			parseProbe[path] = pr
 			overlay[path] = src
@@ -240,7 +243,7 @@ func (l *loader) analyze(root string, dirs []string) (*typesResult, []Diagnostic
 	}
 	res.routeFiles = renderRouteFiles(routes)
 	diags = append(diags, res.checkMounted(pkgs)...)
-	res.hints = l.updateHints(pkgs)
+	res.hints = append(l.updateHints(pkgs), topicHints(pkgs)...)
 	diags = append(diags, checkDuplicatePatterns(routes)...)
 	diags = append(diags, checkTools(routes)...)
 	diags = append(diags, l.checkAttributes(res, dirs)...)
@@ -284,6 +287,22 @@ func mapTypeError(refs map[string]synthRef, pos token.Position, msg string) (Dia
 		Line: line,
 		Col:  col,
 		Msg:  msg,
+	}
+	if code == CodeTopic {
+		// The probe gives the argument of on:topic to a function that
+		// takes a gx.Topic.
+		d.Msg = "the argument of on:topic is not a gx.Topic"
+		// Go writes "(variable of type string)" or "(variable of
+		// string type gx.Room)".
+		if _, typ, ok := strings.Cut(msg, "(variable of "); ok {
+			if typ, _, ok = strings.Cut(typ, ")"); ok {
+				if i := strings.LastIndex(typ, "type "); i >= 0 {
+					typ = typ[i+len("type "):]
+				}
+				d.Msg += ": it has the type " + typ
+			}
+		}
+		d.Fix = "give the component a prop of type gx.Topic, and make the value with gx.TopicKey(c, key) in a loader"
 	}
 	if code == CodeFragment {
 		d.Fix = "add the undefined name to the #fragment params"
@@ -1111,6 +1130,7 @@ func (w *probeWriter) client(a *Attr) {
 	}
 	site := &clientSite{file: w.file, attr: a, node: node, block: block}
 	w.pr.clients = append(w.pr.clients, site)
+	w.topic(a)
 	col := a.ValueAt.Col - 4
 	if col < 1 {
 		col = 1
@@ -1121,6 +1141,28 @@ func (w *probeWriter) client(a *Attr) {
 	}
 	w.pr.sites = append(w.pr.sites, a)
 	fmt.Fprintf(w.b, "//line %s:%d:%d\n_=%s\n", w.synth, a.ValueAt.Line, col, rewritten)
+}
+
+// topic probes the argument of an on:topic directive (REQ-ACT-22). The
+// argument is an expression of the server: the probe declares it, so a type
+// error reports at its place, and the main probe gives it to a function that
+// takes a gx.Topic, under a name of its own: a value of a different type is
+// GX4015. The lines have no "_ =": the sites of the probe are those.
+func (w *probeWriter) topic(a *Attr) {
+	arg, ok := topicArg(a.Name)
+	if !ok || arg == "" {
+		return
+	}
+	name := fmt.Sprintf("_gxTopic%d", w.pr.topics)
+	w.pr.topics++
+	line, col := a.At.Line, a.At.Col+len("on:topic(")
+	// Each name starts its line, so a diagnostic has its column.
+	fmt.Fprintf(w.b, "%s := (\n//line %s:%d:%d\n%s)\n", name, w.synth, line, col, arg)
+	if !w.record {
+		fmt.Fprintf(w.b, "func(any) {}(%s)\n", name)
+		return
+	}
+	fmt.Fprintf(w.b, "func(gx.Topic) {}(\n//line %s-t:%d:%d\n%s)\n", w.synth, line, col, name)
 }
 
 // clientDiag records a diagnostic that the probe cannot type-check.

@@ -564,12 +564,17 @@ const loadIslands = (): void => {
 }
 
 // loadTools loads the tool module when a patch brings the first element
-// with a tool into a page that started with none (REQ-AI-06).
-let toolsLoaded = false
+// with a tool into a page that started with none (REQ-AI-06), and the topic
+// module for the first element that listens to a topic (REQ-ACT-22).
+const loaded = new Set<string>()
+const loadModule = (marker: string, file: string): void => {
+  if (loaded.has(file) || !document.querySelector(`[${marker}]`)) return
+  loaded.add(file)
+  void import(new URL(file, import.meta.url).href)
+}
 const loadTools = (): void => {
-  if (toolsLoaded || !document.querySelector('[data-gx-tool]')) return
-  toolsLoaded = true
-  void import(new URL('./tool.js', import.meta.url).href)
+  loadModule('data-gx-tool', './tool.js')
+  loadModule('data-gx-topic', './topic.js')
 }
 
 const adapterPresent = (): boolean => document.querySelector('script[data-gx-adapter]') !== null

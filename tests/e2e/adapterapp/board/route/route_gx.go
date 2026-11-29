@@ -147,6 +147,29 @@ func (in Fail) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of FreshOrders.
+func (FreshOrders) Pattern() string { return "POST /orders/{key}/fresh" }
+
+// Bind fills FreshOrders from the request.
+func (in *FreshOrders) Bind(r *http.Request) error {
+	if v := gx.PathValue(r, "key"); v != "" {
+		in.Key = string(v)
+	}
+	return nil
+}
+
+// URL returns the path of FreshOrders.
+func (in FreshOrders) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("orders")
+	b.WriteString("/")
+	b.WriteString(url.PathEscape(in.Key))
+	b.WriteString("/")
+	b.WriteString("fresh")
+	return gx.BasePath() + b.String()
+}
+
 // Pattern returns the method and pattern of Home.
 func (Home) Pattern() string { return "GET /{$}" }
 
@@ -304,6 +327,27 @@ func (in Notify) URL() string {
 	var b strings.Builder
 	b.WriteString("/")
 	b.WriteString("notify")
+	return gx.BasePath() + b.String()
+}
+
+// Pattern returns the method and pattern of Orders.
+func (Orders) Pattern() string { return "GET /orders/{key}" }
+
+// Bind fills Orders from the request.
+func (in *Orders) Bind(r *http.Request) error {
+	if v := gx.PathValue(r, "key"); v != "" {
+		in.Key = string(v)
+	}
+	return nil
+}
+
+// URL returns the path of Orders.
+func (in Orders) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("orders")
+	b.WriteString("/")
+	b.WriteString(url.PathEscape(in.Key))
 	return gx.BasePath() + b.String()
 }
 

@@ -11,6 +11,7 @@ props {
   <a id="nav-home" href={route.Home{}}>Home</a>
   <a id="nav-about" href={route.About{}}>About</a>
   <a id="nav-join" href={route.JoinPage{}}>Join</a>
+  <a id="nav-orders" href={route.Orders{Key: "orders:1"}}>Orders</a>
 </nav>
 <main>{p.Children}</main>
 {gx.Toaster()}

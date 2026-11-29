@@ -55,6 +55,12 @@ var toolRuntimeJS []byte
 //go:embed runtime/js/nav.js
 var navRuntimeJS []byte
 
+// topicRuntimeJS is the built topic module (REQ-ACT-22). A page loads it
+// only when an element listens to a server topic.
+//
+//go:embed runtime/js/topic.js
+var topicRuntimeJS []byte
+
 // themeRuntime returns the script tag of the theme script. Each script of
 // the runtime names its file below the hash of the runtime set
 // (REQ-RTE-21). It has no defer
@@ -74,7 +80,8 @@ func (a *App) coreRuntime() Node {
 }
 
 // behaviorRuntime returns the script tag of one module of the runtime:
-// behavior, tabs, toast or overlay (REQ-REG-07), island, tool or nav.
+// behavior, tabs, toast or overlay (REQ-REG-07), island, tool, nav or
+// topic.
 func (a *App) behaviorRuntime(module string) Node {
 	return El("script", Attrs{
 		{Key: "type", Value: "module"},
@@ -110,6 +117,9 @@ type runtimeNeeds struct {
 	// nav is true when the page has a layout slot: it loads the morph
 	// navigation module (REQ-RTE-12).
 	nav bool
+	// topic is true when an element of the page listens to a server
+	// topic: it loads the topic module (REQ-ACT-22).
+	topic bool
 	// theme is true when the page has a theme control; the stored theme
 	// then applies before the first paint.
 	theme bool
@@ -177,6 +187,9 @@ func scanRuntimeNeeds(n Node) runtimeNeeds {
 			}
 			if a.Key == "data-gx-slot" {
 				needs.nav = true
+			}
+			if a.Key == topicAttr {
+				needs.topic = true
 			}
 			switch {
 			case adapterMarker(a.Key):

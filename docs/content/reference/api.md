@@ -684,6 +684,14 @@ func ToolResult(c *Ctx, v any)
 
 ToolResult sets the structured output of the tool call that runs the action. An agent gets v as JSON. With no ToolResult the agent gets a summary of the patches of the action. For a request of a browser it does nothing.
 
+### func TopicToken
+
+```go
+func TopicToken(topic Topic) string
+```
+
+TopicToken returns the token that the page carries for a topic: the key, the time of its expiry and a signature of the server over the key and that time. The token does not name a component: each listener of the key on a page carries the same token, and App.Publish of the key reaches each one. Generated code calls it for on:topic. A topic that TopicKey did not make gives an empty token, and the page listens to nothing.
+
 ### func Transition
 
 ```go
@@ -832,6 +840,14 @@ func (a *App) Group(prefix string, parts ...any) *App
 ```
 
 Group mounts routes under a prefix. Middleware applies to the routes that follow it in the same call. gx.Nav selects the navigation mode of the routes that follow it. gx.AllowOrigins and gx.AllowCredentials list the origins that can call the routes that follow them from a different origin.
+
+#### func (App) Publish
+
+```go
+func (a *App) Publish(ctx context.Context, key string) error
+```
+
+Publish tells each open page that listens to the topic key to run the action of its on:topic directive. It goes through the bus of the app, so a page that a different replica serves gets it too. Code in any goroutine can call it, with no request. The message carries no data: each page asks for the new state with the session of its viewer, and a page that is not connected does not get it.
 
 #### func (App) ServeHTTP
 
@@ -1023,7 +1039,7 @@ type Bus interface {
 }
 ```
 
-Bus carries the values of shared signals between the replicas of an app. Publish gives a message to each subscriber of the topic, on each replica. Subscribe calls receive for each message of the topic until the caller calls cancel.
+Bus carries the values of shared signals and the messages of App.Publish between the replicas of an app. Publish gives a message to each subscriber of the topic, on each replica. Subscribe calls receive for each message of the topic until the caller calls cancel.
 
 #### func NewMemoryBus
 
@@ -1087,13 +1103,13 @@ type Config struct {
     // that file before any route, so the binary needs no file beside it
     // (NFR-08).
     Public fs.FS
-    // Bus carries the values of shared signals between the replicas of
-    // the app (REQ-ACT-22). With no bus, the in-memory bus of Gx carries
-    // them inside one process.
+    // Bus carries the values of shared signals and the messages of
+    // App.Publish between the replicas of the app (REQ-ACT-22). With no
+    // bus, the in-memory bus of Gx carries them inside one process.
     Bus Bus
-    // Secret signs the room keys of shared signals (SI-17). Each replica
-    // of the app needs the same secret. With no secret, the process makes
-    // its own.
+    // Secret signs the room keys of shared signals and the topic keys
+    // (SI-17). Each replica of the app needs the same secret. With no
+    // secret, the process makes its own.
     Secret []byte
     // DisableCompression turns off the brotli and gzip compression of the
     // answers, for an app behind a proxy that compresses (REQ-RTE-21).
@@ -1767,8 +1783,10 @@ type Invocation struct {
     // Scope names the invoking component instance, or is empty
     // (REQ-ACT-03).
     Scope string
-    // Event is the name of a DOM event, or "load", "visible" or
-    // "interval".
+    // Event is the name of a DOM event, or "load", "visible",
+    // "interval" or "topic". The element of a topic event carries the
+    // token of its topic; the runtime dispatches the DOM event gx-topic on
+    // it when the topic changes (REQ-ACT-22).
     Event string
     // Every is the period of an interval event, for example "5s".
     Every string
@@ -1792,7 +1810,7 @@ Invocation is one client call of an action on an event.
 func (inv Invocation) Background() bool
 ```
 
-Background reports whether no user makes the event of the invocation: load, visible and interval. The element of such an event gets no pending mark and no guard. The element of every other event gets aria-busy while its request is in flight, and sends no second request then, unless the invocation is Concurrent.
+Background reports whether no user makes the event of the invocation: load, visible, interval and topic. The element of such an event gets no pending mark and no guard. The element of every other event gets aria-busy while its request is in flight, and sends no second request then, unless the invocation is Concurrent.
 
 ### type IslandBundle
 
@@ -1935,7 +1953,7 @@ type Link struct {
 }
 ```
 
-Link is one link tag in the head. Two links merge when they have the same Rel and Href; a canonical or a manifest link merges by its Rel, as a page has one of each. A font preload is Link{Rel: "preload", Href: "/fonts/a.woff2", As: "font", Type: "font/woff2", CrossOrigin: "anonymous"}.
+Link is one link tag in the head. Two links merge when they have the same Rel and Href; a canonical or a manifest link merges by its Rel, as a page has one of each. A font preload has the Rel "preload", the As "font", the Type of the font file and the CrossOrigin "anonymous".
 
 ### type Meta
 
@@ -2752,6 +2770,22 @@ type ToolOption struct {
 ```
 
 ToolOption changes how an agent can call a tool.
+
+### type Topic
+
+```go
+type Topic string
+```
+
+Topic is the key of a server topic with the signature of the server. A loader makes the value with TopicKey and gives it to a component as a prop; the directive on:topic of the component listens to it. Code outside a request calls App.Publish with the key, and each open page that listens runs its action. A viewer cannot make a Topic for a different key.
+
+#### func TopicKey
+
+```go
+func TopicKey(c *Ctx, key string) Topic
+```
+
+TopicKey returns the topic with the given key, signed by the server. A loader calls it for a viewer that can see the data of the topic: the middleware of the group of the page ran before the loader. The key is what the server code publishes, for example "orders:" + userID.
 
 ### type TransitionName
 
