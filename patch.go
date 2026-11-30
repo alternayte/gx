@@ -179,7 +179,7 @@ func Scope(r *http.Request) string {
 func attrValue(attrs Attrs, name string) string {
 	// The last attribute of a name is the one that the render writes.
 	for i := len(attrs) - 1; i >= 0; i-- {
-		if a := attrs[i]; a.Key == name {
+		if a := attrs[i]; strings.EqualFold(a.Key, name) {
 			if a.Kind == AttrBool {
 				return ""
 			}

@@ -79,6 +79,38 @@ func NotFound(*gx.Ctx) gx.Node {
 	return gx.El("h1", gx.Attrs{{Key: "id", Value: "not-found"}}, gx.Text("Not found"))
 }
 
+// ServerError is the 500 component of the app.
+func ServerError(*gx.Ctx) gx.Node {
+	return gx.El("h1", gx.Attrs{{Key: "id", Value: "server-error"}}, gx.Text("Server error"))
+}
+
+var itemsPage = gx.Page(func(c *gx.Ctx, in route.Items) (ItemsViewProps, error) {
+	return ItemsViewProps{Page: in.Page}, nil
+}, ItemsView)
+
+// itemsLoad shows the page that it loaded and counts its calls.
+var itemsLoad = gx.Action(func(c *gx.Ctx, in route.ItemsLoad) error {
+	state.Lock()
+	state.counts["items-load"]++
+	state.Unlock()
+	return c.Patch(value("items-loaded", in.Page))
+})
+
+// crashPage counts the runs of its loader and panics.
+var crashPage = gx.Page(func(c *gx.Ctx, in route.Crash) (struct{}, error) {
+	state.Lock()
+	state.counts["crash"]++
+	state.Unlock()
+	panic("crash")
+}, func(struct{}) gx.Node { return gx.Text("never") })
+
+// Count is the number of calls of a counted handler.
+func Count(name string) int {
+	state.Lock()
+	defer state.Unlock()
+	return state.counts[name]
+}
+
 var noStorePage = gx.Page(func(c *gx.Ctx, in route.NoStore) (struct{}, error) {
 	c.W.Header().Set("Cache-Control", "no-store")
 	return struct{}{}, nil
@@ -95,7 +127,9 @@ var PlainRoutes = gx.Collect(gx.Page(func(c *gx.Ctx, in route.Plain) (struct{}, 
 	return struct{}{}, nil
 }, func(struct{}) gx.Node {
 	return gx.El("h1", gx.Attrs{{Key: "id", Value: "plain"}}, gx.Text("Plain"))
-}))
+}), gx.Page(func(c *gx.Ctx, in route.PlainBoom) (BoomViewProps, error) {
+	return boom.Props(&route.Boom{}), nil
+}, BoomView))
 
 var homePage = gx.Page(func(c *gx.Ctx, in route.Home) (HomeProps, error) {
 	state.Lock()
@@ -251,7 +285,7 @@ var shut = gx.Action(func(c *gx.Ctx, in route.Shut) error {
 var Routes = gx.Collect(homePage, aboutPage, inc, addLast, addFirst, swap, drop, leave, notify, emit, fail, quiet,
 	fade, lazy, seen, tick, count, joinPage, join, signInPage, ordersPage, freshOrders, haltPage, halt, stop, shut,
 	sessionsPage, revoke, opPage, op, loginPage, login, boomPage, boom, panesPage, pollPage, poll, slowPoll,
-	noStorePage, gonePage)
+	noStorePage, gonePage, itemsPage, itemsLoad, crashPage)
 
 var sessionsPage = gx.Page(func(c *gx.Ctx, in route.Sessions) (SessionsViewProps, error) {
 	var props SessionsViewProps

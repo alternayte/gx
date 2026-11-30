@@ -7,6 +7,7 @@ import (
 	gx "github.com/alternayte/gx"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 )
 
@@ -161,6 +162,22 @@ func (in Count) URL() string {
 	b.WriteString("count")
 	b.WriteString("/")
 	b.WriteString(url.PathEscape(in.Name))
+	return gx.BasePath() + b.String()
+}
+
+// Pattern returns the method and pattern of Crash.
+func (Crash) Pattern() string { return "GET /crash" }
+
+// Bind fills Crash from the request.
+func (in *Crash) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of Crash.
+func (in Crash) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("crash")
 	return gx.BasePath() + b.String()
 }
 
@@ -376,6 +393,70 @@ func (in Inc) URL() string {
 	var b strings.Builder
 	b.WriteString("/")
 	b.WriteString("inc")
+	return gx.BasePath() + b.String()
+}
+
+// Pattern returns the method and pattern of Items.
+func (Items) Pattern() string { return "GET /items" }
+
+// Bind fills Items from the request.
+func (in *Items) Bind(r *http.Request) error {
+	if v := r.URL.Query().Get("page"); v != "" {
+		x, err := strconv.ParseInt(v, 10, 0)
+		if err != nil {
+			return fmt.Errorf("gx: Page: %w", err)
+		}
+		in.Page = int(x)
+	}
+	return nil
+}
+
+// URL returns the path of Items.
+func (in Items) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("items")
+	q := url.Values{}
+	if in.Page != 0 {
+		q.Set("page", strconv.FormatInt(int64(in.Page), 10))
+	}
+	if s := q.Encode(); s != "" {
+		b.WriteString("?")
+		b.WriteString(s)
+	}
+	return gx.BasePath() + b.String()
+}
+
+// Pattern returns the method and pattern of ItemsLoad.
+func (ItemsLoad) Pattern() string { return "GET /items/load" }
+
+// Bind fills ItemsLoad from the request.
+func (in *ItemsLoad) Bind(r *http.Request) error {
+	if v := r.URL.Query().Get("page"); v != "" {
+		x, err := strconv.ParseInt(v, 10, 0)
+		if err != nil {
+			return fmt.Errorf("gx: Page: %w", err)
+		}
+		in.Page = int(x)
+	}
+	return nil
+}
+
+// URL returns the path of ItemsLoad.
+func (in ItemsLoad) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("items")
+	b.WriteString("/")
+	b.WriteString("load")
+	q := url.Values{}
+	if in.Page != 0 {
+		q.Set("page", strconv.FormatInt(int64(in.Page), 10))
+	}
+	if s := q.Encode(); s != "" {
+		b.WriteString("?")
+		b.WriteString(s)
+	}
 	return gx.BasePath() + b.String()
 }
 
@@ -759,6 +840,24 @@ func (in Plain) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of PlainBoom.
+func (PlainBoom) Pattern() string { return "GET /plain/boom" }
+
+// Bind fills PlainBoom from the request.
+func (in *PlainBoom) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of PlainBoom.
+func (in PlainBoom) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("plain")
+	b.WriteString("/")
+	b.WriteString("boom")
+	return gx.BasePath() + b.String()
+}
+
 // Pattern returns the method and pattern of Poll.
 func (Poll) Pattern() string { return "GET /poll/fresh" }
 
@@ -864,8 +963,8 @@ func (in *Revoke) GxFormValue(errs map[string]string) gx.FormValue {
 	form := "revoke"
 	f := RevokeForm{FormMeta: gx.FormMeta{Name: "revoke", ID: "revoke-form", Key: key, KeyField: "iD", Action: in.URL(), Method: "POST", Enctype: ""}}
 	if key != "" {
-		form = gx.FieldID(form, key)
-		f.FormMeta.ID = gx.FieldID(f.FormMeta.ID, key)
+		form = f.FormMeta.GxFieldPrefix()
+		f.FormMeta.ID = f.FormMeta.GxKeyFormID()
 	}
 	f.ID = gx.FormField[string]{Name: "iD", ID: gx.FieldID(form, "iD"), Value: in.ID, ErrorKey: errs["iD"], Error: gx.Translate(errs["iD"], gx.DefaultMessage(errs["iD"])), Constraints: nil, ValidateURL: gx.ValidateURL(in.URL(), "iD")}
 	f.Code = gx.FormField[string]{Name: "code", ID: gx.FieldID(form, "code"), Value: in.Code, ErrorKey: errs["code"], Error: gx.Translate(errs["code"], gx.DefaultMessage(errs["code"])), Constraints: gx.Attrs{gx.Bool("required", true)}, ValidateURL: gx.ValidateURL(in.URL(), "code")}

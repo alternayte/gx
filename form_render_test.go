@@ -467,3 +467,30 @@ func TestREQ_ISL_20_FormInWidget(t *testing.T) {
 		t.Errorf("the adapter of the app wrote %d patches of a widget", len(adapter.patches))
 	}
 }
+
+// TestREQ_FRM_03_KeyEncoding checks that the key of a form goes into its
+// ids in an injective encoding: letters and digits stay, and each other
+// byte is _ and two lower-case hex digits. So two keys never give one id,
+// and a key never holds the separator of a path (REQ-FRM-03).
+func TestREQ_FRM_03_KeyEncoding(t *testing.T) {
+	t.Parallel()
+	seen := map[string]string{}
+	for _, key := range []string{"a.b", "a-b", "a_b", "a_2eb", "a[b]", "a b", "é", "a"} {
+		got := gx.FormMeta{Name: "revoke", Key: key}.GxFieldPrefix()
+		if other, ok := seen[got]; ok {
+			t.Errorf("keys %q and %q give one prefix %q", other, key, got)
+		}
+		seen[got] = key
+	}
+	for key, want := range map[string]string{"a.b": "revoke-a_2eb", "A9": "revoke-A9", "a_b": "revoke-a_5fb", "é": "revoke-_c3_a9", "": "revoke"} {
+		if got := (gx.FormMeta{Name: "revoke", Key: key}).GxFieldPrefix(); got != want {
+			t.Errorf("prefix of key %q = %q, want %q", key, got, want)
+		}
+	}
+	// Key "a" with path "b.c" and key "a-b" with path "c".
+	one := gx.FieldID(gx.FormMeta{Name: "f", Key: "a"}.GxFieldPrefix(), "b.c")
+	two := gx.FieldID(gx.FormMeta{Name: "f", Key: "a-b"}.GxFieldPrefix(), "c")
+	if one == two {
+		t.Errorf("two keys give the field id %q", one)
+	}
+}

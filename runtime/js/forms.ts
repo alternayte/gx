@@ -42,11 +42,22 @@ const formData = (form: HTMLFormElement, submitter: HTMLElement | null): FormDat
 // failedToast shows the error toast of a submit with no answer that the
 // runtime can apply: a network failure, or a plain-text answer such as the
 // 403 of the CSRF check or the 500 of a panic. The head of a page with a
-// toaster holds its markup in a template, rendered by the toast component of
-// the app. The toast module runs it in the toaster.
+// form holds its markup in a template, rendered by the toast component of
+// the app. A page with no toaster gets a polite live region for it at the
+// end of the body. The core then loads the toast module for the region,
+// and the module runs the toast.
 const failedToast = (): void => {
   const t = document.querySelector<HTMLTemplateElement>('template[data-gx-toast-failed]')
-  if (t) document.querySelector('[data-gx-toaster]')?.append(t.content.cloneNode(true))
+  if (!t) return
+  let region = document.querySelector('[data-gx-toaster]')
+  if (!region) {
+    const el = document.createElement('div')
+    el.setAttribute('data-gx-toaster', '')
+    el.setAttribute('aria-live', 'polite')
+    Object.assign(el.style, { position: 'fixed', insetInline: '1rem', bottom: '1rem', zIndex: '50' })
+    region = document.body.appendChild(el)
+  }
+  region.append(t.content.cloneNode(true))
 }
 
 // patches reports whether an answer holds patches of the adapter, of any

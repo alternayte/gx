@@ -1377,7 +1377,7 @@ func renderFormValue(b *bytes.Buffer, d *routeDef) {
 		", ID: " + strconv.Quote(name+"-form") + keyFields + ", Action: in.URL(), Method: " + strconv.Quote(method) +
 		", Enctype: " + strconv.Quote(enctype) + toolField + "}}\n")
 	if d.key != "" {
-		b.WriteString("\tif key != \"\" {\n\t\tform = gx.FieldID(form, key)\n\t\tf.FormMeta.ID = gx.FieldID(f.FormMeta.ID, key)\n\t}\n")
+		b.WriteString("\tif key != \"\" {\n\t\tform = f.FormMeta.GxFieldPrefix()\n\t\tf.FormMeta.ID = f.FormMeta.GxKeyFormID()\n\t}\n")
 	}
 	for _, f := range d.fields {
 		b.WriteString("\tf." + f.name + " = " + formFieldExpr(d, d.name, formExpr, "in.URL()", f, "in."+f.name, "errs", "", "") + "\n")

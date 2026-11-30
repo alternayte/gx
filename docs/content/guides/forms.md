@@ -183,7 +183,8 @@ A page can show one form of a route type for each row of a list, such as a revok
 
 - The id of the form is `revoke-form-<key>`.
 - The id of each field is `revoke-<key>-<field>`, for example `revoke-s1-session`.
-- The key goes through the same escape as `gx.FieldID`. The key `a.1` gives `revoke-form-a-1`.
+- Letters and digits of the key stay. Each other byte of the key becomes `_` and two lower-case hex digits. The key `a.1` gives `revoke-form-a_2e1`, and the key `a-1` gives `revoke-form-a_2d1`.
+- So two different keys always give different ids.
 - A form with an empty key has the ids of a form with no key field.
 
 Put the key field in the form, for example as a hidden input: `<input type="hidden" {...s.Session.Attrs()} />`. A failed submit binds the same key, so the server renders the form with the same ids. The patch then goes to the form that the reader submitted. Live validation sends the key too.
@@ -207,7 +208,7 @@ The runtime sends a form one time. It never posts the form again after an answer
 - An HTML answer that the adapter did not write loads the address of the answer in full.
 - A plain-text answer, such as the 403 of the CSRF check or the 500 of a panic, shows an error toast. A network failure shows the same toast. The page stays, and the handler ran one time at most.
 
-The text of the error toast is the message of the key `gx.form_failed`. The toast needs a toaster on the page, such as `gx.Toaster()`. The toast component of the app renders it.
+The text of the error toast is the message of the key `gx.form_failed`. The toast component of the app renders it. The toast shows in the toaster of the page, such as `gx.Toaster()`. On a page with no toaster, the runtime adds a polite live region at the bottom of the page for the toast.
 
 A toast that the handler queues before a redirect shows on the next page, with JavaScript and without it. The `Signup` handler above shows one. Gx puts the toasts in the cookie `gx_flash`. The server signs the cookie with the app secret. The cookie is `HttpOnly`, and it lives for 10 seconds.
 

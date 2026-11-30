@@ -223,6 +223,13 @@ const isLoad = (el: Element): boolean =>
 
 const loads = (root: ParentNode): Element[] => [...root.querySelectorAll('*')].filter(isLoad)
 
+// initOf returns the data-init attributes of an element, names and values.
+const initOf = (el: Element): string =>
+  [...el.attributes]
+    .filter((a) => a.name.startsWith('data-init'))
+    .map((a) => a.name + '=' + a.value)
+    .join(' ')
+
 // held holds the on:load elements of a kept copy. Their trigger attributes
 // carry the prefix data-gx-held- until the answer of the server: the copy
 // and its answer run each on:load action one time, after the answer.
@@ -282,12 +289,13 @@ const patchedRoot = (was: [Element, string][]): Element => {
 // A new element ran its action already. A held element of a kept copy gets
 // its trigger back from the morph: Datastar runs it on the change of the
 // attribute. htmx ran its first init on the copy, so under htmx it gets a
-// copy of itself too.
-const rerun = (root: Element, before: WeakSet<Element>): void => {
+// copy of itself too. Datastar also runs a kept element whose data-init
+// value the morph changed: a copy would run it a second time.
+const rerun = (root: Element, before: Map<Element, string>): void => {
   const again: Element[] = []
   for (const el of loads(root)) {
     if (held.delete(el) && !htmxOf()) continue
-    if (!before.has(el) || again.some((o) => o.contains(el))) continue
+    if (before.get(el) !== initOf(el) || again.some((o) => o.contains(el))) continue
     again.push(el)
   }
   for (const el of again) {
@@ -418,7 +426,7 @@ const run = async (url: string, how: How, signal: AbortSignal): Promise<void> =>
     // the new page never sees the old scroll position.
     if (!still) window.scrollTo(0, 0)
     const was = slots().map((el): [Element, string] => [el, el.getAttribute('data-gx-layout-hash') ?? ''])
-    const before = new WeakSet([...loads(document), ...held])
+    const before = new Map([...loads(document), ...held].map((el): [Element, string] => [el, initOf(el)]))
     try {
       await core.apply(res)
     } catch (err) {

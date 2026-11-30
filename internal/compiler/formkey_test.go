@@ -110,8 +110,17 @@ import (
 
 func TestKeyedIDs(t *testing.T) {
 	a := revoke.Props(&Revoke{ID: "a.1"}).F
-	if a.FormMeta.ID != "revoke-form-a-1" || a.Note.ID != "revoke-a-1-note" || a.ID.ID != "revoke-a-1-iD" {
+	if a.FormMeta.ID != "revoke-form-a_2e1" || a.Note.ID != "revoke-a_2e1-note" || a.ID.ID != "revoke-a_2e1-iD" {
 		t.Fatalf("ids of key a.1 = %q %q %q", a.FormMeta.ID, a.Note.ID, a.ID.ID)
+	}
+	// The key encoding is injective: no key gives the ids of another
+	// key, and a key holds no path separator.
+	b := revoke.Props(&Revoke{ID: "a-1"}).F
+	if b.FormMeta.ID != "revoke-form-a_2d1" || b.Note.ID != "revoke-a_2d1-note" {
+		t.Fatalf("ids of key a-1 = %q %q", b.FormMeta.ID, b.Note.ID)
+	}
+	if c := revoke.Props(&Revoke{ID: "a-note"}).F; c.ID.ID == revoke.Props(&Revoke{ID: "a"}).F.Note.ID {
+		t.Fatalf("key a-note and key a give one id %q", c.ID.ID)
 	}
 	if a.Key != "a.1" || a.KeyField != "iD" {
 		t.Fatalf("key = %q, key field = %q", a.Key, a.KeyField)
@@ -148,8 +157,9 @@ func revokeTree(t *testing.T, routes string) string {
 }
 
 // TestREQ_FRM_03_KeyField checks the key field of a route type: the form id
-// is <name>-form-<key>, each field id is <name>-<key>-<path>, both through
-// the escape of FieldID, an empty key gives the ids of before, and a failed
+// is <name>-form-<key>, each field id is <name>-<key>-<path>, the key in an
+// injective encoding (letters and digits stay, each other byte is _ and two
+// hex digits), an empty key gives the ids of before, and a failed
 // submit renders the ids of the key that it binds (REQ-FRM-03).
 func TestREQ_FRM_03_KeyField(t *testing.T) {
 	t.Parallel()

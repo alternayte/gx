@@ -414,9 +414,9 @@ func writeAttrs(b *bytes.Buffer, name string, attrs Attrs, st *renderState) {
 	}
 	// A password input never gets its value back: not after a failed
 	// submit, not in a patch, not from a spread or a prop.
-	secret := name == "input" && isPassword(attrs)
+	secret := strings.EqualFold(name, "input") && isPassword(attrs)
 	for _, a := range attrs {
-		if secret && a.Key == "value" {
+		if secret && strings.EqualFold(a.Key, "value") {
 			continue
 		}
 		if a.Kind == AttrBool {
@@ -491,10 +491,12 @@ func writeAttrs(b *bytes.Buffer, name string, attrs Attrs, st *renderState) {
 			b.WriteString("__ifmissing")
 		}
 		b.WriteString(`="`)
-		switch a.Kind {
-		case AttrURL:
+		switch {
+		case a.Kind == AttrURL || isURLName(a.Key):
+			// The name decides: a URL attribute of any kind, from a
+			// spread too, goes through the URL filter (SI-02).
 			b.WriteString(escapeURL(a.Value))
-		case AttrStyle:
+		case a.Kind == AttrStyle:
 			b.WriteString(escapeStyle(a.Value))
 		default:
 			b.WriteString(escapeAttr(a.Value))
@@ -514,7 +516,7 @@ func writeAttrs(b *bytes.Buffer, name string, attrs Attrs, st *renderState) {
 			}
 		}
 	}
-	if name == "script" && st != nil && st.nonce != "" && !hasAttr(attrs, "nonce") {
+	if strings.EqualFold(name, "script") && st != nil && st.nonce != "" && !hasAttr(attrs, "nonce") {
 		// Every script carries the nonce of the policy (SI-11).
 		b.WriteString(` nonce="`)
 		b.WriteString(escapeAttr(st.nonce))
@@ -526,7 +528,7 @@ func writeAttrs(b *bytes.Buffer, name string, attrs Attrs, st *renderState) {
 // password. The browser reads the value of type in any letter case.
 func isPassword(attrs Attrs) bool {
 	for i := len(attrs) - 1; i >= 0; i-- {
-		if attrs[i].Key == "type" && attrs[i].Kind != AttrBool {
+		if strings.EqualFold(attrs[i].Key, "type") && attrs[i].Kind != AttrBool {
 			return strings.EqualFold(attrs[i].Value, "password")
 		}
 	}
@@ -540,16 +542,32 @@ func attrName(a Attr) bool {
 	return a.Key != "" && a.Key[0] != 0 && strings.IndexByte(a.Value, 0) < 0
 }
 
-// hasDuplicateName reports whether two attributes of attrs have one name.
-// An element has few attributes, so the check compares each pair and makes
-// no allocation.
+// isURLName reports whether an attribute of this name holds a URL, in any
+// letter case. The list is the one of the compiler (isURLAttr).
+func isURLName(key string) bool {
+	switch len(key) {
+	case 3:
+		return strings.EqualFold(key, "src")
+	case 4:
+		return strings.EqualFold(key, "href")
+	case 6:
+		return strings.EqualFold(key, "action")
+	case 10:
+		return strings.EqualFold(key, "formaction")
+	}
+	return false
+}
+
+// hasDuplicateName reports whether two attributes of attrs have one name,
+// in any letter case, as HTML reads names. An element has few attributes,
+// so the check compares each pair and makes no allocation.
 func hasDuplicateName(attrs Attrs) bool {
 	for i := 1; i < len(attrs); i++ {
 		if !attrName(attrs[i]) {
 			continue
 		}
 		for j := 0; j < i; j++ {
-			if attrs[j].Key == attrs[i].Key && attrName(attrs[j]) {
+			if strings.EqualFold(attrs[j].Key, attrs[i].Key) && attrName(attrs[j]) {
 				return true
 			}
 		}
@@ -568,7 +586,7 @@ func mergeAttrs(attrs Attrs) Attrs {
 		at := -1
 		if attrName(a) {
 			for j := range out {
-				if out[j].Key == a.Key && attrName(out[j]) {
+				if strings.EqualFold(out[j].Key, a.Key) && attrName(out[j]) {
 					at = j
 					break
 				}
@@ -577,9 +595,9 @@ func mergeAttrs(attrs Attrs) Attrs {
 		switch {
 		case at < 0:
 			out = append(out, a)
-		case a.Key == "class" && a.Kind != AttrBool && out[at].Kind != AttrBool:
+		case strings.EqualFold(a.Key, "class") && a.Kind != AttrBool && out[at].Kind != AttrBool:
 			out[at].Value = Classes(out[at].Value, a.Value)
-		case a.Key == "style" && a.Kind != AttrBool && out[at].Kind != AttrBool:
+		case strings.EqualFold(a.Key, "style") && a.Kind != AttrBool && out[at].Kind != AttrBool:
 			out[at].Value = string(StyleJoin(Style(out[at].Value), Style(a.Value)))
 		default:
 			out[at] = a
@@ -588,10 +606,10 @@ func mergeAttrs(attrs Attrs) Attrs {
 	return out
 }
 
-// hasAttr reports whether attrs holds key.
+// hasAttr reports whether attrs holds key, in any letter case.
 func hasAttr(attrs Attrs, key string) bool {
 	for _, a := range attrs {
-		if a.Key == key {
+		if strings.EqualFold(a.Key, key) {
 			return true
 		}
 	}

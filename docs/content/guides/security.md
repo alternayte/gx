@@ -36,7 +36,7 @@ Markdown content compiles from the files of the repository only. Package `gx` ha
 
 ## URLs
 
-`href`, `src`, `action` and `formaction` take a static string, a route value or a `gx.URL` value. A string from data is the diagnostic [GX2011](/errors/GX2011/). Gx cannot write a `javascript:` address: a `gx.URL` value with that scheme renders as `#`. The `attr:` directive cannot set these attributes or an event attribute.
+`href`, `src`, `action` and `formaction` take a static string, a route value or a `gx.URL` value. A string from data is the diagnostic [GX2011](/errors/GX2011/). Gx cannot write a `javascript:` address: a `gx.URL` value with that scheme renders as `#`. The `attr:` directive cannot set these attributes or an event attribute. A spread or a `gx.Attr` of any kind with one of these names, in any letter case, goes through the URL filter too.
 
 An HTML event attribute such as `onclick` cannot take an expression. That is [GX2007](/errors/GX2007/).
 

@@ -25,7 +25,7 @@ func main() {
 		adapter, policy = htmx.Adapter(), gx.CSPOptions{}
 	}
 	app := gx.New(gx.Config{Adapter: adapter})
-	app.Errors(board.NotFound, nil, nil)
+	app.Errors(board.NotFound, nil, board.ServerError)
 	app.Group("/", board.Layout, gx.Nav(gx.MorphNavigation), board.Routes)
 	app.Group("/", board.PlainLayout, gx.Nav(gx.MorphNavigation), board.PlainRoutes)
 	mux := http.NewServeMux()
@@ -54,6 +54,10 @@ func main() {
 	// The number of calls of the form whose handler panics (issue 30).
 	mux.HandleFunc("GET /booms", func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(strconv.Itoa(board.Booms())))
+	})
+	// The number of calls of a counted handler (D-370).
+	mux.HandleFunc("GET /counts/{name}", func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(strconv.Itoa(board.Count(r.PathValue("name")))))
 	})
 	log.Fatal(http.ListenAndServe("127.0.0.1:"+os.Getenv("PORT"), mux))
 }

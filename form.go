@@ -62,7 +62,39 @@ func (m FormMeta) GxFieldPrefix() string {
 	if m.Key == "" {
 		return m.Name
 	}
-	return FieldID(m.Name, m.Key)
+	return keyID(m.Name, m.Key)
+}
+
+// GxKeyFormID returns the id of the form element: the name and "-form",
+// and the key for a form with a key. Generated code sets ID from it.
+func (m FormMeta) GxKeyFormID() string {
+	if m.Key == "" {
+		return m.Name + "-form"
+	}
+	return keyID(m.Name+"-form", m.Key)
+}
+
+// keyID returns prefix, a dash and the key in an injective encoding:
+// letters and digits stay, and each other byte is "_" and two lower-case
+// hex digits. So two keys never give one id, and a key never holds the
+// dash that separates the parts of a field path (REQ-FRM-03).
+func keyID(prefix, key string) string {
+	const hex = "0123456789abcdef"
+	var b strings.Builder
+	b.Grow(len(prefix) + 1 + len(key))
+	b.WriteString(prefix)
+	b.WriteByte('-')
+	for i := 0; i < len(key); i++ {
+		c := key[i]
+		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' {
+			b.WriteByte(c)
+			continue
+		}
+		b.WriteByte('_')
+		b.WriteByte(hex[c>>4])
+		b.WriteByte(hex[c&0x0f])
+	}
+	return b.String()
 }
 
 // Attrs returns the attributes of the form element. The client runtime

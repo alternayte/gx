@@ -1,0 +1,12 @@
+package board
+
+import "adapterapp/board/route"
+
+props {
+  Page int
+}
+
+<gx.Head title="Items" />
+<h1 id="items-title">Items</h1>
+<div id="items-lazy" on:load={route.ItemsLoad{Page: p.Page}}>{value("items-loaded", 0)}</div>
+<a id="items-next" href={route.Items{Page: p.Page + 1}}>Next</a>

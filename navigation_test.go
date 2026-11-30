@@ -1,8 +1,11 @@
 package gx_test
 
 import (
+	"io"
+	"log"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
@@ -283,6 +286,67 @@ func TestREQ_RTE_12_NoStoreStays(t *testing.T) {
 		app.ServeHTTP(rec, httptest.NewRequest("GET", path, nil))
 		if got := strings.Contains(rec.Body.String(), `<meta name="gx-no-store">`); got != want {
 			t.Errorf("%s: meta gx-no-store %v, want %v", path, got, want)
+		}
+	}
+}
+
+// streamAdapter writes the header of its answer and then renders each patch,
+// as the Datastar SDK does.
+type streamAdapter struct{ fakeAdapter }
+
+func (s *streamAdapter) Respond(w http.ResponseWriter, r *http.Request, res *gx.Response) error {
+	s.responded, s.res = true, res
+	status := res.Status
+	if status == 0 {
+		status = http.StatusOK
+	}
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.WriteHeader(status)
+	for _, p := range res.Patches {
+		if e, ok := p.(gx.ElementPatch); ok {
+			_, _ = io.WriteString(w, "patch "+e.Target+" "+gx.StringRequest(r, e.Node)+"\n")
+		}
+	}
+	return nil
+}
+
+type navCrash struct{}
+
+func (navCrash) Pattern() string          { return "GET /crash" }
+func (navCrash) Bind(*http.Request) error { return nil }
+
+type navCrashView struct{}
+
+func (navCrashView) Pattern() string          { return "GET /crashview" }
+func (navCrashView) Bind(*http.Request) error { return nil }
+
+// TestREQ_RTE_12_PanicIntoSlot checks that a panic of a loader or a view of
+// a morph navigation answers the 500 error component in the slot, with the
+// status 500 and no part of the broken page, as an error of a loader does.
+// The runtime then sends no second request (REQ-RTE-10, REQ-RTE-12).
+func TestREQ_RTE_12_PanicIntoSlot(t *testing.T) {
+	layout := gx.Layout(func(c *gx.Ctx) (struct{}, error) { return struct{}{}, nil },
+		func(_ struct{}, children gx.Node) gx.Node { return gx.El("main", nil, children) })
+	pa := gx.Page(func(c *gx.Ctx, in navPage) (int, error) { return 1, nil },
+		func(int) gx.Node { return gx.El("h1", nil, gx.Text("a")) })
+	crash := gx.Page(func(c *gx.Ctx, in navCrash) (int, error) { panic("loader") },
+		func(int) gx.Node { return gx.El("h1", nil, gx.Text("never")) })
+	crashView := gx.Page(func(c *gx.Ctx, in navCrashView) (int, error) { return 1, nil },
+		func(int) gx.Node { panic("view") })
+	a := &streamAdapter{}
+	app := gx.New(gx.Config{Adapter: a})
+	app.Errors(nil, nil, func(*gx.Ctx) gx.Node { return gx.El("p", nil, gx.Text("it broke")) })
+	app.Group("/", layout, gx.Nav(gx.MorphNavigation), gx.Collect(pa, crash, crashView))
+	held := navLayouts(t, app, "/a")
+	id, _, _ := strings.Cut(held, "=")
+	log.SetOutput(io.Discard)
+	defer log.SetOutput(os.Stderr)
+	for _, path := range []string{"/crash", "/crashview"} {
+		rec := navigate(app, path, held)
+		body := rec.Body.String()
+		want := `patch [data-gx-slot="` + id + `"] <p>it broke</p>`
+		if rec.Code != http.StatusInternalServerError || !strings.Contains(body, want) || strings.Contains(body, "never") {
+			t.Errorf("%s: status %d, body %q, want 500 and %q", path, rec.Code, body, want)
 		}
 	}
 }

@@ -166,8 +166,14 @@ func (a *App) flush(w http.ResponseWriter, r *http.Request, b *bufferedWriter, n
 	ct := b.header.Get("Content-Type")
 	var links []string
 	page := false
-	if needs != nil && needs.toast && needs.adapter && strings.Contains(ct, "text/html") {
-		needs.failed = failedToastTemplate(r, needs.nav)
+	if needs != nil && (needs.toast || needs.form || needs.nav) && needs.adapter && strings.Contains(ct, "text/html") {
+		// A page with a form and no toaster gets the template too: the
+		// form module then makes a toaster region (REQ-FRM-05). So does
+		// a page with a slot, as a morph navigation can bring a form and
+		// does not change the head. The navigation toast needs the
+		// toaster of the page: with none, a failed navigation loads the
+		// URL (REQ-RTE-12).
+		needs.failed = failedToastTemplate(r, needs.nav && needs.toast)
 	}
 	if needs != nil && needs.nav && strings.Contains(b.header.Get("Cache-Control"), "no-store") {
 		needs.noStore = true

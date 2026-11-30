@@ -225,7 +225,7 @@ A new click cancels the navigation in flight. Only the newest navigation changes
 
 When the server redirects a morph navigation, the runtime loads the page that answered in full. That page can have a different layout. The fragment of the link stays.
 
-An error of a loader, such as `gx.NotFound()`, puts the error component of the status into the slot. The layout stays, and the address changes to the link. The answer has the status of the error. A status with no error component loads the page in full.
+An error of a loader, such as `gx.NotFound()`, puts the error component of the status into the slot. The layout stays, and the address changes to the link. The answer has the status of the error. A panic in a loader or in a view of the page does the same with status 500 and the `serverError` component. The loader runs one time. A status with no error component loads the page in full.
 
 When the network fails, the page stays and an error toast shows. The text is the message of the key `gx.nav_failed`. A page with no toaster loads the link in full, so the browser shows its error page.
 

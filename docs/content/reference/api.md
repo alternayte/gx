@@ -1701,6 +1701,14 @@ func (m FormMeta) GxFormName() string
 
 GxFormName implements FormValue.
 
+#### func (FormMeta) GxKeyFormID
+
+```go
+func (m FormMeta) GxKeyFormID() string
+```
+
+GxKeyFormID returns the id of the form element: the name and "-form", and the key for a form with a key. Generated code sets ID from it.
+
 ### type FormProps
 
 ```go

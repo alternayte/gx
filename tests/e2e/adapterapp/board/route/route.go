@@ -24,6 +24,30 @@ type Gone struct {
 	gx.Route `GET /gone`
 }
 
+// Items is a page of a list: its on:load action loads the rows of the
+// page in the query (D-370).
+type Items struct {
+	gx.Route `GET /items`
+	Page     int `query:"page"`
+}
+
+// ItemsLoad is the on:load action of Items.
+type ItemsLoad struct {
+	gx.Route `GET /items/load`
+	Page     int `query:"page"`
+}
+
+// Crash is a page whose loader panics (D-370).
+type Crash struct {
+	gx.Route `GET /crash`
+}
+
+// PlainBoom is the form whose handler panics, in the plain layout with no
+// toaster (D-370).
+type PlainBoom struct {
+	gx.Route `GET /plain/boom`
+}
+
 // Plain is a page in a different root layout (issue 29).
 type Plain struct {
 	gx.Route `GET /plain`

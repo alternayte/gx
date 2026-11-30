@@ -2,7 +2,9 @@ package gx
 
 import (
 	"errors"
+	"log"
 	"net/http"
+	"runtime/debug"
 	"strings"
 )
 
@@ -158,6 +160,49 @@ func (h *navHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "gx: navigation needs an adapter", http.StatusInternalServerError)
 		return
 	}
+	// The answer goes into a buffer: a panic of a loader or a view then
+	// answers the 500 error component in the slot, with no part of the
+	// broken page, as an error of a loader does. A plain 500 makes the
+	// runtime load the URL in full, and the loader runs a second time.
+	b := newBufferedWriter()
+	if !navRecover(r, func() { navAnswer(b, r, adapter, chain, serverIDs, clientHashes, common) }) {
+		b = newBufferedWriter()
+		navError(b, r, adapter, errNavPanic, serverIDs, common)
+	}
+	header := w.Header()
+	for k, v := range b.header {
+		header[k] = append(header[k], v...)
+	}
+	if b.status != 0 {
+		w.WriteHeader(b.status)
+	}
+	_, _ = w.Write(b.body.Bytes())
+}
+
+// errNavPanic is the error of a panic of a navigation answer.
+var errNavPanic = errors.New("gx: panic")
+
+// navRecover runs fn and reports whether it returned. A panic is logged; a
+// dev build keeps it for the overlay (REQ-DEV-06).
+func navRecover(r *http.Request, fn func()) (ok bool) {
+	defer func() {
+		v := recover()
+		if v == nil {
+			return
+		}
+		if v == http.ErrAbortHandler || devMode.Load() {
+			panic(v)
+		}
+		log.Printf("gx: panic serving %s %s: %v\n%s", r.Method, r.URL.Path, v, debug.Stack())
+		ok = false
+	}()
+	fn()
+	return true
+}
+
+// navAnswer loads the layout chain of a partial navigation and answers with
+// the patches of the page (REQ-RTE-12).
+func navAnswer(w http.ResponseWriter, r *http.Request, adapter Adapter, chain chainLoader, serverIDs, clientHashes []string, common int) {
 	ctx := &Ctx{W: w, R: r}
 	page, props, err := chain.loadChain(ctx)
 	if err != nil {

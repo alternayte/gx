@@ -696,6 +696,45 @@ for (const adapter of adapters) {
     expect(problems).toEqual([])
   })
 
+  test(`REQ-RTE-12 ${adapter}: a morph navigation that changes the on:load action of a kept element runs it one time`, async () => {
+    await open(adapter, '/items?page=1')
+    await waitForText('#items-loaded', '1')
+    await stay()
+    const loads: string[] = []
+    page.on('request', (r) => {
+      const u = new URL(r.url())
+      if (u.pathname === '/items/load') loads.push(u.searchParams.get('page') ?? '')
+    })
+    await page.click('#items-next')
+    await waitForText('#items-loaded', '2')
+    await Bun.sleep(500)
+    expect(loads).toEqual(['2'])
+    await page.click('#items-next')
+    await waitForText('#items-loaded', '3')
+    await Bun.sleep(500)
+    expect(loads).toEqual(['2', '3'])
+    expect(await stayed()).toBe(true)
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-RTE-10 ${adapter}: a loader that panics in a morph navigation shows the 500 component in the slot, and the loader runs one time`, async () => {
+    await open(adapter, '/')
+    await stay()
+    const docs = documents()
+    const crashes = async (): Promise<number> => Number(await (await fetch(urls[adapter] + '/counts/crash')).text())
+    const before = await crashes()
+    await link('to-crash', '/crash')
+    await page.click('#to-crash')
+    await page.waitForSelector('main #server-error')
+    await Bun.sleep(500)
+    expect(await crashes()).toBe(before + 1)
+    expect(new URL(page.url()).pathname).toBe('/crash')
+    expect(await page.$('#nav-home')).not.toBeNull()
+    expect(docs).toEqual([])
+    expect(await stayed()).toBe(true)
+    expect(problems).toEqual([`500 ${urls[adapter]}/crash`])
+  })
+
   test(`REQ-RTE-12 ${adapter}: Back to a page whose answer is no-store waits for the network`, async () => {
     await open(adapter, '/')
     await stay()
@@ -997,6 +1036,18 @@ for (const adapter of adapters) {
     await Bun.sleep(300)
     expect(await page.evaluate(() => (window as unknown as { stay?: number }).stay)).toBe(1)
     expect(Number(await (await fetch(urls[adapter] + '/booms')).text())).toBe(before + 1)
+    expect(problems.filter((p) => !p.includes('/boom'))).toEqual([])
+  })
+
+  test(`REQ-FRM-05 ${adapter}: a failed submit on a page with no toaster shows the error toast in a polite live region`, async () => {
+    await open(adapter, '/plain/boom')
+    expect(await page.$('[data-gx-toaster]')).toBeNull()
+    await page.click('#boom-submit')
+    await page.waitForSelector('[data-gx-toaster][aria-live="polite"] [data-gx-toast][data-kind="error"]')
+    expect((await page.textContent('[data-gx-toaster]')) ?? '').toContain('The form was not sent.')
+    expect(await page.isVisible('[data-gx-toaster] [data-gx-toast]')).toBe(true)
+    // The core loads the toast module for the new region.
+    await waitFor('the toast module', () => page.evaluate(() => performance.getEntriesByType('resource').some((e) => e.name.includes('/toast.js'))))
     expect(problems.filter((p) => !p.includes('/boom'))).toEqual([])
   })
 

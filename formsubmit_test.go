@@ -21,6 +21,8 @@ func TestREQ_FRM_03_PasswordHasNoValue(t *testing.T) {
 		"type first":        gx.El("input", gx.JoinAttrs(gx.Attrs{{Key: "type", Value: "password"}}, field.Attrs())),
 		"static value":      gx.El("input", gx.Attrs{{Key: "type", Value: "PassWord"}, {Key: "value", Value: "hunter2"}}),
 		"type from spread":  gx.El("input", gx.JoinAttrs(gx.Attrs{{Key: "type", Value: "text"}, {Key: "value", Value: "hunter2"}}, gx.Attrs{{Key: "type", Value: "password"}})),
+		"upper-case names":  gx.El("input", gx.Attrs{{Key: "TYPE", Value: "password"}, {Key: "Value", Value: "hunter2"}}),
+		"upper-case text":   gx.El("input", gx.Attrs{{Key: "type", Value: "password"}, {Key: "type", Value: "text"}, {Key: "TYPE", Value: "password"}, {Key: "VALUE", Value: "hunter2"}}),
 		"open tag of value": gx.Open("input", gx.JoinAttrs(field.Attrs(), gx.Attrs{{Key: "type", Value: "password"}})),
 	} {
 		if got := gx.String(n); strings.Contains(got, "hunter2") || strings.Contains(got, "value=") {
@@ -34,8 +36,9 @@ func TestREQ_FRM_03_PasswordHasNoValue(t *testing.T) {
 
 // TestREQ_FRM_05_FailedSubmitToast checks the template of the error toast of
 // a form submit with no answer that the runtime can apply: a page with a
-// toaster and the adapter holds it in its head, rendered by the toast
-// renderer of the app; a page with no adapter has none (REQ-FRM-05).
+// toaster and the adapter, or with a Gx form, holds it in its head, rendered
+// by the toast renderer of the app; a page with no adapter has none
+// (REQ-FRM-05).
 func TestREQ_FRM_05_FailedSubmitToast(t *testing.T) {
 	form := gx.El("form", gx.Attrs{{Key: "data-gx-form", Value: "signIn"}})
 	body := nfr04Serve(t, func() gx.Node { return gx.Frag(form, gx.Toaster()) })
@@ -46,6 +49,12 @@ func TestREQ_FRM_05_FailedSubmitToast(t *testing.T) {
 	}
 	if got := nfr04Serve(t, func() gx.Node { return gx.Toaster() }); strings.Contains(got, "data-gx-toast-failed") {
 		t.Fatalf("a page with a toaster and no adapter has the template:\n%s", got)
+	}
+	// A page with a Gx form and no toaster holds the template too: the
+	// form module makes a toaster region for it (D-370).
+	got := nfr04Serve(t, func() gx.Node { return form })
+	if head, _, _ := strings.Cut(got, "</head>"); !strings.Contains(head, want) {
+		t.Fatalf("a page with a form and no toaster lacks the template:\n%s", got)
 	}
 }
 
