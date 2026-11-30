@@ -14,6 +14,7 @@ import (
 // pass reads has its open tag as a dynamic value, and no element is a gx.El
 // call. The render has the bytes of the tree of elements.
 func TestREQ_AUT_21_GeneratedCodeIsATemplateValue(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod": moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  Title string\n  Count int\n}\n\n" +
@@ -84,6 +85,7 @@ func main() {
 // fragment is a fragment value in generated code, in the component and in
 // the fragment function, so the render gives it a hash (REQ-ACT-15).
 func TestREQ_ACT_15_FragmentElementIsMarked(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/cart/Cart.gx": "package cart\n\nprops {\n  Total int\n}\n\n<div><span #total>{p.Total}</span><p class=\"x\">{p.Total}</p></div>\n",
@@ -102,6 +104,7 @@ func TestREQ_ACT_15_FragmentElementIsMarked(t *testing.T) {
 // text after the root element, not a part to patch: c.Patch sends the root
 // element, in a body with no statement and in a body with one.
 func TestREQ_ACT_04_PatchComponentWithTrailingNewline(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod": moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  ID string\n}\n\n" +

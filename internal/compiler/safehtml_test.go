@@ -7,6 +7,7 @@ import (
 )
 
 func TestSI_01_SafeHTMLOnlyWhenTrusted(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\n<p>x</p>\n",

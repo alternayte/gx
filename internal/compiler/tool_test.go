@@ -38,6 +38,7 @@ var toolInfoRe = regexp.MustCompile(`(?s)func \(AddToCart\) GxTool\(\) gx\.ToolI
 // compiler writes for the input of a tool: each field with its JSON type,
 // and each rule with a JSON Schema form as that keyword.
 func TestREQ_AI_09_RulesBecomeJSONSchema(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":                  moduleWithGx(t),
 		"products/route/route.go": toolRoutes,
@@ -110,6 +111,7 @@ func TestREQ_AI_09_RulesBecomeJSONSchema(t *testing.T) {
 // TestREQ_AI_09_ToolDiagnostic checks GX4011: a tool needs a doc comment for
 // its description, and an input that a JSON value can fill.
 func TestREQ_AI_09_ToolDiagnostic(t *testing.T) {
+	t.Parallel()
 	noDoc := strings.Replace(toolGo, "// Adds a product to the cart of the user.\n// The answer has the new count.\n", "", 1)
 	diags := checkDir(t, writeTree(t, map[string]string{
 		"go.mod":                  moduleWithGx(t),
@@ -135,6 +137,7 @@ func TestREQ_AI_09_ToolDiagnostic(t *testing.T) {
 // form with .Tool() are tools of the app, a call binds the arguments through
 // the generated binder, and the rules of the form answer a bad call.
 func TestREQ_AI_07_FormAndActionAsTools(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod": moduleWithGx(t),
 		"account/route/route.go": "package route\n\nimport \"github.com/alternayte/gx\"\n\n" +
@@ -172,6 +175,7 @@ func TestREQ_AI_07_FormAndActionAsTools(t *testing.T) {
 // TestREQ_AI_08_SecretInToolResult checks GX7002 for a gx.Secret in the
 // value of gx.ToolResult: the result goes to an agent (SI-04).
 func TestREQ_AI_08_SecretInToolResult(t *testing.T) {
+	t.Parallel()
 	src := "package products\n\nimport (\n\t\"app/products/route\"\n\n\t\"github.com/alternayte/gx\"\n)\n\n" +
 		"type result struct {\n\tName string `json:\"name\"`\n\tKey gx.Secret `json:\"key\"`\n}\n\n" +
 		"// Does a thing.\nvar plain = gx.Action(func(c *gx.Ctx, in route.Plain) error {\n\tgx.ToolResult(c, result{Name: \"a\"})\n\treturn nil\n}).Tool()\n\n" +
@@ -191,6 +195,7 @@ func TestREQ_AI_08_SecretInToolResult(t *testing.T) {
 // with the signal scope of its component instance, and the form element of a
 // form tool. An element that invokes an action with no Tool has no mark.
 func TestREQ_AI_06_ToolMarkOnTheElement(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod": moduleWithGx(t),
 		"account/route/route.go": "package route\n\nimport \"github.com/alternayte/gx\"\n\n" +

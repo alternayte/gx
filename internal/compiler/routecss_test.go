@@ -14,6 +14,7 @@ import (
 // page that can use each class of the app has no list of its own
 // (REQ-STY-13).
 func TestREQ_STY_13_RouteClasses(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod": moduleWithGx(t),
 		// The layout of each page, with a component of its own package.

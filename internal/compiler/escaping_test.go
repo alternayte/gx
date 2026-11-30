@@ -7,6 +7,7 @@ import (
 )
 
 func TestREQ_AUT_12_EventAttributeRejected(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":        moduleWithGx(t),
 		"ui/btn/Btn.gx": "package btn\n\nprops {\n  Fn string\n}\n\n<button onclick={p.Fn}>x</button>\n",
@@ -18,6 +19,7 @@ func TestREQ_AUT_12_EventAttributeRejected(t *testing.T) {
 }
 
 func TestSI_02_DynamicURLRejected(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  URL string\n}\n\n<a href={p.URL}>x</a>\n",
@@ -29,6 +31,7 @@ func TestSI_02_DynamicURLRejected(t *testing.T) {
 }
 
 func TestREQ_AUT_12_StyleAttribute(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  CSS gx.Style\n}\n\n<div style={p.CSS}></div>\n",

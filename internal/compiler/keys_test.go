@@ -8,6 +8,7 @@ import (
 )
 
 func TestREQ_AUT_14_LoopKey(t *testing.T) {
+	t.Parallel()
 	base := "package cart\n\nprops {\n  Items []string\n}\n\n<ul>\n  for _, it := range p.Items {\n    <li><input value={it}></li>\n  }\n</ul>\n"
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
@@ -37,6 +38,7 @@ func TestREQ_AUT_14_LoopKey(t *testing.T) {
 }
 
 func TestREQ_AUT_14_SignalComponentNeedsKey(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/cart/Cart.gx": "package cart\n\nsignals {\n  Qty int = 1\n}\n\n<p>x</p>\n",

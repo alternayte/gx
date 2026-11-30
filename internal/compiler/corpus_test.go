@@ -61,6 +61,7 @@ var corpus = []string{
 }
 
 func TestREQ_AUT_03_HTMLCorpusRoundTrip(t *testing.T) {
+	t.Parallel()
 	if len(corpus) != 50 {
 		t.Fatalf("corpus has %d snippets, want 50", len(corpus))
 	}

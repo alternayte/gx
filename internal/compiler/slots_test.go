@@ -33,6 +33,7 @@ props {
 `
 
 func TestREQ_AUT_11_Slots(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/cart/Cart.gx": slotsCart,
@@ -86,6 +87,7 @@ func main() {
 }
 
 func TestREQ_AUT_11_DuplicateSlot(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/cart/Cart.gx": slotsCart,

@@ -14,6 +14,7 @@ import (
 // smoke script breaks there and reads p and the loop variable
 // (REQ-TLS-08).
 func TestREQ_TLS_08_DelveBreakpoint(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  Title string\n  Items []string\n}\n\n<article>\n  for _, it := range p.Items {\n    <p>{it}</p>\n  }\n</article>\n",

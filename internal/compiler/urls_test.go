@@ -9,6 +9,7 @@ import (
 )
 
 func TestREQ_RTE_04_TypeMismatch(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"products/routes.go":   routesGo,
@@ -36,6 +37,7 @@ func TestREQ_RTE_04_TypeMismatch(t *testing.T) {
 }
 
 func TestREQ_RTE_05_TypedLink(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":             moduleWithGx(t),
 		"products/routes.go": routesGoNoRoutes,
@@ -80,6 +82,7 @@ func TestREQ_RTE_05_TypedLink(t *testing.T) {
 }
 
 func TestREQ_RTE_05_GxURLAllowed(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nimport gx \"github.com/alternayte/gx\"\n\n<a href={gx.URL(\"/docs\")}>docs</a>\n",

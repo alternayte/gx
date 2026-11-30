@@ -57,6 +57,7 @@ var Routes = gx.Collect(add, plain)
 // other action, with the path, the query, the body, the rules and the result
 // (REQ-ACT-20).
 func TestREQ_ACT_20_APIFiles(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": apiRoute,
@@ -138,6 +139,7 @@ func TestREQ_ACT_20_APIFiles(t *testing.T) {
 // api that differs from the actions, and has no finding for a module that
 // never ran gx api (REQ-ACT-20).
 func TestREQ_ACT_20_StaleAPIFile(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": apiRoute,
@@ -182,6 +184,7 @@ func TestREQ_ACT_20_StaleAPIFile(t *testing.T) {
 // TestREQ_ACT_20_ShopFiles checks that the committed files of the shop are
 // the files that gx api writes: they are the golden files (REQ-ACT-20).
 func TestREQ_ACT_20_ShopFiles(t *testing.T) {
+	t.Parallel()
 	_, file, _, _ := runtime.Caller(0)
 	shop := filepath.Join(filepath.Dir(file), "..", "..", "examples", "shop")
 	files, diags := compiler.APIFiles(shop)

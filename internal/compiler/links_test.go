@@ -13,6 +13,7 @@ import (
 // link or heading anchor is GX8003, and external links are checked only on
 // request (REQ-CNT-10).
 func TestREQ_CNT_10_LinkCheck(t *testing.T) {
+	t.Parallel()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/broken" {
 			http.NotFound(w, r)

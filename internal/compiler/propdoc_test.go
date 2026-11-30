@@ -32,6 +32,7 @@ signals {
 // block accepts: // lines above a field. Every other comment in a block is a
 // parse error.
 func TestREQ_AUT_20_PropComment(t *testing.T) {
+	t.Parallel()
 	f, diags := compiler.ParseFile("Card.gx", []byte(docCard))
 	if len(diags) > 0 {
 		t.Fatalf("diagnostics = %v", diags)
@@ -76,6 +77,7 @@ func TestREQ_AUT_20_PropComment(t *testing.T) {
 // description of a field, in one canonical form. A comment with no text is
 // no description.
 func TestREQ_AUT_17_FmtKeepsPropComment(t *testing.T) {
+	t.Parallel()
 	src := "package card\n\nprops {\n\n  //The title.\n  //   Indented.   \n  //\n\n  Title string\n  //  \n  Open bool = false\n}\nsignals {\n// The count.\nQty int = 1 }\n\n<p>{p.Title}</p>\n"
 	want := "package card\n\nprops {\n  // The title.\n  //   Indented.\n  //\n  Title string\n  Open  bool = false\n}\n\nsignals {\n  // The count.\n  Qty int = 1\n}\n\n<p>{p.Title}</p>\n"
 	out, diags := compiler.FormatSource("Card.gx", []byte(src))
@@ -94,6 +96,7 @@ func TestREQ_AUT_17_FmtKeepsPropComment(t *testing.T) {
 // TestREQ_AUT_02_GeneratedPropsCarryDescription covers the generated props
 // struct: the description of a field is its Go doc comment.
 func TestREQ_AUT_02_GeneratedPropsCarryDescription(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": docCard,

@@ -24,6 +24,7 @@ func sessionTree(t *testing.T) string {
 // change re-checks and regenerates one file under the 50 ms budget
 // (NFR-05).
 func TestNFR_05_IncrementalSession(t *testing.T) {
+	t.Parallel()
 	dir := sessionTree(t)
 	s := compiler.NewSession()
 	files, diags := s.Generate(dir)
@@ -69,6 +70,7 @@ func cardSource(t *testing.T, path string) string {
 // the session reports it and keeps the last good output out (NFR-05,
 // REQ-DEV-06).
 func TestSession_TypeErrorIncremental(t *testing.T) {
+	t.Parallel()
 	dir := sessionTree(t)
 	s := compiler.NewSession()
 	if _, diags := s.Generate(dir); len(diags) > 0 {
@@ -94,6 +96,7 @@ func TestSession_TypeErrorIncremental(t *testing.T) {
 // TestSession_SignatureChangeFallsBack covers a props change: the session
 // must re-check the caller and report the missing required prop (REQ-AUT-02).
 func TestSession_SignatureChangeFallsBack(t *testing.T) {
+	t.Parallel()
 	dir := sessionTree(t)
 	s := compiler.NewSession()
 	if _, diags := s.Generate(dir); len(diags) > 0 {
@@ -119,6 +122,7 @@ func TestSession_SignatureChangeFallsBack(t *testing.T) {
 // TestSession_GoChangeFull covers a .go change: the session reloads the
 // module and sees the new default.
 func TestSession_GoChangeFull(t *testing.T) {
+	t.Parallel()
 	dir := sessionTree(t)
 	s := compiler.NewSession()
 	if _, diags := s.Generate(dir); len(diags) > 0 {
@@ -146,6 +150,7 @@ func TestSession_GoChangeFull(t *testing.T) {
 // TestSession_BrokenThenFixed covers a parse error and its fix: the session
 // must report the error, then rebuild after the file is restored.
 func TestSession_BrokenThenFixed(t *testing.T) {
+	t.Parallel()
 	dir := sessionTree(t)
 	s := compiler.NewSession()
 	if _, diags := s.Generate(dir); len(diags) > 0 {

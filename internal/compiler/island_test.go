@@ -41,6 +41,7 @@ props {
 `
 
 func TestREQ_ISL_01_MissingPropsStruct(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"dash/types.go":        "package dash\n\ntype Point struct{ X, Y int }\n",
@@ -67,6 +68,7 @@ func TestREQ_ISL_01_MissingPropsStruct(t *testing.T) {
 }
 
 func TestREQ_ISL_01_MissingPropsStructWithoutGxFile(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"dash/types.go":        "package dash\n\ntype Point struct{ X, Y int }\n",
@@ -80,6 +82,7 @@ func TestREQ_ISL_01_MissingPropsStructWithoutGxFile(t *testing.T) {
 }
 
 func TestREQ_ISL_01_IslandIsAComponent(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"dash/charts.go":       chartProps,
@@ -93,6 +96,7 @@ func TestREQ_ISL_01_IslandIsAComponent(t *testing.T) {
 }
 
 func TestREQ_ISL_01_IslandPropsAreChecked(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"dash/charts.go":       chartProps,
@@ -118,6 +122,7 @@ func TestREQ_ISL_01_IslandPropsAreChecked(t *testing.T) {
 // it has a default export. Other TypeScript files in a Go package are plain
 // modules that an island imports.
 func TestREQ_ISL_01_OnlyDefaultExportIsAComponent(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":                     moduleWithGx(t),
 		"dash/charts.go":             chartProps,
@@ -138,6 +143,7 @@ func TestREQ_ISL_01_OnlyDefaultExportIsAComponent(t *testing.T) {
 }
 
 func TestREQ_ISL_01_DefaultExportForms(t *testing.T) {
+	t.Parallel()
 	for name, src := range map[string]string{
 		"function":  "export default function mount(el: HTMLElement) {}\n",
 		"arrow":     "const a = 1;\nexport default (el: HTMLElement) => {};\n",
@@ -157,6 +163,7 @@ func TestREQ_ISL_01_DefaultExportForms(t *testing.T) {
 }
 
 func TestREQ_ISL_01_DescribeListsIslands(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"dash/charts.go":       chartProps,
@@ -183,6 +190,7 @@ func TestREQ_ISL_01_DescribeListsIslands(t *testing.T) {
 // analysis. An edit of the mount function changes nothing the analysis
 // reads, so the session keeps its result.
 func TestREQ_ISL_01_SessionSeesIslandFiles(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"dash/charts.go": chartProps,

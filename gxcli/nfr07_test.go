@@ -23,6 +23,9 @@ import (
 // real Tailwind binary, the dev server, and a docs site exported with the
 // real Pagefind binary (NFR-07, G3).
 func TestNFR_07_NoNodeWorkflows(t *testing.T) {
+	// The test runs only the gx binary that it builds, so it shares no
+	// state of this process with the other tests.
+	t.Parallel()
 	repo := thisRepo(t)
 	gx := execname.Name(filepath.Join(t.TempDir(), "gx"))
 	build := exec.Command("go", "build", "-o", gx, "./cmd/gx")

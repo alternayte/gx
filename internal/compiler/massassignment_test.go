@@ -10,6 +10,7 @@ import (
 // TestSI_06_MassAssignment checks the binder fills declared fields only
 // (SI-06).
 func TestSI_06_MassAssignment(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod": moduleWithGx(t),
 		"cart/routes.go": "package cart\n\nimport \"github.com/alternayte/gx\"\n\n" +

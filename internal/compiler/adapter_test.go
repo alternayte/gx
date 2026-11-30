@@ -15,6 +15,7 @@ const htmxToml = "adapter = \"htmx\"\n"
 // and a signal-bound action field are compile errors under the htmx
 // adapter, and that the same files compile under Datastar.
 func TestREQ_ACT_09_SignalsUnderHtmx(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, gx, route, want string
 		line                  int
@@ -68,6 +69,7 @@ func TestREQ_ACT_09_SignalsUnderHtmx(t *testing.T) {
 // with the modifiers that htmx has compiles under the htmx adapter, and
 // that the generated code is the code of a Datastar app.
 func TestREQ_ACT_09_ActionCompilesUnderHtmx(t *testing.T) {
+	t.Parallel()
 	files := map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"gx.toml":        htmxToml,
@@ -94,6 +96,7 @@ func TestREQ_ACT_09_ActionCompilesUnderHtmx(t *testing.T) {
 // TestREQ_ACT_09_UnknownAdapter checks that gx.toml refuses an adapter name
 // that Gx does not have.
 func TestREQ_ACT_09_UnknownAdapter(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{"gx.toml": "adapter = \"alpine\"\n"})
 	if _, err := gxconfig.Load(dir); err == nil || !strings.Contains(err.Error(), `unknown adapter "alpine"`) {
 		t.Fatalf("err = %v, want an unknown adapter error", err)

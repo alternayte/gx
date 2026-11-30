@@ -23,6 +23,7 @@ func writeGenerated(t *testing.T, dir string) map[string][]byte {
 }
 
 func TestREQ_TLS_02_LineDirectives(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  Items []string\n}\n\n<p>{p.Items[3]}</p>\n",
@@ -62,6 +63,7 @@ func main() {
 }
 
 func TestREQ_TLS_02_VetReportsTemplatePosition(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nimport \"fmt\"\n\nprops {\n  Items []string\n}\n\n<p>{fmt.Sprintf(\"%d\")}</p>\n",

@@ -7,6 +7,7 @@ import (
 )
 
 func TestREQ_RTE_11_HeadCodegen(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/page/Page.gx": "package page\n\nprops {\n  Title string\n  Meta  []gx.Meta\n}\n\n<gx.Head title={p.Title} meta={p.Meta} />\n",
@@ -19,6 +20,7 @@ func TestREQ_RTE_11_HeadCodegen(t *testing.T) {
 }
 
 func TestREQ_RTE_13_ActiveLinkCodegen(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":             moduleWithGx(t),
 		"products/routes.go": routesGoNoRoutes,

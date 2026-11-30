@@ -12,6 +12,7 @@ import (
 // and a wrong value kind each report the file and line; valid frontmatter is
 // clean (REQ-CNT-02).
 func TestREQ_CNT_02_Frontmatter(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":                  moduleWithGx(t),
 		"docs/content.go":         "package docs\n\nimport \"github.com/alternayte/gx\"\n\ntype DocMeta struct {\n\tTitle string `yaml:\"title\"`\n\tOrder int    `yaml:\"order\"`\n}\n\nvar Docs = gx.Collection[DocMeta](\"content/docs\").Components()\n",

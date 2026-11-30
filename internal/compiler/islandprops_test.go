@@ -133,6 +133,7 @@ func mappingTree(t *testing.T, extra map[string]string) string {
 }
 
 func TestREQ_ISL_02_PropsMapping(t *testing.T) {
+	t.Parallel()
 	dir := mappingTree(t, nil)
 	files := generateFiles(t, dir)
 	got, ok := files[filepath.Join(dir, "dash", "RevenueChart.props.ts")]
@@ -148,6 +149,7 @@ func TestREQ_ISL_02_PropsMapping(t *testing.T) {
 // type describes. With no nil slice, map or pointer in the value, that is
 // the JSON of encoding/json byte for byte.
 func TestREQ_ISL_02_EncoderMatchesTheType(t *testing.T) {
+	t.Parallel()
 	dir := mappingTree(t, map[string]string{
 		"dash/Page.gx": "package dash\n\nprops {\n  Title string\n}\n\n<section><RevenueChart title={p.Title} stacked /></section>\n",
 		"main.go": `package main
@@ -240,6 +242,7 @@ func main() {
 }
 
 func TestREQ_ISL_02_GeneratedGoIsFormatted(t *testing.T) {
+	t.Parallel()
 	dir := mappingTree(t, nil)
 	files := generateFiles(t, dir)
 	path := filepath.Join(dir, "dash", "RevenueChart_gx.go")
@@ -260,6 +263,7 @@ func TestREQ_ISL_02_GeneratedGoIsFormatted(t *testing.T) {
 }
 
 func TestREQ_ISL_02_UnsupportedType(t *testing.T) {
+	t.Parallel()
 	cases := map[string]struct {
 		field string
 		decl  string
@@ -311,6 +315,7 @@ func TestREQ_ISL_02_UnsupportedType(t *testing.T) {
 
 // A secret cannot be an island prop: the props go to the browser (SI-04).
 func TestREQ_ISL_02_SecretPropIsRejected(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"dash/charts.go":       "package dash\n\nimport gx \"github.com/alternayte/gx\"\n\ntype Account struct {\n\tToken gx.Secret `json:\"token\"`\n}\n\ntype RevenueChartProps struct {\n\tAccounts []Account `json:\"accounts\"`\n}\n",
@@ -329,6 +334,7 @@ func TestREQ_ISL_02_SecretPropIsRejected(t *testing.T) {
 // Two Go types with one name get different TypeScript names, and a type of
 // a different package is reachable from the generated Go code.
 func TestREQ_ISL_02_TypesOfOtherPackages(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"money/money.go":       "package money\n\ntype Currency string\n\nconst (\n\tEUR Currency = \"EUR\"\n\tUSD Currency = \"USD\"\n)\n\ntype Point struct {\n\tAmount   int64    `json:\"amount\"`\n\tCurrency Currency `json:\"currency\"`\n}\n\ntype Props struct {\n\tRate float64 `json:\"rate\"`\n}\n",
@@ -364,6 +370,7 @@ func TestREQ_ISL_02_TypesOfOtherPackages(t *testing.T) {
 // gx check fails when the generated files of an island are missing or do
 // not match the props struct.
 func TestREQ_ISL_02_StaleCheck(t *testing.T) {
+	t.Parallel()
 	dir := mappingTree(t, nil)
 	island := filepath.Join(dir, "dash", "RevenueChart.ts")
 	stale := func() []compiler.Diagnostic {
@@ -438,6 +445,7 @@ export type Update = (props: Props, el: HTMLElement, ctx: Ctx) => void;
 // passes $Name, the props hold the path, and the TypeScript type holds the
 // type of the value.
 func TestREQ_ISL_04_SignalRefProp(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"cart/props.go":   "package cart\n\nimport gx \"github.com/alternayte/gx\"\n\ntype StepperProps struct {\n\tQty   gx.SignalRef[int]    `json:\"qty\"`\n\tOpen  gx.SignalRef[bool]   `json:\"open,omitempty\"`\n\tLabel string               `json:\"label\"`\n}\n",
@@ -471,6 +479,7 @@ func TestREQ_ISL_04_SignalRefProp(t *testing.T) {
 // The load attribute of an island tag names the time the browser loads the
 // island file (REQ-ISL-05).
 func TestREQ_ISL_05_LoadAttribute(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"dash/charts.go":       chartProps,
@@ -516,6 +525,7 @@ func TestREQ_ISL_05_LoadAttribute(t *testing.T) {
 }
 
 func TestREQ_ISL_05_UnknownLoadStrategy(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"dash/charts.go":       chartProps,
@@ -559,6 +569,7 @@ props {
 // element an id, so a morph pairs each island with its own data and the
 // state of an island follows its row (REQ-ISL-06).
 func TestREQ_ISL_06_LoopWithIslandNeedsKey(t *testing.T) {
+	t.Parallel()
 	files := map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"dash/charts.go":       chartProps,

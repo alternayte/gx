@@ -12,6 +12,7 @@ import (
 // for an unknown prop, and no findings inside code or comments
 // (REQ-CNT-03).
 func TestREQ_CNT_03_ContentComponents(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":                moduleWithGx(t),
 		"docs/Aside.gx":         "package docs\n\nprops {\n  Kind string\n}\n\n<aside>{p.Kind}</aside>\n",

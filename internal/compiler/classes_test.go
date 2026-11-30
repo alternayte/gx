@@ -12,6 +12,7 @@ import (
 // directives and the class strings of Go files of packages that hold .gx
 // files land in .gx/classes.txt (REQ-STY-02).
 func TestREQ_STY_02_ClassList(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":            moduleWithGx(t),
 		"ui/card/styles.go": "package card\n\nimport \"github.com/alternayte/gx\"\n\nfunc pick(raised bool) string {\n\treturn gx.Cx(\"inline-flex items-center\", map[bool]string{true: \"shadow-lg\"}[raised])\n}\n",

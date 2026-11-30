@@ -54,6 +54,7 @@ func codesOf(diags []compiler.Diagnostic, code string) []compiler.Diagnostic {
 // TestREQ_ISL_10_WidgetCompiles checks that a widget with a tag, scalar
 // attributes and a group with origins has no diagnostic.
 func TestREQ_ISL_10_WidgetCompiles(t *testing.T) {
+	t.Parallel()
 	if diags := widgetTree(t, nil); len(diags) != 0 {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
@@ -62,6 +63,7 @@ func TestREQ_ISL_10_WidgetCompiles(t *testing.T) {
 // TestREQ_ISL_10_WidgetTagDiagnostic covers GX6003: a tag that is not a
 // custom element name, a widget with no tag, and one tag on two widgets.
 func TestREQ_ISL_10_WidgetTagDiagnostic(t *testing.T) {
+	t.Parallel()
 	t.Run("a name with no hyphen", func(t *testing.T) {
 		diags := codesOf(widgetTree(t, map[string]string{"cart/cart.go": widgetGo(`.Tag("cart")`)}), compiler.CodeWidgetTag)
 		if len(diags) != 1 || !strings.HasSuffix(diags[0].File, "cart.go") || diags[0].Line != 11 || !strings.Contains(diags[0].Msg, "hyphen") {
@@ -92,6 +94,7 @@ func TestREQ_ISL_10_WidgetTagDiagnostic(t *testing.T) {
 // TestREQ_ISL_15_WidgetAttributeType covers GX6006: a field of a widget
 // input that an attribute cannot hold.
 func TestREQ_ISL_15_WidgetAttributeType(t *testing.T) {
+	t.Parallel()
 	routes := strings.Replace(widgetRoutes, "\tLimit    int    `query:\"limit\"`\n", "\tLimit    int    `query:\"limit\"`\n\tTags     []string `query:\"tags\"`\n", 1)
 	diags := codesOf(widgetTree(t, map[string]string{"cart/route/route.go": routes}), compiler.CodeWidgetAttr)
 	if len(diags) != 1 || !strings.HasSuffix(diags[0].File, "route.go") || diags[0].Line != 10 || !strings.Contains(diags[0].Msg, "Tags") {
@@ -109,6 +112,7 @@ func TestREQ_ISL_15_WidgetAttributeType(t *testing.T) {
 // TestREQ_ISL_22_WidgetNeedsOrigins covers GX6008: a widget, or an action
 // that its component invokes, in a group with no gx.AllowOrigins.
 func TestREQ_ISL_22_WidgetNeedsOrigins(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name   string
 		groups string
@@ -153,6 +157,7 @@ func TestREQ_ISL_22_WidgetNeedsOrigins(t *testing.T) {
 // and in the package of each component that it uses. A class of a different part of the app is not in
 // the list.
 func TestREQ_ISL_11_WidgetClassList(t *testing.T) {
+	t.Parallel()
 	cartGx := "package cart\n\nimport (\n  \"app/cart/route\"\n  \"app/ui/badge\"\n)\n\nprops {\n  Currency string\n}\n\n" +
 		"<section class=\"p-4 font-bold\" class:ring-2={p.Currency == \"USD\"}>\n  <badge.Badge label={p.Currency} />\n  <button class={tone()} on:click={route.Add{}}>Add</button>\n</section>\n"
 	dir := writeTree(t, map[string]string{
@@ -206,6 +211,7 @@ func TestREQ_ISL_11_WidgetClassList(t *testing.T) {
 // TestREQ_ISL_17_SecretInEventDetail covers GX7002 for a domain event: the
 // detail goes to the browser, so its type holds no gx.Secret (SI-04).
 func TestREQ_ISL_17_SecretInEventDetail(t *testing.T) {
+	t.Parallel()
 	events := func(detail string) string {
 		return "package cart\n\nimport \"github.com/alternayte/gx\"\n\ntype Line struct {\n\tSKU  string\n\tCard gx.Secret\n}\n\n" +
 			"type Detail struct {\n" + detail + "}\n\nvar Changed = gx.Event[Detail](\"cart-changed\")\n"
@@ -238,6 +244,7 @@ func TestREQ_ISL_17_SecretInEventDetail(t *testing.T) {
 // TestREQ_ISL_20_HeadInWidget covers GX6007: gx.Head in the view of a
 // widget, or in a component that the view uses. A widget has no document.
 func TestREQ_ISL_20_HeadInWidget(t *testing.T) {
+	t.Parallel()
 	withHead := "package cart\n\nimport \"app/cart/route\"\n\nprops {\n  Currency string\n}\n\n<gx.Head title=\"Cart\" />\n<section>\n  <button on:click={route.Add{}}>Add</button>\n</section>\n"
 	diags := codesOf(widgetTree(t, map[string]string{"cart/Cart.gx": withHead}), compiler.CodeWidgetHead)
 	if len(diags) != 1 || !strings.HasSuffix(diags[0].File, "Cart.gx") || diags[0].Line != 9 || !strings.Contains(diags[0].Msg, "acme-cart") {

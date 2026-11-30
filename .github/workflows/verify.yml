@@ -1,9 +1,14 @@
 name: verify
 
+# A release tag needs every job of this workflow green on the release commit:
+# verify, each go-test job, each e2e shard, each platform job and no-node.
+# `gh workflow run verify --ref <branch>` runs the workflow on a branch.
+
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 # A new push stops the run of the older commit.
 concurrency:
@@ -11,9 +16,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The gate: build, vet, runtime, every test, the checks and the browser
-  # suite, on one platform with the latest Go. A release tag needs this job
-  # green.
+  # The Go gate: build, vet, runtime, the checks and the Go tests outside the
+  # go-test jobs, on one platform with the latest Go. Each test step lists
+  # the slowest tests.
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -24,11 +29,57 @@ jobs:
       - uses: extractions/setup-just@v2
       - uses: oven-sh/setup-bun@v2
       # Ubuntu 23.10 and later stop the Chrome sandbox: AppArmor denies
-      # user namespaces to a program with no profile. The MCP tools start
-      # headless Chrome with its sandbox on, so the runner allows them.
+      # user namespaces to a program with no profile. The MCP tools and gx
+      # fuzz start headless Chrome with its sandbox on, so the runner
+      # allows them.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - run: just build vet runtime test checks
-      - run: just e2e
+      - run: just build vet runtime test-rest checks
+
+  # The other Go tests, on their own runners: the timed packages with
+  # nothing else beside them, gxcli, and the packages that build many apps
+  # (see the justfile). Together with test-rest of the verify job they are
+  # `just test`.
+  go-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        recipe: ["test-timed", "test-gxcli", "test-apps"]
+    name: go-test (${{ matrix.recipe }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - uses: extractions/setup-just@v2
+      - uses: oven-sh/setup-bun@v2
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: just ${{ matrix.recipe }}
+
+  # The browser suite, in parallel with the Go jobs. Each shard runs its
+  # spec files one after another, each in its own process (tests/e2e/run.sh).
+  # The last shard runs every spec file that no other shard names, so a new
+  # spec file always runs.
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 1
+            specs: "a11y.spec.ts adapters.spec.ts keyboard.spec.ts dev.spec.ts actions.spec.ts widget.spec.ts"
+          - shard: 2
+            specs: "--except a11y.spec.ts adapters.spec.ts keyboard.spec.ts dev.spec.ts actions.spec.ts widget.spec.ts"
+    name: e2e (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - uses: extractions/setup-just@v2
+      - uses: oven-sh/setup-bun@v2
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: just e2e ${{ matrix.specs }}
 
   # The other platforms and the older Go release build everything and run
   # the fast packages. They find path, line-ending and executable-name
@@ -41,10 +92,19 @@ jobs:
         include:
           - os: macos-latest
             go: "1.26"
+            recipe: test-fast
+          # Windows builds and links slowly, so its test-fast runs in two
+          # jobs.
           - os: windows-latest
             go: "1.26"
+            recipe: test-fast-timed
+          - os: windows-latest
+            go: "1.26"
+            recipe: test-fast-rest
           - os: ubuntu-latest
             go: "1.25"
+            recipe: test-fast
+    name: platform (${{ matrix.os }}, ${{ matrix.go }}, ${{ matrix.recipe }})
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +112,7 @@ jobs:
         with:
           go-version: ${{ matrix.go }}
       - uses: extractions/setup-just@v2
-      - run: just build vet test-fast
+      - run: just build vet ${{ matrix.recipe }}
 
   # NFR-07: every default user workflow runs with no node tool on the PATH.
   # The golang image holds Go and git, and no node, npm or bun.

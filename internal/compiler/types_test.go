@@ -24,6 +24,7 @@ func moduleWithGx(t *testing.T) string {
 }
 
 func TestREQ_AUT_04_TypeErrorPosition(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  Title string\n}\n\n<article>{p.Titel}</article>\n",
@@ -41,6 +42,7 @@ func TestREQ_AUT_04_TypeErrorPosition(t *testing.T) {
 }
 
 func TestREQ_AUT_04_ValidExpressions(t *testing.T) {
+	t.Parallel()
 	src := "package card\n\nprops {\n  Title string\n  Items []int\n}\n\n<article>\n  {p.Title}\n  {len(p.Items)}\n  for i := 0; i < len(p.Items); i++ {\n    <i>{i}</i>\n  }\n  total := len(p.Items) + 1\n  <span>{total}</span>\n</article>\n"
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
@@ -52,6 +54,7 @@ func TestREQ_AUT_04_ValidExpressions(t *testing.T) {
 }
 
 func TestREQ_AUT_04_PropsTypeError(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  Title Missing\n}\n\n<article>{p.Title}</article>\n",
@@ -66,6 +69,7 @@ func TestREQ_AUT_04_PropsTypeError(t *testing.T) {
 }
 
 func TestREQ_AUT_04_AttributeExpressionError(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  Title string\n}\n\n<article class={pro}></article>\n",

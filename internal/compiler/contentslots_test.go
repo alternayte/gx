@@ -11,6 +11,7 @@ import (
 // lose the indent of the list item, and a named prop type of the package
 // of the component has its qualifier.
 func TestREQ_CNT_03_ComponentInListItem(t *testing.T) {
+	t.Parallel()
 	src := "1. One\n\n   <docs.Card title=\"T\" icon=\"setting\">\n   ```sh\n   run\n   ```\n   </docs.Card>\n\n2. Two <docs.Card title=\"U\" /> end\n"
 	nodes, diags := parseContentTree(src, 0)
 	if len(diags) > 0 {

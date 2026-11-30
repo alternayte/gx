@@ -139,6 +139,7 @@ func formTree(t *testing.T, routes string) string {
 // binder records a message key, and the form answers 422 with the field
 // error, not 400 (REQ-FRM-07).
 func TestREQ_FRM_07_ConversionError(t *testing.T) {
+	t.Parallel()
 	dir := formTree(t, formRoutesGo)
 	files := generateFiles(t, dir)
 	src := string(files[filepath.Join(dir, "signup/routes_gx.go")])
@@ -156,6 +157,7 @@ func TestREQ_FRM_07_ConversionError(t *testing.T) {
 // TestREQ_FRM_03_GeneratedForm covers the generated form type and its
 // methods, and the generated property setter of the view (REQ-FRM-03).
 func TestREQ_FRM_03_GeneratedForm(t *testing.T) {
+	t.Parallel()
 	dir := formTree(t, formRoutesGo)
 	files := generateFiles(t, dir)
 	routes := string(files[filepath.Join(dir, "signup/routes_gx.go")])
@@ -191,6 +193,7 @@ func TestREQ_FRM_03_GeneratedForm(t *testing.T) {
 // TestREQ_FRM_04_Constraints covers the rule-to-constraint mapping
 // (REQ-FRM-04).
 func TestREQ_FRM_04_Constraints(t *testing.T) {
+	t.Parallel()
 	dir := formTree(t, formRoutesGo)
 	files := generateFiles(t, dir)
 	routes := string(files[filepath.Join(dir, "signup/routes_gx.go")])
@@ -209,6 +212,7 @@ func TestREQ_FRM_04_Constraints(t *testing.T) {
 // TestREQ_FRM_03_RenameBreaksView pins that renaming an input field breaks
 // the view at compile time (REQ-FRM-03).
 func TestREQ_FRM_03_RenameBreaksView(t *testing.T) {
+	t.Parallel()
 	bad := strings.Replace(formRoutesGo, "\tEmail string", "\tMail string", 1)
 	bad = strings.Replace(bad, "&in.Email", "&in.Mail", 1)
 	bad = strings.Replace(bad, "&in.Email", "&in.Mail", 1)
@@ -229,6 +233,7 @@ func TestREQ_FRM_03_RenameBreaksView(t *testing.T) {
 // TestREQ_FRM_04_PatternConstraint covers a package-level regexp value
 // (REQ-FRM-04).
 func TestREQ_FRM_04_PatternConstraint(t *testing.T) {
+	t.Parallel()
 	routes := strings.Replace(formRoutesGo,
 		"func (in *Signup) Rules() gx.Rules {",
 		"var skuRe = regexp.MustCompile(`^[A-Z]{3}$`)\n\nfunc (in *Signup) Rules() gx.Rules {", 1)
@@ -381,6 +386,7 @@ func TestREQ_FRM_08_ConversionInsideRow(t *testing.T) {
 // TestREQ_FRM_08_NestedBinding covers nested structs, repeated fields and
 // their generated form values (REQ-FRM-08).
 func TestREQ_FRM_08_NestedBinding(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":                moduleWithGx(t),
 		"signup/routes.go":      formNestedRoutesGo,
@@ -549,6 +555,7 @@ func TestREQ_FRM_09_Accept(t *testing.T) {
 // TestREQ_FRM_09_FileBinding covers gx.File binding, limits and temp storage
 // (REQ-FRM-09).
 func TestREQ_FRM_09_FileBinding(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"upload/routes.go":     formFilesRoutesGo,

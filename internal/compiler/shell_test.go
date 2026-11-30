@@ -41,6 +41,7 @@ func copyRegistryItem(t *testing.T, src, dst string) {
 // the header, sidebar, table of contents, pagination, page meta, splash,
 // 404 and the skip link (REQ-CNT-06).
 func TestREQ_CNT_06_DocsShell(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "go.sum"), []byte(modtest.SumFor(moduleWithGx(t))), 0o644); err != nil {
 		t.Fatal(err)

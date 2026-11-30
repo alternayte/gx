@@ -7,6 +7,7 @@ import (
 )
 
 func TestREQ_RTE_06_UnmountedRoute(t *testing.T) {
+	t.Parallel()
 	unmounted := "package products\n\nimport \"github.com/alternayte/gx\"\n\nvar ShowPage = gx.Page(func(c *gx.Ctx, in struct{}) (int, error) {\n\treturn 0, nil\n}, func(i int) gx.Node { return nil })\n"
 	dir := writeTree(t, map[string]string{
 		"go.mod":           moduleWithGx(t),
@@ -26,6 +27,7 @@ func TestREQ_RTE_06_UnmountedRoute(t *testing.T) {
 }
 
 func TestREQ_RTE_07_DuplicatePattern(t *testing.T) {
+	t.Parallel()
 	src := "package products\n\nimport \"github.com/alternayte/gx\"\n\ntype Show struct {\n\tgx.Route `GET /products/{id}`\n\tID int64\n}\n\ntype Read struct {\n\tgx.Route `GET /products/{id}`\n\tID int64\n}\n"
 	dir := writeTree(t, map[string]string{
 		"go.mod":             moduleWithGx(t),

@@ -11,6 +11,7 @@ import (
 // component tags in Markdown become typed calls with nested children and
 // prose, and fenced code keeps its tags as text (REQ-CNT-03).
 func TestREQ_CNT_03_ContentBodyRender(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":                moduleWithGx(t),
 		"docs/Aside.gx":         "package docs\n\nprops {\n  Kind     Kind = Note\n  Children gx.Node\n}\n\n<aside class={kindClass[p.Kind]}>{p.Children}</aside>\n",

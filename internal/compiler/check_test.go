@@ -62,6 +62,7 @@ props {
 `
 
 func TestREQ_ACT_07_ClientDirectiveOnComponent(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"ui/in/Inner.gx": "package in\n\nprops {\n  Name string = \"\"\n}\n\n<input name={p.Name} />\n",
@@ -79,6 +80,7 @@ func TestREQ_ACT_07_ClientDirectiveOnComponent(t *testing.T) {
 }
 
 func TestREQ_AUT_02_MissingRequiredProp(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": cardGx,
@@ -107,6 +109,7 @@ func TestREQ_AUT_02_MissingRequiredProp(t *testing.T) {
 }
 
 func TestREQ_AUT_02_OptionalPropIsNotRequired(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": cardGx,
@@ -118,6 +121,7 @@ func TestREQ_AUT_02_OptionalPropIsNotRequired(t *testing.T) {
 }
 
 func TestREQ_AUT_06_UnknownComponentSuggest(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":              moduleWithGx(t),
 		"ui/button/Button.gx": "package button\n\n<button>Go</button>\n",
@@ -134,6 +138,7 @@ func TestREQ_AUT_06_UnknownComponentSuggest(t *testing.T) {
 }
 
 func TestREQ_AUT_06_CrossPackageComponent(t *testing.T) {
+	t.Parallel()
 	files := map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  Title string\n}\n\n<article>{p.Title}</article>\n",
@@ -153,6 +158,7 @@ func TestREQ_AUT_06_CrossPackageComponent(t *testing.T) {
 }
 
 func TestREQ_AUT_07_AttributeMapping(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":           moduleWithGx(t),
 		"ui/card/Card.gx":  "package card\n\nprops {\n  Title   string\n  Variant Variant = \"flat\"\n}\n\n<article>{p.Title}</article>\n",

@@ -85,6 +85,7 @@ declare global {
 // type of each domain event of the package, from the Go struct
 // (REQ-ISL-17).
 func TestREQ_ISL_10_WidgetContract(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":              moduleWithGx(t),
 		"cart/route/route.go": wcRoutes,
@@ -138,6 +139,7 @@ func TestREQ_ISL_10_WidgetContract(t *testing.T) {
 // TestREQ_ISL_17_EventDetailNeedsATypeScriptType checks that gx wc build
 // stops for a detail type with no TypeScript form.
 func TestREQ_ISL_17_EventDetailNeedsATypeScriptType(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":              moduleWithGx(t),
 		"cart/route/route.go": wcRoutes,

@@ -11,6 +11,7 @@ import (
 )
 
 func TestREQ_AUT_13_FragmentFunction(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/cart/Cart.gx": "package cart\n\nprops {\n  Items []string\n}\n\n<section>\n  total := len(p.Items)\n  <span #total(total int)>{total} items</span>\n</section>\n",
@@ -66,6 +67,7 @@ func main() {
 }
 
 func TestREQ_AUT_13_FragmentUsesProps(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/cart/Cart.gx": "package cart\n\nprops {\n  Items []string\n}\n\n<ul #items>{len(p.Items)}</ul>\n",
@@ -78,6 +80,7 @@ func TestREQ_AUT_13_FragmentUsesProps(t *testing.T) {
 }
 
 func TestREQ_AUT_13_FragmentParamIsInScope(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":            moduleWithGx(t),
 		"ui/thing/Thing.gx": "package thing\n\nprops {\n  Label string\n}\n\n<p #note(text string)>{text + \"!\"}</p>\n<p #note2(text string)>{text}</p>\n",
@@ -88,6 +91,7 @@ func TestREQ_AUT_13_FragmentParamIsInScope(t *testing.T) {
 }
 
 func TestREQ_AUT_13_FreeVariable(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/cart/Cart.gx": "package cart\n\nprops {\n  Items []string\n}\n\n<section>\n  total := len(p.Items)\n  <span #total(n int)>{total}</span>\n</section>\n",

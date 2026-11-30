@@ -7,6 +7,7 @@ import (
 )
 
 func TestGenerateDropsUnusedImports(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":              moduleWithGx(t),
 		"ui/button/Button.gx": "package button\n\nprops {\n  Label string\n}\n\n<button>{p.Label}</button>\n",

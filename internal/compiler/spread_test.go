@@ -11,6 +11,7 @@ import (
 )
 
 func TestREQ_AUT_09_Spread(t *testing.T) {
+	t.Parallel()
 	// A spread on a component is GX2005.
 	bad := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),

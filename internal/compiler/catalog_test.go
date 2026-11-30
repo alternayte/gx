@@ -10,6 +10,7 @@ import (
 )
 
 func TestREQ_AUT_19_DiagnosticCatalog(t *testing.T) {
+	t.Parallel()
 	seen := map[string]bool{}
 	var got []string
 	for _, info := range compiler.Catalog {

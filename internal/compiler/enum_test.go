@@ -11,6 +11,7 @@ import (
 // misses a constant of T is reported, and a complete map is clean
 // (REQ-STY-05).
 func TestREQ_STY_05_EnumCoverage(t *testing.T) {
+	t.Parallel()
 	styles := `package card
 
 import "github.com/alternayte/gx"

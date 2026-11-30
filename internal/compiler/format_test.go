@@ -142,6 +142,7 @@ func dumpFields(fs []compiler.Field) []string {
 }
 
 func TestREQ_AUT_17_FmtCanonicalAndIdempotent(t *testing.T) {
+	t.Parallel()
 	for i, src := range []string{fmtCard, fmtCart} {
 		out, diags := compiler.FormatSource("Card.gx", []byte(src))
 		if len(diags) > 0 {
@@ -158,6 +159,7 @@ func TestREQ_AUT_17_FmtCanonicalAndIdempotent(t *testing.T) {
 }
 
 func TestREQ_AUT_17_FmtPreservesStructure(t *testing.T) {
+	t.Parallel()
 	for i, src := range []string{fmtCard, fmtCart} {
 		f1, diags := compiler.ParseFile("Card.gx", []byte(src))
 		if len(diags) > 0 || f1 == nil {

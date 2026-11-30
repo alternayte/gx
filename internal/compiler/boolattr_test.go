@@ -7,6 +7,7 @@ import (
 )
 
 func TestREQ_AUT_08_BooleanAttributeExpression(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":             moduleWithGx(t),
 		"ui/form/Toggle.gx":  "package form\n\nprops {\n  On bool\n}\n\n<input type=\"checkbox\" checked={p.On}>\n",
