@@ -724,4 +724,71 @@ for (const adapter of adapters) {
     await takesClicks()
     expect(problems).toEqual([])
   })
+
+  test(`REQ-FRM-03 ${adapter}: three forms of a route type with a key field have their own ids, and a failed submit shows the error on its row`, async () => {
+    await open(adapter, '/sessions')
+    await page.addScriptTag({ content: axeSource })
+    const violations = await page.evaluate(async () => {
+      const axe = (window as unknown as { axe: { run: (ctx: unknown, opts: unknown) => Promise<{ violations: { id: string }[] }> } }).axe
+      const result = await axe.run('#rows', { runOnly: ['label', 'duplicate-id-active', 'duplicate-id'] })
+      return result.violations.map((v) => v.id)
+    })
+    expect(violations).toEqual([])
+    expect(await page.locator('form[data-gx-form="revoke"]').count()).toBe(3)
+    await page.click('#revoke-form-b button[type="submit"]')
+    await waitFor('the error of row b', async () => ((await page.textContent('#revoke-b-code-error')) ?? '').trim() !== '')
+    expect(await page.getAttribute('#revoke-b-code', 'aria-invalid')).toBe('true')
+    for (const row of ['a', 'c']) {
+      expect(((await page.textContent(`#revoke-${row}-code-error`)) ?? '').trim()).toBe('')
+      expect(await page.getAttribute(`#revoke-${row}-code`, 'aria-invalid')).toBeNull()
+    }
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-FRM-05 ${adapter}: a submit sends the name and value of its button, with JavaScript and without`, async () => {
+    await open(adapter, '/op')
+    await page.click('#op-delete')
+    await waitForText('#op-got', 'delete')
+    await page.click('#op-save')
+    await waitForText('#op-got', 'save')
+    expect(problems).toEqual([])
+    const plain = await browser.newContext({ javaScriptEnabled: false })
+    try {
+      const p = await plain.newPage()
+      await p.goto(urls[adapter] + '/op')
+      await Promise.all([p.waitForURL(/got=delete/), p.click('#op-delete')])
+      expect(((await p.textContent('#op-got')) ?? '').trim()).toBe('delete')
+    } finally {
+      await plain.close()
+    }
+  })
+
+  test(`REQ-FRM-03 ${adapter}: a failed sign-in writes no password into the page or the answer`, async () => {
+    await open(adapter, '/login')
+    await page.fill('#login-password', 'hunter2')
+    await page.fill('#login-code', '9')
+    const answer = page.waitForResponse((r) => r.url().endsWith('/login') && r.request().method() === 'POST')
+    await page.click('#login-submit')
+    expect(await (await answer).text()).not.toContain('hunter2')
+    await waitFor('the code error', async () => ((await page.textContent('#login-code-error')) ?? '').trim() !== '')
+    expect(await page.getAttribute('#login-password', 'value')).toBeNull()
+    expect(await page.getAttribute('#login-code', 'value')).toBe('9')
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-FRM-05 ${adapter}: a form handler that panics runs one time, the page does not load again and an error toast shows`, async () => {
+    await open(adapter, '/boom')
+    const before = Number(await (await fetch(urls[adapter] + '/booms')).text())
+    await page.evaluate(() => {
+      ;(window as unknown as { stay: number }).stay = 1
+    })
+    await page.click('#boom-submit')
+    await page.waitForSelector('#gx-toaster [data-gx-toast][data-kind="error"]')
+    expect((await page.textContent('#gx-toaster')) ?? '').toContain('The form was not sent.')
+    await Bun.sleep(300)
+    expect(await page.evaluate(() => (window as unknown as { stay?: number }).stay)).toBe(1)
+    expect(Number(await (await fetch(urls[adapter] + '/booms')).text())).toBe(before + 1)
+    expect(problems.filter((p) => !p.includes('/boom'))).toEqual([])
+  })
+
 }

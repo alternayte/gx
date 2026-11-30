@@ -347,7 +347,7 @@ func (a *App) registerAssets(adapter Adapter) {
 	assets := map[string][]byte{
 		"gx.js": coreRuntimeJS, "nav.js": navRuntimeJS, "behavior.js": behaviorRuntimeJS,
 		"tabs.js": tabsRuntimeJS, "toast.js": toastRuntimeJS, "overlay.js": overlayRuntimeJS,
-		"topic.js": topicRuntimeJS,
+		"topic.js": topicRuntimeJS, "forms.js": formsRuntimeJS,
 	}
 	for name, data := range adapter.Assets() {
 		assets[name] = data
@@ -592,6 +592,7 @@ func (a *App) serve(w http.ResponseWriter, r *http.Request) {
 	// Buffer a page so the document shell, the stylesheet and the scripts
 	// can join it (request lifecycle step 6); action streams pass through.
 	if wantsEventStream(r) {
+		defer recoverStream(w, r)
 		a.mux.ServeHTTP(w, r)
 		return
 	}
@@ -651,6 +652,23 @@ func (a *App) serveBuffered(b *bufferedWriter, r *http.Request) {
 		renderError(b, r, fmt.Errorf("gx: panic: %v", v))
 	}()
 	a.mux.ServeHTTP(b, r)
+}
+
+// recoverStream answers a panic of an action or a form request with a plain
+// 500, as serveBuffered does for a page. With no answer the connection
+// closes, and a browser can send the request again: the handler then runs a
+// second time (REQ-FRM-05). A dev build keeps the panic for the overlay
+// (REQ-DEV-06).
+func recoverStream(w http.ResponseWriter, r *http.Request) {
+	v := recover()
+	if v == nil {
+		return
+	}
+	if v == http.ErrAbortHandler || devMode.Load() {
+		panic(v)
+	}
+	log.Printf("gx: panic serving %s %s: %v\n%s", r.Method, r.URL.Path, v, debug.Stack())
+	http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 }
 
 // publicTag is the entity tag of one public file, and the size and the time

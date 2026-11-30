@@ -1,0 +1,18 @@
+package board
+
+import "adapterapp/board/route"
+
+props {
+  F route.LoginForm
+}
+
+<gx.Head title="Login" />
+<h1 id="login">Login</h1>
+<form {...p.F.Attrs()} novalidate>
+  <label for={p.F.Password.ID}>Password</label>
+  <input {...p.F.Password.Attrs()} type="password" />
+  <label for={p.F.Code.ID}>Code</label>
+  <input {...p.F.Code.Attrs()} type="text" />
+  <p id={p.F.Code.ID + "-error"} role="alert">{p.F.Code.Error}</p>
+  <button id="login-submit" type="submit">Sign in</button>
+</form>

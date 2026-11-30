@@ -448,6 +448,8 @@ func Packages() []gx.DevPackage {
 				"Bump":          reflect.TypeFor[p71.Bump](),
 				"Count":         reflect.TypeFor[p71.Count](),
 				"Page":          reflect.TypeFor[p71.Page](),
+				"Rate":          reflect.TypeFor[p71.Rate](),
+				"RateForm":      reflect.TypeFor[p71.RateForm](),
 				"Reset":         reflect.TypeFor[p71.Reset](),
 				"SetQty":        reflect.TypeFor[p71.SetQty](),
 				"SetQtyForm":    reflect.TypeFor[p71.SetQtyForm](),

@@ -1,0 +1,15 @@
+package board
+
+import "adapterapp/board/route"
+
+props {
+  Rows []route.RevokeForm
+}
+
+<gx.Head title="Sessions" />
+<h1 id="sessions">Sessions</h1>
+<ul id="rows">
+  for i, f := range p.Rows {
+    <li key={i}><RevokeRow f={f} /></li>
+  }
+</ul>

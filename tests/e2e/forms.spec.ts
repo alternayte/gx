@@ -183,11 +183,39 @@ test('REQ-FRM-09 an oversize upload is a field error before the handler', async 
 })
 
 test('REQ-FRM-09 an upload over the body cap is rejected with 413', async () => {
+  // With JavaScript the plain-text 413 shows the error toast, and the form
+  // is not posted a second time (REQ-FRM-05).
   await page.goto(shop.url + '/signup')
   await fillSignup('a@b.co', '20')
   await page.setInputFiles('input[name=avatar]', { name: 'huge.png', mimeType: 'image/png', buffer: Buffer.alloc(3_000_000, 1) })
-  const [res] = await Promise.all([page.waitForNavigation(), page.click('button:text-is("Create account")')])
-  expect(res?.status()).toBe(413)
+  let posts = 0
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url() === shop.url + '/signup') posts++
+  })
+  const [res] = await Promise.all([
+    page.waitForResponse((r) => r.request().method() === 'POST' && r.url() === shop.url + '/signup'),
+    page.click('button:text-is("Create account")'),
+  ])
+  expect(res.status()).toBe(413)
+  await page.waitForSelector('#gx-toaster [data-gx-toast][data-kind="error"]')
+  await Bun.sleep(300)
+  expect(posts).toBe(1)
+  expect(new URL(page.url()).pathname).toBe('/signup')
+  // With no JavaScript the browser shows the 413 answer.
+  const plain = await browser.newContext({ javaScriptEnabled: false })
+  try {
+    const p = await plain.newPage()
+    await p.goto(shop.url + '/signup')
+    await p.fill('input[name=email]', 'a@b.co')
+    await p.fill('input[name=age]', '20')
+    await p.fill('input[name="address.street"]', 'Main')
+    await p.check('input[name=terms]')
+    await p.setInputFiles('input[name=avatar]', { name: 'huge.png', mimeType: 'image/png', buffer: Buffer.alloc(3_000_000, 1) })
+    const [nav] = await Promise.all([p.waitForNavigation(), p.click('button:text-is("Create account")')])
+    expect(nav?.status()).toBe(413)
+  } finally {
+    await plain.close()
+  }
 })
 
 test('REQ-FRM-08 add and remove repeated rows through actions', async () => {

@@ -175,6 +175,21 @@ min="18"
 
 A form with a file field gets `enctype="multipart/form-data"`. Gx checks the size before the handler runs, and it does not read a file that is too large into memory.
 
+A password does not come back into the page. The render writes no `value` attribute on an `<input type="password">`, from a field, a spread or a prop. This is true for the page of a failed submit, for the patch of a failed submit and for the 422 page with no JavaScript. The reader types the password again. `gx check` gives the hint [GX2024](/errors/GX2024/) for a password input with a value.
+
+## One form for each row
+
+A page can show one form of a route type for each row of a list, such as a revoke button for each session. Give the route type a key field: the tag `gx:"key"` on the field that is different for each row, for example ``Session string `gx:"key"` `` in the route type `Revoke`.
+
+- The id of the form is `revoke-form-<key>`.
+- The id of each field is `revoke-<key>-<field>`, for example `revoke-s1-session`.
+- The key goes through the same escape as `gx.FieldID`. The key `a.1` gives `revoke-form-a-1`.
+- A form with an empty key has the ids of a form with no key field.
+
+Put the key field in the form, for example as a hidden input: `<input type="hidden" {...s.Session.Attrs()} />`. A failed submit binds the same key, so the server renders the form with the same ids. The patch then goes to the form that the reader submitted. Live validation sends the key too.
+
+A route type has one key field at most. `gx generate` reports [GX3007](/errors/GX3007/) for two key fields. `gx check` gives the hint [GX2023](/errors/GX2023/) for a form in a loop whose route type has no key field.
+
 ## The answers of a submit
 
 | Case | With JavaScript | Without JavaScript |
@@ -183,6 +198,16 @@ A form with a file field gets `enctype="multipart/form-data"`. Gx checks the siz
 | The handler returns `gx.FieldError` | The form shows that error. | The same, with status 422. |
 | The handler redirects | The browser goes to the page. | Status 303. |
 | A middleware answers with a page, such as a redirect to a sign-in page | The browser loads that page. | The browser shows that page. |
+
+A JavaScript submit sends the name and the value of the button that submitted the form, as the browser does with no JavaScript. A form with two buttons `name="op"` gets the value of the button that the reader clicked.
+
+The runtime sends a form one time. It never posts the form again after an answer:
+
+- An answer of the adapter, of any status, is applied as patches.
+- An HTML answer that the adapter did not write loads the address of the answer in full.
+- A plain-text answer, such as the 403 of the CSRF check or the 500 of a panic, shows an error toast. A network failure shows the same toast. The page stays, and the handler ran one time at most.
+
+The text of the error toast is the message of the key `gx.form_failed`. The toast needs a toaster on the page, such as `gx.Toaster()`. The toast component of the app renders it.
 
 A toast that the handler queues before a redirect shows on the next page, with JavaScript and without it. The `Signup` handler above shows one. Gx puts the toasts in the cookie `gx_flash`. The server signs the cookie with the app secret. The cookie is `HttpOnly`, and it lives for 10 seconds.
 
@@ -200,6 +225,12 @@ button[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 
 An element that invokes an action with an `on:` directive gets the same mark. Read [Actions and signals](/guides/actions-and-signals/#a-request-in-flight).
 
+## An optimistic form
+
+`optimistic:submit` on a form element that spreads `p.F.Attrs()` changes signals before the request of the form, for example `<form {...p.F.Attrs()} optimistic:submit={$Halted = true}>`. The form needs no `on:submit` handler.
+
+The runtime runs the statements just before it sends the form. When the submit fails, the runtime puts the values of before back. A failure is a rule failure, a `gx.FieldError`, a handler error, an error status or no network. Read [Optimistic updates](/guides/actions-and-signals/#optimistic-updates).
+
 ## A form in a dialog
 
 Give the form or its submit button `data-gx-close="success"` to close the dialog when the submit succeeds. The submit goes to the action of the form. The runtime closes the nearest dialog or popover when the answer arrives with a status of 2xx and no error mark.
@@ -208,14 +239,7 @@ Give the form or its submit button `data-gx-close="success"` to close the dialog
 - A handler error keeps the dialog open. The error toast shows.
 - `data-gx-close` with no value closes the dialog and sends nothing.
 
-```gx
-<form {...p.F.Attrs()} data-gx-close="success">
-  <label for={p.F.Email.ID}>Email</label>
-  <input.Input type="email" attrs={p.F.Email.Attrs()} />
-  <p id={p.F.Email.ID + "-error"} role="alert">{p.F.Email.Error}</p>
-  <button.Button type="submit">Halt</button.Button>
-</form>
-```
+For example, write `<form {...p.F.Attrs()} data-gx-close="success">` for the form of a confirm dialog.
 
 The server marks the answer of a field error or a handler error with the header `Gx-Error`. The answer has the status 200, so that the patch or the toast reaches the page.
 

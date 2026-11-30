@@ -61,6 +61,12 @@ var navRuntimeJS []byte
 //go:embed runtime/js/topic.js
 var topicRuntimeJS []byte
 
+// formsRuntimeJS is the built form module (REQ-FRM-05). A page loads it
+// only when it has a Gx form or a field with live validation.
+//
+//go:embed runtime/js/forms.js
+var formsRuntimeJS []byte
+
 // themeRuntime returns the script tag of the theme script. Each script of
 // the runtime names its file below the hash of the runtime set
 // (REQ-RTE-21). It has no defer
@@ -80,8 +86,8 @@ func (a *App) coreRuntime() Node {
 }
 
 // behaviorRuntime returns the script tag of one module of the runtime:
-// behavior, tabs, toast or overlay (REQ-REG-07), island, tool, nav or
-// topic.
+// behavior, tabs, toast or overlay (REQ-REG-07), island, tool, nav, topic
+// or forms.
 func (a *App) behaviorRuntime(module string) Node {
 	return El("script", Attrs{
 		{Key: "type", Value: "module"},
@@ -120,6 +126,12 @@ type runtimeNeeds struct {
 	// topic is true when an element of the page listens to a server
 	// topic: it loads the topic module (REQ-ACT-22).
 	topic bool
+	// form is true when the page has a Gx form or a field with live
+	// validation: it loads the form module (REQ-FRM-05).
+	form bool
+	// failed is the template of the error toast of a failed form submit,
+	// for a page with a toaster and the adapter (REQ-FRM-05).
+	failed string
 	// theme is true when the page has a theme control; the stored theme
 	// then applies before the first paint.
 	theme bool
@@ -190,6 +202,9 @@ func scanRuntimeNeeds(n Node) runtimeNeeds {
 			}
 			if a.Key == topicAttr {
 				needs.topic = true
+			}
+			if a.Key == "data-gx-form" || a.Key == "data-gx-validate-url" {
+				needs.form = true
 			}
 			switch {
 			case adapterMarker(a.Key):

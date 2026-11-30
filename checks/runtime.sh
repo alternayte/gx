@@ -72,6 +72,12 @@ if ! cmp -s "$tmp/topic.js" runtime/js/topic.js; then
   diff -u runtime/js/topic.js "$tmp/topic.js" >&2 || true
   exit 1
 fi
+bun build runtime/js/forms.ts --outfile "$tmp/forms.js" --target browser --minify >/dev/null
+if ! cmp -s "$tmp/forms.js" runtime/js/forms.js; then
+  echo "rule: runtime/js/forms.js is stale; run just runtime" >&2
+  diff -u runtime/js/forms.js "$tmp/forms.js" >&2 || true
+  exit 1
+fi
 bun build runtime/js/dev.ts --outfile "$tmp/devclient.js" --target browser --minify >/dev/null
 if ! cmp -s "$tmp/devclient.js" internal/devserver/devclient.js; then
   echo "rule: internal/devserver/devclient.js is stale; run just runtime" >&2

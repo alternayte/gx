@@ -41,6 +41,12 @@ type routeDef struct {
 	formRules map[string][]formConstraint
 	// hasFile marks a form with a gx.File field (REQ-FRM-09).
 	hasFile bool
+	// key is the Go name of the field with the tag gx:"key", or "". Its
+	// value is in the id of the form and of each field (REQ-FRM-03).
+	key string
+	// keyBind is the form name of the key field, or "" for a key from the
+	// path or the query.
+	keyBind string
 }
 
 // formConstraint is one native constraint a rule maps to (REQ-FRM-04).
@@ -475,6 +481,7 @@ func routeFields(def *routeDef, stype *types.Struct) []Diagnostic {
 	}
 	def.hasFile = treeHasFile(def.fields)
 	diags = append(diags, reservedRouteFields(def, stype)...)
+	diags = append(diags, routeKey(def, stype)...)
 	for name := range vars {
 		if !bound[name] {
 			diags = append(diags, Diagnostic{
@@ -487,6 +494,42 @@ func routeFields(def *routeDef, stype *types.Struct) []Diagnostic {
 		}
 	}
 	sort.SliceStable(diags, func(i, j int) bool { return diags[i].Msg < diags[j].Msg })
+	return diags
+}
+
+// routeKey finds the key field of a route type: the field with the tag
+// gx:"key" (REQ-FRM-03). A route type has at most one, and it is a bound
+// field of a basic type, so a failed submit binds the same key.
+func routeKey(def *routeDef, stype *types.Struct) []Diagnostic {
+	var diags []Diagnostic
+	for i := 0; i < stype.NumFields(); i++ {
+		f := stype.Field(i)
+		if f.Embedded() || reflect.StructTag(stype.Tag(i)).Get("gx") != "key" {
+			continue
+		}
+		pos := def.pkg.Fset.Position(f.Pos())
+		fail := func(msg, fix string) {
+			diags = append(diags, Diagnostic{Code: CodeRouteKey, File: def.file, Line: pos.Line, Col: pos.Column, Msg: msg, Fix: fix})
+		}
+		if def.key != "" {
+			fail("route type "+Quoted(def.name)+" has two key fields: "+Quoted(def.key)+" and "+Quoted(f.Name()), "keep the tag gx:\"key\" on one field")
+			continue
+		}
+		var field *routeField
+		for j := range def.fields {
+			if def.fields[j].name == f.Name() {
+				field = &def.fields[j]
+			}
+		}
+		if field == nil || field.slice || field.file || len(field.sub) > 0 || field.kind == types.Invalid {
+			fail("key field "+Quoted(f.Name())+" of "+Quoted(def.name)+" is not a bound field of a basic type", "put the tag gx:\"key\" on a field such as ID string")
+			continue
+		}
+		def.key = f.Name()
+		if field.path == "" && field.query == "" && field.signal == "" {
+			def.keyBind = field.bind
+		}
+	}
 	return diags
 }
 
@@ -1319,11 +1362,25 @@ func renderFormValue(b *bytes.Buffer, d *routeDef) {
 	if d.tool != nil && d.tool.tool {
 		toolField = ", Tool: " + strconv.Quote(toolName(d))
 	}
+	formExpr := strconv.Quote(name)
+	keyFields := ""
+	if d.key != "" {
+		// The key is in the id of the form and of each field, so two
+		// forms of the route type on one page have their own ids
+		// (REQ-FRM-03).
+		b.WriteString("\tkey := gx.TextValue(in." + d.key + ")\n")
+		b.WriteString("\tform := " + formExpr + "\n")
+		formExpr = "form"
+		keyFields = ", Key: key, KeyField: " + strconv.Quote(d.keyBind)
+	}
 	b.WriteString("\tf := " + d.name + "Form{FormMeta: gx.FormMeta{Name: " + strconv.Quote(name) +
-		", ID: " + strconv.Quote(name+"-form") + ", Action: in.URL(), Method: " + strconv.Quote(method) +
+		", ID: " + strconv.Quote(name+"-form") + keyFields + ", Action: in.URL(), Method: " + strconv.Quote(method) +
 		", Enctype: " + strconv.Quote(enctype) + toolField + "}}\n")
+	if d.key != "" {
+		b.WriteString("\tif key != \"\" {\n\t\tform = gx.FieldID(form, key)\n\t\tf.FormMeta.ID = gx.FieldID(f.FormMeta.ID, key)\n\t}\n")
+	}
 	for _, f := range d.fields {
-		b.WriteString("\tf." + f.name + " = " + formFieldExpr(d, d.name, strconv.Quote(name), "in.URL()", f, "in."+f.name, "errs", "", "") + "\n")
+		b.WriteString("\tf." + f.name + " = " + formFieldExpr(d, d.name, formExpr, "in.URL()", f, "in."+f.name, "errs", "", "") + "\n")
 	}
 	b.WriteString("\treturn f\n}\n\n")
 	// Field namer.

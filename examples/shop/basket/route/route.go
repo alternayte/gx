@@ -65,3 +65,15 @@ func (in *SetQty) Rules() gx.Rules {
 type Count struct {
 	gx.Route `GET /basket/count`
 }
+
+// Rate rates the shop with a Gx form. The page shows the rating before the
+// answer, and the server fails (REQ-ACT-18).
+type Rate struct {
+	gx.Route `POST /basket/rate`
+	Note     string
+}
+
+// Rules limits the note of a rating.
+func (in *Rate) Rules() gx.Rules {
+	return gx.Rules{gx.Field(&in.Note, gx.MaxLen(20))}
+}

@@ -62,6 +62,87 @@ func (in AddLast) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of Boom.
+func (Boom) Pattern() string { return "POST /boom" }
+
+// GxBindForm fills Boom and returns one message key per field
+// that did not convert (REQ-FRM-07).
+func (in *Boom) GxBindForm(r *http.Request) (map[string]string, error) {
+	errs := map[string]string{}
+	{
+		if v := gx.FormText(r, "note"); v != "" {
+			in.Note = string(v)
+		}
+	}
+	return errs, nil
+}
+
+// Bind fills Boom from the request.
+func (in *Boom) Bind(r *http.Request) error {
+	errs, err := in.GxBindForm(r)
+	if err != nil {
+		return err
+	}
+	for _, name := range gx.FieldNames(errs) {
+		return fmt.Errorf("gx: %s: %s", name, errs[name])
+	}
+	return nil
+}
+
+// URL returns the path of Boom.
+func (in Boom) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("boom")
+	return gx.BasePath() + b.String()
+}
+
+// BoomForm is the generated form value of Boom (REQ-FRM-03).
+type BoomForm struct {
+	gx.FormMeta
+	Note gx.FormField[string]
+}
+
+// GxFormValue fills the form value of Boom (REQ-FRM-03).
+func (in *Boom) GxFormValue(errs map[string]string) gx.FormValue {
+	f := BoomForm{FormMeta: gx.FormMeta{Name: "boom", ID: "boom-form", Action: in.URL(), Method: "POST", Enctype: ""}}
+	f.Note = gx.FormField[string]{Name: "note", ID: gx.FieldID("boom", "note"), Value: in.Note, ErrorKey: errs["note"], Error: gx.Translate(errs["note"], gx.DefaultMessage(errs["note"])), Constraints: gx.Attrs{gx.Attr{Key: "maxlength", Value: "20", Kind: gx.AttrText}}, ValidateURL: gx.ValidateURL(in.URL(), "note")}
+	return f
+}
+
+// GxFieldName returns the form field name of a field pointer (REQ-FRM-02).
+func (in *Boom) GxFieldName(ptr any) string {
+	switch ptr {
+	case any(&in.Note):
+		return "note"
+	}
+	return ""
+}
+
+// GxNewForm returns a fresh Boom (REQ-FRM-02).
+func (in *Boom) GxNewForm() gx.FormInput { return &Boom{} }
+
+// GxRunForm calls the form handler with the concrete input type (REQ-FRM-02).
+func (in *Boom) GxRunForm(ctx *gx.Ctx, fn any) error {
+	return fn.(func(*gx.Ctx, *Boom) error)(ctx, in)
+}
+
+// Pattern returns the method and pattern of BoomPage.
+func (BoomPage) Pattern() string { return "GET /boom" }
+
+// Bind fills BoomPage from the request.
+func (in *BoomPage) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of BoomPage.
+func (in BoomPage) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("boom")
+	return gx.BasePath() + b.String()
+}
+
 // Pattern returns the method and pattern of Count.
 func (Count) Pattern() string { return "POST /count/{name}" }
 
@@ -395,6 +476,96 @@ func (in Leave) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of Login.
+func (Login) Pattern() string { return "POST /login" }
+
+// GxBindForm fills Login and returns one message key per field
+// that did not convert (REQ-FRM-07).
+func (in *Login) GxBindForm(r *http.Request) (map[string]string, error) {
+	errs := map[string]string{}
+	{
+		if v := gx.FormText(r, "password"); v != "" {
+			in.Password = string(v)
+		}
+	}
+	{
+		if v := gx.FormText(r, "code"); v != "" {
+			in.Code = string(v)
+		}
+	}
+	return errs, nil
+}
+
+// Bind fills Login from the request.
+func (in *Login) Bind(r *http.Request) error {
+	errs, err := in.GxBindForm(r)
+	if err != nil {
+		return err
+	}
+	for _, name := range gx.FieldNames(errs) {
+		return fmt.Errorf("gx: %s: %s", name, errs[name])
+	}
+	return nil
+}
+
+// URL returns the path of Login.
+func (in Login) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("login")
+	return gx.BasePath() + b.String()
+}
+
+// LoginForm is the generated form value of Login (REQ-FRM-03).
+type LoginForm struct {
+	gx.FormMeta
+	Password gx.FormField[string]
+	Code     gx.FormField[string]
+}
+
+// GxFormValue fills the form value of Login (REQ-FRM-03).
+func (in *Login) GxFormValue(errs map[string]string) gx.FormValue {
+	f := LoginForm{FormMeta: gx.FormMeta{Name: "login", ID: "login-form", Action: in.URL(), Method: "POST", Enctype: ""}}
+	f.Password = gx.FormField[string]{Name: "password", ID: gx.FieldID("login", "password"), Value: in.Password, ErrorKey: errs["password"], Error: gx.Translate(errs["password"], gx.DefaultMessage(errs["password"])), Constraints: gx.Attrs{gx.Bool("required", true)}, ValidateURL: gx.ValidateURL(in.URL(), "password")}
+	f.Code = gx.FormField[string]{Name: "code", ID: gx.FieldID("login", "code"), Value: in.Code, ErrorKey: errs["code"], Error: gx.Translate(errs["code"], gx.DefaultMessage(errs["code"])), Constraints: nil, ValidateURL: gx.ValidateURL(in.URL(), "code")}
+	return f
+}
+
+// GxFieldName returns the form field name of a field pointer (REQ-FRM-02).
+func (in *Login) GxFieldName(ptr any) string {
+	switch ptr {
+	case any(&in.Password):
+		return "password"
+	case any(&in.Code):
+		return "code"
+	}
+	return ""
+}
+
+// GxNewForm returns a fresh Login (REQ-FRM-02).
+func (in *Login) GxNewForm() gx.FormInput { return &Login{} }
+
+// GxRunForm calls the form handler with the concrete input type (REQ-FRM-02).
+func (in *Login) GxRunForm(ctx *gx.Ctx, fn any) error {
+	return fn.(func(*gx.Ctx, *Login) error)(ctx, in)
+}
+
+// Pattern returns the method and pattern of LoginPage.
+func (LoginPage) Pattern() string { return "GET /login" }
+
+// Bind fills LoginPage from the request.
+func (in *LoginPage) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of LoginPage.
+func (in LoginPage) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("login")
+	return gx.BasePath() + b.String()
+}
+
 // Pattern returns the method and pattern of Notify.
 func (Notify) Pattern() string { return "POST /notify" }
 
@@ -408,6 +579,98 @@ func (in Notify) URL() string {
 	var b strings.Builder
 	b.WriteString("/")
 	b.WriteString("notify")
+	return gx.BasePath() + b.String()
+}
+
+// Pattern returns the method and pattern of Op.
+func (Op) Pattern() string { return "POST /op" }
+
+// GxBindForm fills Op and returns one message key per field
+// that did not convert (REQ-FRM-07).
+func (in *Op) GxBindForm(r *http.Request) (map[string]string, error) {
+	errs := map[string]string{}
+	{
+		if v := gx.FormText(r, "op"); v != "" {
+			in.Op = string(v)
+		}
+	}
+	return errs, nil
+}
+
+// Bind fills Op from the request.
+func (in *Op) Bind(r *http.Request) error {
+	errs, err := in.GxBindForm(r)
+	if err != nil {
+		return err
+	}
+	for _, name := range gx.FieldNames(errs) {
+		return fmt.Errorf("gx: %s: %s", name, errs[name])
+	}
+	return nil
+}
+
+// URL returns the path of Op.
+func (in Op) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("op")
+	return gx.BasePath() + b.String()
+}
+
+// OpForm is the generated form value of Op (REQ-FRM-03).
+type OpForm struct {
+	gx.FormMeta
+	Op gx.FormField[string]
+}
+
+// GxFormValue fills the form value of Op (REQ-FRM-03).
+func (in *Op) GxFormValue(errs map[string]string) gx.FormValue {
+	f := OpForm{FormMeta: gx.FormMeta{Name: "op", ID: "op-form", Action: in.URL(), Method: "POST", Enctype: ""}}
+	f.Op = gx.FormField[string]{Name: "op", ID: gx.FieldID("op", "op"), Value: in.Op, ErrorKey: errs["op"], Error: gx.Translate(errs["op"], gx.DefaultMessage(errs["op"])), Constraints: nil, ValidateURL: gx.ValidateURL(in.URL(), "op")}
+	return f
+}
+
+// GxFieldName returns the form field name of a field pointer (REQ-FRM-02).
+func (in *Op) GxFieldName(ptr any) string {
+	switch ptr {
+	case any(&in.Op):
+		return "op"
+	}
+	return ""
+}
+
+// GxNewForm returns a fresh Op (REQ-FRM-02).
+func (in *Op) GxNewForm() gx.FormInput { return &Op{} }
+
+// GxRunForm calls the form handler with the concrete input type (REQ-FRM-02).
+func (in *Op) GxRunForm(ctx *gx.Ctx, fn any) error {
+	return fn.(func(*gx.Ctx, *Op) error)(ctx, in)
+}
+
+// Pattern returns the method and pattern of OpPage.
+func (OpPage) Pattern() string { return "GET /op" }
+
+// Bind fills OpPage from the request.
+func (in *OpPage) Bind(r *http.Request) error {
+	if v := r.URL.Query().Get("got"); v != "" {
+		in.Got = string(v)
+	}
+	return nil
+}
+
+// URL returns the path of OpPage.
+func (in OpPage) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("op")
+	q := url.Values{}
+	if in.Got != "" {
+		q.Set("got", in.Got)
+	}
+	if s := q.Encode(); s != "" {
+		b.WriteString("?")
+		b.WriteString(s)
+	}
 	return gx.BasePath() + b.String()
 }
 
@@ -448,6 +711,88 @@ func (in Quiet) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of Revoke.
+func (Revoke) Pattern() string { return "POST /sessions/revoke" }
+
+// GxBindForm fills Revoke and returns one message key per field
+// that did not convert (REQ-FRM-07).
+func (in *Revoke) GxBindForm(r *http.Request) (map[string]string, error) {
+	errs := map[string]string{}
+	{
+		if v := gx.FormText(r, "iD"); v != "" {
+			in.ID = string(v)
+		}
+	}
+	{
+		if v := gx.FormText(r, "code"); v != "" {
+			in.Code = string(v)
+		}
+	}
+	return errs, nil
+}
+
+// Bind fills Revoke from the request.
+func (in *Revoke) Bind(r *http.Request) error {
+	errs, err := in.GxBindForm(r)
+	if err != nil {
+		return err
+	}
+	for _, name := range gx.FieldNames(errs) {
+		return fmt.Errorf("gx: %s: %s", name, errs[name])
+	}
+	return nil
+}
+
+// URL returns the path of Revoke.
+func (in Revoke) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("sessions")
+	b.WriteString("/")
+	b.WriteString("revoke")
+	return gx.BasePath() + b.String()
+}
+
+// RevokeForm is the generated form value of Revoke (REQ-FRM-03).
+type RevokeForm struct {
+	gx.FormMeta
+	ID   gx.FormField[string]
+	Code gx.FormField[string]
+}
+
+// GxFormValue fills the form value of Revoke (REQ-FRM-03).
+func (in *Revoke) GxFormValue(errs map[string]string) gx.FormValue {
+	key := gx.TextValue(in.ID)
+	form := "revoke"
+	f := RevokeForm{FormMeta: gx.FormMeta{Name: "revoke", ID: "revoke-form", Key: key, KeyField: "iD", Action: in.URL(), Method: "POST", Enctype: ""}}
+	if key != "" {
+		form = gx.FieldID(form, key)
+		f.FormMeta.ID = gx.FieldID(f.FormMeta.ID, key)
+	}
+	f.ID = gx.FormField[string]{Name: "iD", ID: gx.FieldID(form, "iD"), Value: in.ID, ErrorKey: errs["iD"], Error: gx.Translate(errs["iD"], gx.DefaultMessage(errs["iD"])), Constraints: nil, ValidateURL: gx.ValidateURL(in.URL(), "iD")}
+	f.Code = gx.FormField[string]{Name: "code", ID: gx.FieldID(form, "code"), Value: in.Code, ErrorKey: errs["code"], Error: gx.Translate(errs["code"], gx.DefaultMessage(errs["code"])), Constraints: gx.Attrs{gx.Bool("required", true)}, ValidateURL: gx.ValidateURL(in.URL(), "code")}
+	return f
+}
+
+// GxFieldName returns the form field name of a field pointer (REQ-FRM-02).
+func (in *Revoke) GxFieldName(ptr any) string {
+	switch ptr {
+	case any(&in.ID):
+		return "iD"
+	case any(&in.Code):
+		return "code"
+	}
+	return ""
+}
+
+// GxNewForm returns a fresh Revoke (REQ-FRM-02).
+func (in *Revoke) GxNewForm() gx.FormInput { return &Revoke{} }
+
+// GxRunForm calls the form handler with the concrete input type (REQ-FRM-02).
+func (in *Revoke) GxRunForm(ctx *gx.Ctx, fn any) error {
+	return fn.(func(*gx.Ctx, *Revoke) error)(ctx, in)
+}
+
 // Pattern returns the method and pattern of Seen.
 func (Seen) Pattern() string { return "GET /seen" }
 
@@ -461,6 +806,22 @@ func (in Seen) URL() string {
 	var b strings.Builder
 	b.WriteString("/")
 	b.WriteString("seen")
+	return gx.BasePath() + b.String()
+}
+
+// Pattern returns the method and pattern of Sessions.
+func (Sessions) Pattern() string { return "GET /sessions" }
+
+// Bind fills Sessions from the request.
+func (in *Sessions) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of Sessions.
+func (in Sessions) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("sessions")
 	return gx.BasePath() + b.String()
 }
 

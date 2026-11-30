@@ -223,6 +223,8 @@ The directive changes signals only. To show an optimistic row or label, bind it 
 
 The request of an optimistic update goes one time. The adapter does not send it again after a failure.
 
+A Gx form has no `on:submit` handler: `optimistic:submit` on an element that spreads `p.F.Attrs()` runs just before the runtime sends the form. Read [An optimistic form](/guides/forms/#an-optimistic-form).
+
 An action with `.debounce` or `.throttle` sends its request later, so its optimistic directive has no rollback. `gx check` reports [GX4013](/errors/GX4013/) for a directive with no action.
 
 ## Shared signals

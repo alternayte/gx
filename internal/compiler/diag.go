@@ -18,6 +18,9 @@ const (
 	CodeDuplicate   = "GX3004"
 	CodeRoutePkg    = "GX3005"
 	CodeRouteMethod = "GX3006"
+	// CodeRouteKey is a route type with two key fields, or a key field
+	// that is not a bound field of a basic type (REQ-FRM-03).
+	CodeRouteKey = "GX3007"
 
 	CodeRequiredProp     = "GX2001"
 	CodeUnknownComponent = "GX2002"
@@ -42,6 +45,13 @@ const (
 	CodeBadParent         = "GX2020"
 	CodeHeadingOrder      = "GX2021"
 	CodeDuplicateAttr     = "GX2022"
+	// CodeFormKey is a form of a route type with no key field that
+	// renders in a loop (REQ-FRM-03). It is a hint.
+	CodeFormKey = "GX2023"
+	// CodePasswordValue is an input of type password with a value
+	// (REQ-FRM-03).
+	// It is a hint: the render drops the value.
+	CodePasswordValue = "GX2024"
 
 	CodeTrustedHTML = "GX7001"
 	CodeSecret      = "GX7002"
@@ -168,6 +178,8 @@ var Catalog = []Info{
 	{CodeBadParent, "element in a parent where a browser moves or drops it"},
 	{CodeHeadingOrder, "heading skips a level"},
 	{CodeDuplicateAttr, "two attributes with one name on one element"},
+	{CodeFormKey, "form of a route type with no key field renders in a loop"},
+	{CodePasswordValue, "password input with a value"},
 	{CodeURLAttr, "dynamic URL attribute"},
 	{CodeUnrenderable, "value cannot render as text"},
 	{CodeRouteField, "route field type cannot bind"},
@@ -177,6 +189,7 @@ var Catalog = []Info{
 	{CodeDuplicate, "duplicate route pattern"},
 	{CodeRoutePkg, "route package contents"},
 	{CodeRouteMethod, "route field has the name of a generated method"},
+	{CodeRouteKey, "route type has two key fields, or a key field that cannot bind"},
 	{CodeActionMissing, "no action is registered for a route type"},
 	{CodeActionTwice, "more than one action is registered for a route type"},
 	{CodeActionMissingSignal, "no signal is declared for a signal-bound field"},

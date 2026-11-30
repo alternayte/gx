@@ -44,6 +44,8 @@ Each page shows the cause, an example that gives the diagnostic, and the fix.
 | [GX2020](/errors/GX2020/) | Element in a parent where a browser moves or drops it. |
 | [GX2021](/errors/GX2021/) | Warning: a heading skips a level. |
 | [GX2022](/errors/GX2022/) | Two attributes with one name on one element. |
+| [GX2023](/errors/GX2023/) | Hint: a form of a route type with no key field renders in a loop. |
+| [GX2024](/errors/GX2024/) | Hint: a password input has a value. |
 
 ## Routes
 
@@ -56,6 +58,7 @@ Each page shows the cause, an example that gives the diagnostic, and the fix.
 | [GX3004](/errors/GX3004/) | Duplicate route pattern. |
 | [GX3005](/errors/GX3005/) | Route package contents. |
 | [GX3006](/errors/GX3006/) | Route field has the name of a generated method. |
+| [GX3007](/errors/GX3007/) | Route type has two key fields, or a key field that cannot bind. |
 
 ## Actions, signals and client expressions
 

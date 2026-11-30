@@ -409,7 +409,17 @@ export const mount = async (root: ShadowRoot, answer: Answer, host: Host): Promi
   // submit sends a form of the widget to its action (REQ-ISL-20). The
   // answer morphs the form with its errors, or is a step for the host.
   const submit = async (form: HTMLFormElement, submitter: HTMLElement | null): Promise<void> => {
-    const data = new FormData(form)
+    // The name and value of the button that submitted the form go with the
+    // fields, as the submit of the browser sends them. A browser that does
+    // not take the submitter throws, and gets them appended.
+    let data: FormData
+    try {
+      data = new FormData(form, submitter)
+    } catch {
+      data = new FormData(form)
+      const name = submitter?.getAttribute('name')
+      if (name) data.append(name, (submitter as HTMLButtonElement).value ?? '')
+    }
     const path = submitter?.getAttribute('formaction') ?? form.getAttribute('action') ?? ''
     const init: RequestInit = { method: (form.getAttribute('method') ?? 'post').toUpperCase(), headers: { Accept: 'application/json' } }
     if (form.enctype === 'multipart/form-data') {
@@ -423,7 +433,16 @@ export const mount = async (root: ShadowRoot, answer: Answer, host: Host): Promi
     // A form with data-gx-close="success" closes its overlay when the
     // answer has no error (REQ-REG-07).
     const overlay = overlayOf(submitter ?? form)
+    // An optimistic:submit directive of the form runs now; its signals
+    // come back when the submit fails (REQ-ACT-18).
+    form.dispatchEvent(new Event('gx-submit'))
+    const saved = kept
+    kept = undefined
     if (await send(path, init)) overlay?.dispatchEvent(new CustomEvent('gx:close', { bubbles: true }))
+    else if (saved && alive) {
+      store.merge(saved, false, [])
+      scan()
+    }
     // A form that came back with errors has a summary: it takes the focus.
     root.querySelector<HTMLElement>('[data-gx-error-summary]')?.focus()
   }
@@ -433,7 +452,13 @@ export const mount = async (root: ShadowRoot, answer: Answer, host: Host): Promi
     const path = el.getAttribute('data-gx-validate-url')
     if (!path) return undefined
     const value = el.type === 'checkbox' ? (el.checked ? el.value || 'on' : '') : el.value
-    return send(path, { method: 'POST', headers: { Accept: 'application/json' }, body: new URLSearchParams([[el.name, value]]) }).then(() => undefined)
+    const body = new URLSearchParams([[el.name, value]])
+    // A form with a key field sends the key, so the patch finds the field
+    // of this form (REQ-FRM-03).
+    const keyName = el.form?.getAttribute('data-gx-key-field') ?? ''
+    const key = keyName === '' ? null : el.form?.elements.namedItem(keyName)
+    if (key instanceof HTMLInputElement && keyName !== el.name) body.set(keyName, key.value)
+    return send(path, { method: 'POST', headers: { Accept: 'application/json' }, body }).then(() => undefined)
   }
 
   // apply does one step of the answer of an action.

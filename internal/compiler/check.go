@@ -91,6 +91,9 @@ func CheckApp(root string, opt CheckOptions) []Diagnostic {
 			}
 		}
 	}
+	if res != nil && l != nil {
+		add(l.formHints(res, dirs))
+	}
 	if res != nil {
 		add(res.hints)
 		if len(out) == 0 || !Failed(out) {

@@ -44,6 +44,10 @@ func main() {
 		}()
 		w.WriteHeader(http.StatusNoContent)
 	})
+	// The number of calls of the form whose handler panics (issue 30).
+	mux.HandleFunc("GET /booms", func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(strconv.Itoa(board.Booms())))
+	})
 	log.Fatal(http.ListenAndServe("127.0.0.1:"+os.Getenv("PORT"), mux))
 }
 

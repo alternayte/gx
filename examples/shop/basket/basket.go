@@ -51,7 +51,7 @@ var BasketPage = gx.Page(
 	func(c *gx.Ctx, in route.Page) (BasketViewProps, error) {
 		// Each viewer of the page with the same room name shares the
 		// note. A real app gives a key that its user can see.
-		return BasketViewProps{Lines: lines(), Room: gx.RoomKey(c, in.Room)}, nil
+		return BasketViewProps{Lines: lines(), Room: gx.RoomKey(c, in.Room), Rate: Rate.Props(&route.Rate{}).F}, nil
 	},
 	BasketView)
 
@@ -149,7 +149,14 @@ var StarSet = gx.Action(func(c *gx.Ctx, in route.StarSet) error {
 // the page then shows an error toast and puts the stars back.
 var StarCheck = gx.Action(func(c *gx.Ctx, in route.StarCheck) error { return nil })
 
+// Rate fails after a moment, so the page shows the optimistic rating of the
+// form and then the rating of before (REQ-ACT-18).
+var Rate = gx.Form(func(c *gx.Ctx, in *route.Rate) error {
+	time.Sleep(150 * time.Millisecond)
+	return errors.New("the shop did not save the rating")
+}, Rating)
+
 // Routes collects the basket page and its actions.
 // The routes of the room of the shared note are in the same group, so a
 // viewer of a room passes the middleware of the pages.
-var Routes = append(gx.Collect(BasketPage, Bump, Reset, Star, StarFail, StarSet, StarCheck, SetQty, Count), NoteRoom...)
+var Routes = append(gx.Collect(BasketPage, Bump, Reset, Star, StarFail, StarSet, StarCheck, Rate, SetQty, Count), NoteRoom...)

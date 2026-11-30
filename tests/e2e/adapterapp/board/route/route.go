@@ -153,3 +153,72 @@ type Stop struct {
 type Shut struct {
 	gx.Route `POST /shut`
 }
+
+// Sessions is the page with one revoke form for each row (issue 21).
+type Sessions struct {
+	gx.Route `GET /sessions`
+}
+
+// Revoke is the form of one row. Its key field gives each form its own
+// ids, and a failed submit patches the form of its row.
+type Revoke struct {
+	gx.Route `POST /sessions/revoke`
+	ID       string `gx:"key"`
+	Code     string
+}
+
+// Rules declares the rules of the form.
+func (in *Revoke) Rules() gx.Rules {
+	return gx.Rules{gx.Field(&in.Code, gx.Required)}
+}
+
+// OpPage is the page of the form with two submit buttons (issue 22). Got is
+// the button that the last submit sent.
+type OpPage struct {
+	gx.Route `GET /op`
+	Got      string `query:"got"`
+}
+
+// Op is the form with two submit buttons of one name.
+type Op struct {
+	gx.Route `POST /op`
+	Op       string
+}
+
+// Rules declares the rules of the form.
+func (in *Op) Rules() gx.Rules {
+	return gx.Rules{gx.Field(&in.Op, gx.OneOf("save", "delete"))}
+}
+
+// LoginPage is the page of the sign-in form (issue 25).
+type LoginPage struct {
+	gx.Route `GET /login`
+}
+
+// Login is a sign-in form with a password and a code.
+type Login struct {
+	gx.Route `POST /login`
+	Password string
+	Code     string
+}
+
+// Rules declares the rules of the form.
+func (in *Login) Rules() gx.Rules {
+	return gx.Rules{gx.Field(&in.Password, gx.Required)}
+}
+
+// BoomPage is the page of the form whose handler panics (issue 30).
+type BoomPage struct {
+	gx.Route `GET /boom`
+}
+
+// Boom is the form whose handler panics.
+type Boom struct {
+	gx.Route `POST /boom`
+	Note     string
+}
+
+// Rules declares the rules of the form.
+func (in *Boom) Rules() gx.Rules {
+	return gx.Rules{gx.Field(&in.Note, gx.MaxLen(20))}
+}

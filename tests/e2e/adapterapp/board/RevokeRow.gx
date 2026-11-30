@@ -1,0 +1,15 @@
+package board
+
+import "adapterapp/board/route"
+
+props {
+  F route.RevokeForm
+}
+
+<form {...p.F.Attrs()} novalidate>
+  <input type="hidden" {...p.F.ID.Attrs()} />
+  <label for={p.F.Code.ID}>Code of {p.F.Key}</label>
+  <input {...p.F.Code.Attrs()} type="text" />
+  <p id={p.F.Code.ID + "-error"} role="alert">{p.F.Code.Error}</p>
+  <button type="submit">Revoke</button>
+</form>

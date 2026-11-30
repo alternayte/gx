@@ -1,0 +1,16 @@
+package board
+
+import "adapterapp/board/route"
+
+props {
+  F route.OpForm
+  Got string
+}
+
+<gx.Head title="Op" />
+<h1 id="op">Op</h1>
+<output id="op-got">{p.Got}</output>
+<form {...p.F.Attrs()}>
+  <button id="op-save" type="submit" name="op" value="save">Save</button>
+  <button id="op-delete" type="submit" name="op" value="delete">Delete</button>
+</form>

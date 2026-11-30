@@ -1,0 +1,16 @@
+package basket
+
+import "github.com/alternayte/gx/examples/shop/basket/route"
+
+props {
+  F route.RateForm
+}
+
+signals {
+  Rated bool = false
+}
+
+<form class="my-4 flex items-center gap-2 rounded-xl border border-border bg-card p-4 text-card-foreground" {...p.F.Attrs()} optimistic:submit={$Rated = true}>
+  <span>Rated: <b id="rated" text={$Rated}>false</b></span>
+  <button id="rate-fail" class="rounded-md border border-border px-2 text-sm" type="submit">Rate, and the server fails</button>
+</form>

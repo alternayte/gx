@@ -19,6 +19,7 @@ runtime:
     bun build runtime/js/tool.ts --outfile runtime/js/tool.js --target browser --minify
     bun build runtime/js/nav.ts --outfile runtime/js/nav.js --target browser --minify
     bun build runtime/js/topic.ts --outfile runtime/js/topic.js --target browser --minify
+    bun build runtime/js/forms.ts --outfile runtime/js/forms.js --target browser --minify
     bun build runtime/js/dev.ts --outfile internal/devserver/devclient.js --target browser --minify
     bun build runtime/js/widget.ts --outfile runtime/js/widget.js --target browser --minify
     bun build runtime/js/widget-behaviors.ts --outfile runtime/js/widget-behaviors.js --target browser --minify

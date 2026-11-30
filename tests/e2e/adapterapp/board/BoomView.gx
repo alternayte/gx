@@ -1,0 +1,15 @@
+package board
+
+import "adapterapp/board/route"
+
+props {
+  F route.BoomForm
+}
+
+<gx.Head title="Boom" />
+<h1 id="boom">Boom</h1>
+<form {...p.F.Attrs()}>
+  <label for={p.F.Note.ID}>Note</label>
+  <input {...p.F.Note.Attrs()} type="text" />
+  <button id="boom-submit" type="submit">Send</button>
+</form>

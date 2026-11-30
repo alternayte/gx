@@ -19,8 +19,19 @@ import (
 type FormMeta struct {
 	// Name is the input type in lower-first form, for example "signup".
 	Name string
-	// ID is the id of the form element, for example "signup-form".
+	// ID is the id of the form element, for example "signup-form". A form
+	// with a key has the key in its id: "revokeSession-form-<key>".
 	ID string
+	// Key is the value of the key field of the route type, the field with
+	// the tag gx:"key". It is "" for a route type with no key field, and
+	// for a key field with an empty value. The key is in the id of the
+	// form and of each field, so two forms of one route type on one page
+	// have different ids.
+	Key string
+	// KeyField is the form name of the key field, or "". Live validation
+	// sends the value of that field, so the patch finds the field of the
+	// same form (REQ-FRM-06).
+	KeyField string
 	// Action is the form action URL, from the route pattern.
 	Action string
 	// Method is the HTTP method, for example "POST".
@@ -45,6 +56,15 @@ func (m FormMeta) GxFormAction() string { return m.Action }
 // GxFormMethod implements FormValue.
 func (m FormMeta) GxFormMethod() string { return m.Method }
 
+// GxFieldPrefix returns the first part of the id of each field: the name,
+// or the name and the key for a form with a key.
+func (m FormMeta) GxFieldPrefix() string {
+	if m.Key == "" {
+		return m.Name
+	}
+	return FieldID(m.Name, m.Key)
+}
+
 // Attrs returns the attributes of the form element. The client runtime
 // submits every form marked with data-gx-form through the adapter
 // (REQ-FRM-05).
@@ -57,6 +77,9 @@ func (m FormMeta) Attrs() Attrs {
 	}
 	if m.Enctype != "" {
 		out = append(out, Attr{Key: "enctype", Value: m.Enctype, Kind: AttrText})
+	}
+	if m.Key != "" && m.KeyField != "" {
+		out = append(out, Attr{Key: "data-gx-key-field", Value: m.KeyField, Kind: AttrText})
 	}
 	if m.Tool != "" {
 		// The form is a tool for an agent while it is on the page
@@ -626,7 +649,12 @@ func (f *form[In, P]) validate(w http.ResponseWriter, r *http.Request, in FormIn
 			break
 		}
 	}
-	fieldID := in.GxFormValue(nil).GxFormName() + "-" + field
+	fv := in.GxFormValue(nil)
+	prefix := fv.GxFormName()
+	if p, ok := fv.(interface{ GxFieldPrefix() string }); ok {
+		prefix = p.GxFieldPrefix()
+	}
+	fieldID := FieldID(prefix, field)
 	message := ""
 	if key != "" {
 		message = Translate(key, fallback)

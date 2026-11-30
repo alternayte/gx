@@ -117,3 +117,23 @@ test('REQ-ACT-18 a second click while the request is in flight changes no signal
   await page.click('#star-ok')
   expect(await settle('2')).toEqual(['0', '1', '2'])
 })
+
+test('REQ-ACT-18 optimistic:submit of a Gx form changes the signal at once and puts it back when the submit fails', async () => {
+  await page.evaluate(() => {
+    const el = document.querySelector('#rated')!
+    const seen: string[] = [el.textContent ?? '']
+    ;(window as unknown as { rated: string[] }).rated = seen
+    new MutationObserver(() => seen.push(el.textContent ?? '')).observe(el, { childList: true, characterData: true, subtree: true })
+  })
+  const rated = (): Promise<string[]> => page.evaluate(() => (window as unknown as { rated: string[] }).rated)
+  const answer = page.waitForResponse((res) => res.url().endsWith('/basket/rate'))
+  await page.click('#rate-fail')
+  // The new value shows before the answer: the server waits 150 ms.
+  await page.waitForFunction(() => document.querySelector('#rated')?.textContent === 'true', undefined, { timeout: 1000 })
+  const res = await answer
+  expect(res.headers()['gx-error']).toBe('1')
+  await page.waitForSelector('#gx-toaster [data-gx-toast][data-kind="error"]')
+  await page.waitForFunction(() => document.querySelector('#rated')?.textContent === 'false', undefined, { timeout: 5000 })
+  expect((await rated()).filter((v, i, all) => i === 0 || v !== all[i - 1])).toEqual(['false', 'true', 'false'])
+  expect((await page.textContent('#gx-toaster')) ?? '').toContain('the shop did not save the rating')
+})

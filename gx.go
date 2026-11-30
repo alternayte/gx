@@ -412,7 +412,13 @@ func writeAttrs(b *bytes.Buffer, name string, attrs Attrs, st *renderState) {
 	if hasDuplicateName(attrs) {
 		attrs = mergeAttrs(attrs)
 	}
+	// A password input never gets its value back: not after a failed
+	// submit, not in a patch, not from a spread or a prop.
+	secret := name == "input" && isPassword(attrs)
 	for _, a := range attrs {
+		if secret && a.Key == "value" {
+			continue
+		}
 		if a.Kind == AttrBool {
 			if a.Value == "true" {
 				b.WriteByte(' ')
@@ -514,6 +520,17 @@ func writeAttrs(b *bytes.Buffer, name string, attrs Attrs, st *renderState) {
 		b.WriteString(escapeAttr(st.nonce))
 		b.WriteByte('"')
 	}
+}
+
+// isPassword reports whether the attributes of an input give it the type
+// password. The browser reads the value of type in any letter case.
+func isPassword(attrs Attrs) bool {
+	for i := len(attrs) - 1; i >= 0; i-- {
+		if attrs[i].Key == "type" && attrs[i].Kind != AttrBool {
+			return strings.EqualFold(attrs[i].Value, "password")
+		}
+	}
+	return false
 }
 
 // attrName reports whether a is an attribute with a name of HTML. An action

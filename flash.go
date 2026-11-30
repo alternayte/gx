@@ -160,6 +160,31 @@ func clearFlash(h http.Header, r *http.Request) {
 // flash.
 func FlashToasts() Node { return flashNode{} }
 
+// failedToastTemplate returns the template of the error toast of a form
+// submit that got no answer the runtime can apply, such as a network
+// failure or a CSRF 403 (REQ-FRM-05). A page with a toaster and the adapter
+// holds it in its head, rendered by the toast component of the app, and the
+// runtime puts a copy into the toaster. The text is the message of the key
+// "gx.form_failed" (REQ-FRM-10).
+func failedToastTemplate(r *http.Request) string {
+	b := getBuffer()
+	defer putBuffer(b)
+	b.WriteString(`<template data-gx-toast-failed>`)
+	renderNode(b, RenderToast(r, formFailedToast()), newRenderState(r))
+	b.WriteString(`</template>`)
+	return b.String()
+}
+
+// formFailedToast returns the toast that the runtime shows when a form submit
+// gets no answer that it can apply (REQ-FRM-05).
+func formFailedToast() ToastPatch {
+	return ToastPatch{
+		Text: Translate("gx.form_failed", "The form was not sent. Try again."),
+		Kind: ToastError,
+		ID:   "form-failed",
+	}
+}
+
 // flashNode renders the toasts of the flash of the request.
 type flashNode struct{}
 

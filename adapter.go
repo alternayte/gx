@@ -166,6 +166,9 @@ func (a *App) flush(w http.ResponseWriter, r *http.Request, b *bufferedWriter, n
 	ct := b.header.Get("Content-Type")
 	var links []string
 	page := false
+	if needs != nil && needs.toast && needs.adapter && strings.Contains(ct, "text/html") {
+		needs.failed = failedToastTemplate(r)
+	}
 	switch {
 	case needs != nil && needs.shell != nil && strings.Contains(ct, "text/html"):
 		// A rendered fragment becomes a document at every status, so an
@@ -292,6 +295,7 @@ func (a *App) headAssets(needs *runtimeNeeds) []byte {
 	for _, n := range a.scriptNodes(needs) {
 		b.WriteString(stringNonce(n, needs.nonce))
 	}
+	b.WriteString(needs.failed)
 	return b.Bytes()
 }
 
@@ -343,6 +347,11 @@ func (a *App) scriptNodes(needs *runtimeNeeds) []Node {
 	// tells each listening element (REQ-ACT-22).
 	if needs.topic && needs.adapter {
 		out = append(out, a.behaviorRuntime("topic"))
+	}
+	// The form module submits a Gx form through the adapter and runs
+	// live validation (REQ-FRM-05, REQ-FRM-06).
+	if needs.form && needs.adapter {
+		out = append(out, a.behaviorRuntime("forms"))
 	}
 	return out
 }

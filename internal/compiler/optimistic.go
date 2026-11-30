@@ -46,6 +46,21 @@ func (g *gen) optimisticAction(el *Element, a *Attr) *Attr {
 	return nil
 }
 
+// optimisticForm reports whether a is optimistic:submit on an element with
+// no on:submit action that spreads the Attrs of a generated form value: the
+// runtime submits the form and runs the directive first (REQ-ACT-18).
+func (g *gen) optimisticForm(el *Element, a *Attr) bool {
+	if onEvent(a.Name) != "submit" || g.optimisticAction(el, a) != nil {
+		return false
+	}
+	for i := range el.Attrs {
+		if g.res.spreadOf[&el.Attrs[i]].form != "" {
+			return true
+		}
+	}
+	return false
+}
+
 // hasOptimistic reports whether the element has an optimistic directive for
 // the event of the on: attribute a.
 func hasOptimistic(el *Element, a *Attr) bool {

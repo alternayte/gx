@@ -91,6 +91,73 @@ func (in Page) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of Rate.
+func (Rate) Pattern() string { return "POST /basket/rate" }
+
+// GxBindForm fills Rate and returns one message key per field
+// that did not convert (REQ-FRM-07).
+func (in *Rate) GxBindForm(r *http.Request) (map[string]string, error) {
+	errs := map[string]string{}
+	{
+		if v := gx.FormText(r, "note"); v != "" {
+			in.Note = string(v)
+		}
+	}
+	return errs, nil
+}
+
+// Bind fills Rate from the request.
+func (in *Rate) Bind(r *http.Request) error {
+	errs, err := in.GxBindForm(r)
+	if err != nil {
+		return err
+	}
+	for _, name := range gx.FieldNames(errs) {
+		return fmt.Errorf("gx: %s: %s", name, errs[name])
+	}
+	return nil
+}
+
+// URL returns the path of Rate.
+func (in Rate) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("basket")
+	b.WriteString("/")
+	b.WriteString("rate")
+	return gx.BasePath() + b.String()
+}
+
+// RateForm is the generated form value of Rate (REQ-FRM-03).
+type RateForm struct {
+	gx.FormMeta
+	Note gx.FormField[string]
+}
+
+// GxFormValue fills the form value of Rate (REQ-FRM-03).
+func (in *Rate) GxFormValue(errs map[string]string) gx.FormValue {
+	f := RateForm{FormMeta: gx.FormMeta{Name: "rate", ID: "rate-form", Action: in.URL(), Method: "POST", Enctype: ""}}
+	f.Note = gx.FormField[string]{Name: "note", ID: gx.FieldID("rate", "note"), Value: in.Note, ErrorKey: errs["note"], Error: gx.Translate(errs["note"], gx.DefaultMessage(errs["note"])), Constraints: gx.Attrs{gx.Attr{Key: "maxlength", Value: "20", Kind: gx.AttrText}}, ValidateURL: gx.ValidateURL(in.URL(), "note")}
+	return f
+}
+
+// GxFieldName returns the form field name of a field pointer (REQ-FRM-02).
+func (in *Rate) GxFieldName(ptr any) string {
+	switch ptr {
+	case any(&in.Note):
+		return "note"
+	}
+	return ""
+}
+
+// GxNewForm returns a fresh Rate (REQ-FRM-02).
+func (in *Rate) GxNewForm() gx.FormInput { return &Rate{} }
+
+// GxRunForm calls the form handler with the concrete input type (REQ-FRM-02).
+func (in *Rate) GxRunForm(ctx *gx.Ctx, fn any) error {
+	return fn.(func(*gx.Ctx, *Rate) error)(ctx, in)
+}
+
 // Pattern returns the method and pattern of Reset.
 func (Reset) Pattern() string { return "POST /basket/reset" }
 

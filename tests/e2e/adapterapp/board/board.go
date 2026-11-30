@@ -201,7 +201,68 @@ var shut = gx.Action(func(c *gx.Ctx, in route.Shut) error {
 
 // Routes lists every page, action and form of the slice.
 var Routes = gx.Collect(homePage, aboutPage, inc, addLast, addFirst, swap, drop, leave, notify, emit, fail, quiet,
-	fade, lazy, seen, tick, count, joinPage, join, signInPage, ordersPage, freshOrders, haltPage, halt, stop, shut)
+	fade, lazy, seen, tick, count, joinPage, join, signInPage, ordersPage, freshOrders, haltPage, halt, stop, shut,
+	sessionsPage, revoke, opPage, op, loginPage, login, boomPage, boom)
+
+var sessionsPage = gx.Page(func(c *gx.Ctx, in route.Sessions) (SessionsViewProps, error) {
+	var props SessionsViewProps
+	for _, id := range []string{"a", "b", "c"} {
+		props.Rows = append(props.Rows, revoke.Props(&route.Revoke{ID: id}).F)
+	}
+	return props, nil
+}, SessionsView)
+
+// revoke counts the revokes of each row (issue 21).
+var revoke = gx.Form(func(c *gx.Ctx, in *route.Revoke) error {
+	state.Lock()
+	state.counts["revoke-"+in.ID]++
+	state.Unlock()
+	return nil
+}, RevokeRow)
+
+var opPage = gx.Page(func(c *gx.Ctx, in route.OpPage) (OpViewProps, error) {
+	props := op.Props(&route.Op{})
+	props.Got = in.Got
+	return props, nil
+}, OpView)
+
+// op answers with the name of the button that submitted the form (issue
+// 22).
+var op = gx.Form(func(c *gx.Ctx, in *route.Op) error {
+	return c.Redirect(route.OpPage{Got: in.Op})
+}, OpView)
+
+var loginPage = gx.Page(func(c *gx.Ctx, in route.LoginPage) (LoginViewProps, error) {
+	return login.Props(&route.Login{}), nil
+}, LoginView)
+
+// login takes the code 1234 only, so a wrong code renders the form again
+// (issue 25).
+var login = gx.Form(func(c *gx.Ctx, in *route.Login) error {
+	if in.Code != "1234" {
+		return gx.FieldError(&in.Code, "code.wrong")
+	}
+	return c.Redirect(route.About{})
+}, LoginView)
+
+var boomPage = gx.Page(func(c *gx.Ctx, in route.BoomPage) (BoomViewProps, error) {
+	return boom.Props(&route.Boom{}), nil
+}, BoomView)
+
+// boom counts its calls and panics (issue 30).
+var boom = gx.Form(func(c *gx.Ctx, in *route.Boom) error {
+	state.Lock()
+	state.counts["boom"]++
+	state.Unlock()
+	panic("boom")
+}, BoomView)
+
+// Booms is the number of calls of the form whose handler panics.
+func Booms() int {
+	state.Lock()
+	defer state.Unlock()
+	return state.counts["boom"]
+}
 
 // orders holds the value of each topic key and the number of runs of the
 // action of a page that listens to it (REQ-ACT-22).

@@ -866,8 +866,9 @@ func (g *gen) attrsExpr(el *Element) string {
 					} else if tree, ok := g.clientAttrTree(a, site); ok {
 						if a.Optimistic {
 							keep, wrote := g.keepExpr(site)
+							form := g.optimisticForm(el, a)
 							switch {
-							case g.optimisticAction(el, a) == nil:
+							case g.optimisticAction(el, a) == nil && !form:
 								g.fail(a, CodeOptimistic, "optimistic directive", "the element has no on:%s handler that invokes an action", onEvent(a.Name))
 								continue
 							case !wrote:
@@ -879,6 +880,14 @@ func (g *gen) attrsExpr(el *Element) string {
 							// saves the signals of the widget.
 							v = keep + " + " + v
 							tree = "gx.ExprOp(" + strconv.Quote("keep") + ", " + tree + ")"
+							if form {
+								// A Gx form submits from the capture
+								// listener of the runtime, before the
+								// listeners of the form. The runtime
+								// dispatches gx-submit on the form just
+								// before it sends the request (REQ-ACT-18).
+								name = "data-on:gx-submit"
+							}
 						}
 						static = append(static, fmt.Sprintf("gx.Client(%s, %s, %s)", strconv.Quote(name), v, tree))
 					}

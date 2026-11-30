@@ -10,7 +10,9 @@ import (
 	"go/types"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"golang.org/x/tools/go/packages"
@@ -31,6 +33,7 @@ type typesResult struct {
 	qualPkgs   map[*File]map[int]map[string]string
 	nodeIface  *types.Interface
 	formIface  *types.Interface
+	fieldIface *types.Interface
 	errIface   *types.Interface
 	stringer   *types.Interface
 	propTypes  map[*File][]types.Type  // props field types, in declaration order
@@ -48,8 +51,11 @@ type typesResult struct {
 	sigActions map[string]bool // actions with signal-bound fields
 	// typeDiags holds the type-check diagnostics of each .gx file, so an
 	// incremental pass can keep the unchanged ones (NFR-05).
-	typeDiags   map[string][]Diagnostic
-	exprTypes   map[ast.Expr]types.Type
+	typeDiags map[string][]Diagnostic
+	exprTypes map[ast.Expr]types.Type
+	// spreadOf holds what a spread of the form X.Attrs() spreads: the
+	// form value of a route type or a form field (REQ-FRM-03).
+	spreadOf    map[*Attr]spreadSource
 	clientBy    map[*Attr]*clientSite
 	clientSites []*clientSite
 	scopedMap   map[*File]bool
@@ -78,6 +84,9 @@ type probe struct {
 	clientDiags []Diagnostic
 	// topics counts the arguments of on:topic in the probe.
 	topics int
+	// spreads holds the spread attributes of the main probe, in the
+	// order of their names _gxSpread0, _gxSpread1 and so on.
+	spreads []*Attr
 }
 
 // analyze type-checks every .gx file in dirs. It generates shadow Go files in
@@ -100,6 +109,7 @@ func (l *loader) analyze(root string, dirs []string) (*typesResult, []Diagnostic
 		sigActions: map[string]bool{},
 		typeDiags:  map[string][]Diagnostic{},
 		exprTypes:  map[ast.Expr]types.Type{},
+		spreadOf:   map[*Attr]spreadSource{},
 		clientBy:   map[*Attr]*clientSite{},
 		scopedMap:  map[*File]bool{},
 		symbols:    map[string][]Symbol{},
@@ -726,6 +736,7 @@ func (l *loader) collectTypes(res *typesResult, info *types.Info, fset *token.Fi
 	for expr, tv := range info.Types {
 		res.exprTypes[expr] = tv.Type
 	}
+	res.collectSpreads(info, file, pr)
 	// The site ASTs must come from the probe file so that TypesInfo has
 	// their types. The probe preserves site order, so one counter each
 	// for expressions and for statement blocks rebinds them.
@@ -911,6 +922,57 @@ func (l *loader) collectSignalTypes(res *typesResult, info *types.Info, fset *to
 	}
 }
 
+// spreadSource is what one spread X.Attrs() spreads. form is the
+// package.Type key of the route type of a form value, or "". field is true
+// for a form field.
+type spreadSource struct {
+	form  string
+	field bool
+}
+
+// collectSpreads reads the type of X of each probed spread X.Attrs(): a
+// generated form value of a route type, or a form field.
+func (r *typesResult) collectSpreads(info *types.Info, file *ast.File, pr *probe) {
+	if len(pr.spreads) == 0 || r.formIface == nil {
+		return
+	}
+	ast.Inspect(file, func(n ast.Node) bool {
+		as, ok := n.(*ast.AssignStmt)
+		if !ok || as.Tok != token.DEFINE || len(as.Lhs) != 1 || len(as.Rhs) != 1 {
+			return true
+		}
+		id, ok := as.Lhs[0].(*ast.Ident)
+		if !ok || !strings.HasPrefix(id.Name, "_gxSpread") {
+			return true
+		}
+		idx, err := strconv.Atoi(strings.TrimPrefix(id.Name, "_gxSpread"))
+		if err != nil || idx >= len(pr.spreads) {
+			return true
+		}
+		call, ok := as.Rhs[0].(*ast.CallExpr)
+		if !ok || len(call.Args) != 0 {
+			return true
+		}
+		sel, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok || sel.Sel.Name != "Attrs" {
+			return true
+		}
+		tv, ok := info.Types[sel.X]
+		if !ok || tv.Type == nil {
+			return true
+		}
+		switch {
+		case types.Implements(tv.Type, r.formIface):
+			if key := namedTypeKey(tv.Type); strings.HasSuffix(key, "Form") {
+				r.spreadOf[pr.spreads[idx]] = spreadSource{form: strings.TrimSuffix(key, "Form")}
+			}
+		case r.fieldIface != nil && types.Implements(tv.Type, r.fieldIface):
+			r.spreadOf[pr.spreads[idx]] = spreadSource{field: true}
+		}
+		return true
+	})
+}
+
 // fillInterfaces finds the gx.Node interface and builds the error and
 // fmt.Stringer interfaces.
 func (r *typesResult) fillInterfaces(pkgs []*packages.Package) {
@@ -927,6 +989,9 @@ func (r *typesResult) fillInterfaces(pkgs []*packages.Package) {
 			}
 			if obj := p.Types.Scope().Lookup("FormValue"); obj != nil {
 				r.formIface, _ = obj.Type().Underlying().(*types.Interface)
+			}
+			if obj := p.Types.Scope().Lookup("FieldView"); obj != nil {
+				r.fieldIface, _ = obj.Type().Underlying().(*types.Interface)
 			}
 		}
 		for _, imp := range p.Imports {
@@ -1307,6 +1372,10 @@ func (w *probeWriter) element(t *Element) {
 			}
 			writeProbeExpr(w.b, a.Value, a.ValueAt, w.synth, w.pr, a, w.record)
 		case AttrSpread:
+			if w.record && writeProbeSpreadSite(w.b, a.Value, a.At, w.synth, len(w.pr.spreads)) {
+				w.pr.spreads = append(w.pr.spreads, a)
+				continue
+			}
 			writeProbeSpread(w.b, a.Value, a.ValueAt, w.synth)
 		}
 	}
@@ -1421,6 +1490,28 @@ func writeProbeExpr(b *bytes.Buffer, expr string, at Pos, synth string, pr *prob
 	}
 	fmt.Fprintf(b, "//line %s:%d:%d\n%s%s\n", synth, at.Line, col, prefix, expr)
 }
+
+// writeProbeSpreadSite probes a spread X.Attrs() under a name, so that the
+// analysis finds the type of X: a form value or a form field (REQ-FRM-03,
+// REQ-ACT-18). X is a chain of names, which the generated code reads as it
+// is. It writes nothing and reports false for each other spread. at is the
+// position of the attribute, the brace of {...X.Attrs()}.
+func writeProbeSpreadSite(b *bytes.Buffer, expr string, at Pos, synth string, n int) bool {
+	expr = strings.TrimSpace(expr)
+	if !spreadSiteRe.MatchString(expr) || at.Line <= 0 {
+		return false
+	}
+	prefix := fmt.Sprintf("_gxSpread%d := ", n)
+	col := at.Col + len("{...") - len(prefix)
+	if col < 1 {
+		col = 1
+	}
+	fmt.Fprintf(b, "//line %s:%d:%d\n%s%s\nvar _ = _gxSpread%d\n", synth, at.Line, col, prefix, expr, n)
+	return true
+}
+
+// spreadSiteRe matches a spread that writeProbeSpreadSite probes.
+var spreadSiteRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*\.Attrs\(\)$`)
 
 func writeProbeSpread(b *bytes.Buffer, expr string, at Pos, synth string) {
 	expr = strings.TrimSpace(expr)

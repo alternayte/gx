@@ -87,11 +87,11 @@ export const loadHeader = 'Gx-Load'
 // isPage reports whether the answer of a request of an action or a form is a
 // page and not patches: fetch followed a redirect, for example of a
 // middleware to a sign-in page, or the answer is HTML that the adapter did
-// not write.
+// not write. The rule is for each status: an error page of a proxy loads
+// too (REQ-FRM-05).
 export const isPage = (res: Response): boolean =>
-  res.ok &&
-  (res.redirected ||
-    ((res.headers.get('Content-Type') ?? '').includes('text/html') && res.headers.get('Gx-Answer') !== 'patches'))
+  res.redirected ||
+  ((res.headers.get('Content-Type') ?? '').includes('text/html') && res.headers.get('Gx-Answer') !== 'patches')
 
 // loadPage loads a page answer in full: the runtime cannot know that the
 // page has the layout of the current page. Datastar gets an empty answer,

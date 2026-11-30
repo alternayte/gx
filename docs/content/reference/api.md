@@ -1625,8 +1625,19 @@ FormInput is the generated interface of a form input type.
 type FormMeta struct {
     // Name is the input type in lower-first form, for example "signup".
     Name string
-    // ID is the id of the form element, for example "signup-form".
+    // ID is the id of the form element, for example "signup-form". A form
+    // with a key has the key in its id: "revokeSession-form-<key>".
     ID string
+    // Key is the value of the key field of the route type, the field with
+    // the tag gx:"key". It is "" for a route type with no key field, and
+    // for a key field with an empty value. The key is in the id of the
+    // form and of each field, so two forms of one route type on one page
+    // have different ids.
+    Key string
+    // KeyField is the form name of the key field, or "". Live validation
+    // sends the value of that field, so the patch finds the field of the
+    // same form (REQ-FRM-06).
+    KeyField string
     // Action is the form action URL, from the route pattern.
     Action string
     // Method is the HTTP method, for example "POST".
@@ -1649,6 +1660,14 @@ func (m FormMeta) Attrs() Attrs
 ```
 
 Attrs returns the attributes of the form element. The client runtime submits every form marked with data-gx-form through the adapter.
+
+#### func (FormMeta) GxFieldPrefix
+
+```go
+func (m FormMeta) GxFieldPrefix() string
+```
+
+GxFieldPrefix returns the first part of the id of each field: the name, or the name and the key for a form with a key.
 
 #### func (FormMeta) GxFormAction
 
