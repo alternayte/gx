@@ -4,6 +4,7 @@ import (
 	"context"
 	_ "embed"
 	"net/http"
+	"slices"
 	"strings"
 )
 
@@ -215,13 +216,13 @@ func scanRuntimeNeeds(n Node) runtimeNeeds {
 				needs.core = true
 			case behaviorMarker(a.Key):
 				needs.core = true
-			case componentBehaviorMarker(a.Key):
+			case slices.Contains(moduleMarkers.behavior, a.Key):
 				needs.behavior = true
-			case tabsMarker(a.Key):
+			case slices.Contains(moduleMarkers.tabs, a.Key):
 				needs.tabs = true
-			case a.Key == "data-gx-toaster":
+			case slices.Contains(moduleMarkers.toast, a.Key):
 				needs.toast = true
-			case overlayMarker(a.Key):
+			case slices.Contains(moduleMarkers.overlay, a.Key):
 				needs.overlay = true
 			}
 		}
@@ -303,33 +304,16 @@ func behaviorMarker(key string) bool {
 	return false
 }
 
-// componentBehaviorMarker reports whether an attribute activates the
-// behavior module (REQ-REG-07).
-func componentBehaviorMarker(key string) bool {
-	switch key {
-	case "data-gx-behavior", "data-gx-roving", "data-gx-roving-item", "data-gx-trap", "data-gx-dismiss",
-		"data-gx-open", "data-gx-close":
-		return true
-	}
-	return false
-}
-
-// tabsMarker reports whether an attribute activates the tabs module
-// (REQ-REG-07). The docs kit tabs carry the same markers (REQ-CNT-05).
-func tabsMarker(key string) bool {
-	switch key {
-	case "data-gx-tabs", "data-gx-tab", "data-gx-tab-item", "data-gx-tab-panel":
-		return true
-	}
-	return false
-}
-
-// overlayMarker reports whether an attribute activates the overlay module
-// (REQ-REG-07): placed content, a sub-menu or the area of a context menu.
-func overlayMarker(key string) bool {
-	switch key {
-	case "data-gx-place", "data-gx-sub", "data-gx-contextmenu":
-		return true
-	}
-	return false
+// moduleMarkers holds the attributes that make a page load one behaviour
+// module (REQ-REG-07), by the name of its file. The server adds the script
+// of the module to a page with one of them, and the core runtime imports the
+// module when a patch or a morph navigation brings the first one. The list
+// of runtime/js/gx.ts must be the same; a test compares them. The docs kit
+// tabs carry the tabs markers (REQ-CNT-05). The overlay markers are placed
+// content, a sub-menu and the area of a context menu.
+var moduleMarkers = struct{ behavior, tabs, toast, overlay []string }{
+	behavior: []string{"data-gx-behavior", "data-gx-roving", "data-gx-roving-item", "data-gx-trap", "data-gx-dismiss", "data-gx-open", "data-gx-close"},
+	tabs:     []string{"data-gx-tabs", "data-gx-tab", "data-gx-tab-item", "data-gx-tab-panel"},
+	toast:    []string{"data-gx-toaster"},
+	overlay:  []string{"data-gx-place", "data-gx-sub", "data-gx-contextmenu"},
 }

@@ -46,6 +46,14 @@
     }
   })
 
+  // A poll, an element with data-gx-tick, skips a tick while the page is
+  // hidden. hx-sync drops a tick while the request of the last tick is
+  // open, and the core runtime dispatches gx-tick on the element when the
+  // page shows again (REQ-ACT-11).
+  document.addEventListener('htmx:beforeRequest', function (e) {
+    if (document.hidden && e.detail.elt.hasAttribute('data-gx-tick')) e.preventDefault()
+  })
+
   // The element of an on: action of a user event carries data-gx-busy: it
   // gets aria-busy after 100 ms while its request is in flight
   // (REQ-ACT-08).
@@ -139,11 +147,11 @@
     if (m && e.detail.verb !== 'get') e.detail.headers['Gx-CSRF'] = decodeURIComponent(m[1])
   })
 
-  // A write of htmx carries the hash of each fragment of the page, so the
+  // A request of htmx carries the hash of each fragment of the page, so the
   // server sends only the fragments that differ (REQ-ACT-15, REQ-ACT-16). A
-  // page with too many fragments for one header sends none.
+  // GET carries them too, for a poll that calls c.Update. A page with too
+  // many fragments for one header sends none.
   document.addEventListener('htmx:configRequest', function (e) {
-    if (e.detail.verb === 'get') return
     var parts = []
     var size = 0
     var els = document.querySelectorAll('[data-gx-h][id]')

@@ -169,6 +169,7 @@ func widgetOn(value string) (Attr, bool) {
 	event, every, mods := ParseOn(fields[3])
 	mods, _ = cutMod(mods, "optimistic")
 	mods, _ = cutMod(mods, onevent.Concurrent)
+	mods, _ = cutMod(mods, onevent.Hidden)
 	key := "data-gx-on:" + event
 	switch event {
 	case "load":

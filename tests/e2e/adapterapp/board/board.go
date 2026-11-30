@@ -7,11 +7,13 @@ import (
 	"errors"
 	"strconv"
 	"sync"
+	"time"
 
 	"adapterapp/board/route"
 
 	"github.com/alternayte/gx"
 	"github.com/alternayte/gx/registry/button"
+	"github.com/alternayte/gx/registry/tabs"
 )
 
 // state is the server state of the app. The suite runs one browser page at
@@ -202,7 +204,7 @@ var shut = gx.Action(func(c *gx.Ctx, in route.Shut) error {
 // Routes lists every page, action and form of the slice.
 var Routes = gx.Collect(homePage, aboutPage, inc, addLast, addFirst, swap, drop, leave, notify, emit, fail, quiet,
 	fade, lazy, seen, tick, count, joinPage, join, signInPage, ordersPage, freshOrders, haltPage, halt, stop, shut,
-	sessionsPage, revoke, opPage, op, loginPage, login, boomPage, boom)
+	sessionsPage, revoke, opPage, op, loginPage, login, boomPage, boom, panesPage, pollPage, poll, slowPoll)
 
 var sessionsPage = gx.Page(func(c *gx.Ctx, in route.Sessions) (SessionsViewProps, error) {
 	var props SessionsViewProps
@@ -303,3 +305,50 @@ func trigger(id, label string) gx.Node {
 func shutConfirm() gx.Node {
 	return gx.El("button", gx.Attrs{{Key: "id", Value: "shut-confirm"}, {Key: "type", Value: "button"}, gx.On("click", "POST", route.Shut{}.URL(), "")}, gx.Text("Shut"))
 }
+
+var panesPage = gx.Page(func(c *gx.Ctx, in route.Panes) (PanesViewProps, error) {
+	return PanesViewProps{}, nil
+}, PanesView)
+
+// panes is the registry tab set of the panes page.
+func panes() gx.Node {
+	return tabs.Tabs(tabs.TabsProps{Default: "One", Children: gx.Frag(
+		tabs.TabsList(tabs.TabsListProps{Label: "Panes", Children: gx.Frag(
+			tabs.TabsTrigger(tabs.TabsTriggerProps{Label: "One"}),
+			tabs.TabsTrigger(tabs.TabsTriggerProps{Label: "Two"}),
+		)}),
+		tabs.TabsContent(tabs.TabsContentProps{Label: "One", Children: gx.Text("The first pane.")}),
+		tabs.TabsContent(tabs.TabsContentProps{Label: "Two", Children: gx.Text("The second pane.")}),
+	)})
+}
+
+var polls = struct {
+	sync.Mutex
+	runs, slow int
+}{}
+
+var pollPage = gx.Page(func(c *gx.Ctx, in route.PollPage) (PollViewProps, error) {
+	polls.Lock()
+	defer polls.Unlock()
+	return PollViewProps{Runs: polls.runs}, nil
+}, PollView)
+
+// poll gives c.Update the part with one more run: only the runs fragment
+// changes.
+var poll = gx.Action(func(c *gx.Ctx, in route.Poll) error {
+	polls.Lock()
+	polls.runs++
+	n := polls.runs
+	polls.Unlock()
+	return c.Update(PollPart(PollPartProps{Runs: n}))
+})
+
+// slowPoll answers after 500 ms, more than its period of 200 ms.
+var slowPoll = gx.Action(func(c *gx.Ctx, in route.SlowPoll) error {
+	time.Sleep(500 * time.Millisecond)
+	polls.Lock()
+	polls.slow++
+	n := polls.slow
+	polls.Unlock()
+	return c.Patch(value("slow-runs", n))
+})

@@ -54,7 +54,8 @@ An `on:` handler that is one route value works with each adapter. The generated 
 | `on:scroll.throttle(1s)` | `data-on:scroll__throttle.1s` | `hx-trigger="scroll throttle:1s"` |
 | `on:load` | `data-init` | `hx-trigger="load"` |
 | `on:visible` | `data-on-intersect` | `hx-trigger="intersect"` |
-| `on:interval(5s)` | `data-on-interval__duration.5s` | `hx-trigger="every 5s"` |
+| `on:interval(5s)` | `data-on-interval__duration.5s` and `data-on:gx-tick` | `hx-trigger="every 5s, gx-tick"` |
+| `on:interval(5s).background` | `data-on-interval__duration.5s` | `hx-trigger="every 5s"` |
 
 The handler is the same Go code. `c.Patch`, `c.Redirect` and `c.Toast` work with each adapter. Each patch mode works too: morph, `gx.Append`, `gx.Prepend`, `gx.Replace` and `gx.Remove`.
 

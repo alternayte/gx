@@ -51,6 +51,10 @@ type Invocation struct {
 	// Concurrent is true for the modifier .concurrent: the element can
 	// send a request while its earlier request is in flight.
 	Concurrent bool
+	// Hidden is true for the modifier .background of an interval event.
+	// With it, the element runs each tick, as Datastar and htmx do. With
+	// no such modifier, the invocation is Polled (REQ-ACT-11).
+	Hidden bool
 }
 
 // Background reports whether no user makes the event of the invocation:
@@ -64,6 +68,13 @@ func (inv Invocation) Background() bool { return onevent.Background(inv.Event) }
 // submit, and the invocation is not Concurrent. The request of each other
 // user event goes, and the newest answer wins.
 func (inv Invocation) Guarded() bool { return !inv.Concurrent && onevent.Guarded(inv.Event) }
+
+// Polled reports whether the element of the invocation is a poll that the
+// runtime holds: an interval event with no .background modifier. A tick
+// does not run while the page is hidden. A tick does not run while the
+// request of the last tick is open. The element runs one time when the
+// page shows again (REQ-ACT-11).
+func (inv Invocation) Polled() bool { return inv.Event == "interval" && !inv.Hidden }
 
 // Modifier is one event modifier of an Invocation. Value is the text in
 // its parentheses, for example "300ms" for debounce(300ms).
@@ -135,12 +146,13 @@ func (st *renderState) resolveOn(value string) []Attr {
 	inv.Event, inv.Every, inv.Mods = ParseOn(fields[3])
 	inv.Mods, inv.Optimistic = cutMod(inv.Mods, "optimistic")
 	inv.Mods, inv.Concurrent = cutMod(inv.Mods, onevent.Concurrent)
+	inv.Mods, inv.Hidden = cutMod(inv.Mods, onevent.Hidden)
 	return adapter.On(inv)
 }
 
 // cutMod removes a modifier of Gx from the modifiers of an On placeholder:
-// the mark of an optimistic update that the compiler writes, or
-// .concurrent. Neither is a modifier of the event.
+// the mark of an optimistic update that the compiler writes, .concurrent or
+// .background. None is a modifier of the event.
 func cutMod(mods []Modifier, name string) ([]Modifier, bool) {
 	for i, mod := range mods {
 		if mod.Name == name {

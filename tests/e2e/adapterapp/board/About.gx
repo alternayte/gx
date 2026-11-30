@@ -1,4 +1,7 @@
 package board
 
+import "adapterapp/board/route"
+
 <gx.Head title="About the board" />
 <h1 id="about">About</h1>
+<a id="to-panes" href={route.Panes{}}>Panes</a>

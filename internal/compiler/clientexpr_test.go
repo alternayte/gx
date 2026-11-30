@@ -215,6 +215,27 @@ func TestREQ_ACT_08_UnknownModifier(t *testing.T) {
 	}
 }
 
+// TestREQ_ACT_11_BackgroundIsForInterval checks that .background, the
+// modifier of a poll that runs while the page is hidden, is a modifier of
+// on:interval only (GX4010).
+func TestREQ_ACT_11_BackgroundIsForInterval(t *testing.T) {
+	t.Parallel()
+	dir := writeTree(t, map[string]string{
+		"go.mod":        moduleWithGx(t),
+		"cart/types.go": "package cart\n\ntype Point struct{ X int }\n",
+		"cart/Cart.gx":  cartWithSignals("<div on:interval(5s).background={$Qty++}>x</div>\n<div on:click.background={$Qty++}>y</div>"),
+	})
+	var found []compiler.Diagnostic
+	for _, d := range checkDir(t, dir) {
+		if d.Code == compiler.CodeEventMod {
+			found = append(found, d)
+		}
+	}
+	if len(found) != 1 || !strings.Contains(found[0].Msg, "on:interval only") {
+		t.Fatalf("GX4010 = %v, want one for on:click.background", found)
+	}
+}
+
 // TestREQ_ACT_13_IntDivision checks that int division uses Math.trunc.
 func TestREQ_ACT_13_IntDivision(t *testing.T) {
 	t.Parallel()

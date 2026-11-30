@@ -199,7 +199,7 @@ Counting
 `c.Update(node)` takes the component of the action, made from new data. You write no list of fragments.
 
 1. The page gives each fragment a hash of its content, in the attribute `data-gx-h`.
-2. The browser sends the hashes with each action request.
+2. The browser sends the hashes with each request to the site. A `GET` action, for example a poll, sends them too.
 3. The server renders the component and compares the hash of each fragment.
 4. Only a fragment with a different hash goes to the browser.
 
@@ -301,8 +301,17 @@ An `on:` directive takes a browser event name.
 | `.debounce(300ms)` | Waits until the events stop. |
 | `.throttle(1s)` | Runs at most one time in the period. |
 | `.concurrent` | Sends a request for each event, also while a request of the element is in flight. |
+| `.background` | Lets `interval` run while the page is hidden and while the request of the last tick is open. |
 
 Three special events invoke a `GET` action with no click: `load`, `visible` and `interval(5s)`. Use them for a part that loads late and for polling. The event `topic(p.Orders)` runs an action when server code publishes the key of the topic (see [Server topics](#server-topics)).
+
+### Polling
+
+An `interval` action is a poll. A poll does not send a request while the page is hidden, for example in a background tab. When the page shows again, the poll runs one time at once, so the page does not show old data for a full period. A tick does not send a request while the request of the last tick is open, so each request of a slow handler completes.
+
+To poll while the page is hidden, add `.background`: `on:interval(5s).background={route.Fresh{}}`. Each tick then sends a request, and a new request cancels the open one. The modifier is for `interval` only.
+
+A poll that calls `c.Update` sends only the fragments that changed (see [Automatic updates](#automatic-updates)).
 
 ## A request in flight
 
@@ -312,7 +321,9 @@ An element that invokes an action gets `aria-busy="true"` when its request takes
 button[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 ```
 
-Each other user event, such as `input.debounce(300ms)`, keeps the mark and sends a request for each event. The newest request wins: the adapter cancels or drops the answer of the earlier request. The modifier `.concurrent` does the same for a click. The events `load`, `visible`, `interval` and `topic` set no mark, and they send each request.
+Each other user event, such as `input.debounce(300ms)`, keeps the mark and sends a request for each event. The newest request wins: the adapter cancels or drops the answer of the earlier request. The modifier `.concurrent` does the same for a click. The events `load`, `visible`, `interval` and `topic` set no mark.
+
+The events `load`, `visible` and `topic` send each request. A poll skips a tick while its last request is open (see [Polling](#polling)).
 
 ## One scope for each instance
 

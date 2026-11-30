@@ -695,6 +695,56 @@ func (in Orders) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of Panes.
+func (Panes) Pattern() string { return "GET /panes" }
+
+// Bind fills Panes from the request.
+func (in *Panes) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of Panes.
+func (in Panes) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("panes")
+	return gx.BasePath() + b.String()
+}
+
+// Pattern returns the method and pattern of Poll.
+func (Poll) Pattern() string { return "GET /poll/fresh" }
+
+// Bind fills Poll from the request.
+func (in *Poll) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of Poll.
+func (in Poll) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("poll")
+	b.WriteString("/")
+	b.WriteString("fresh")
+	return gx.BasePath() + b.String()
+}
+
+// Pattern returns the method and pattern of PollPage.
+func (PollPage) Pattern() string { return "GET /poll" }
+
+// Bind fills PollPage from the request.
+func (in *PollPage) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of PollPage.
+func (in PollPage) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("poll")
+	return gx.BasePath() + b.String()
+}
+
 // Pattern returns the method and pattern of Quiet.
 func (Quiet) Pattern() string { return "POST /quiet" }
 
@@ -854,6 +904,24 @@ func (in SignIn) URL() string {
 	var b strings.Builder
 	b.WriteString("/")
 	b.WriteString("signin")
+	return gx.BasePath() + b.String()
+}
+
+// Pattern returns the method and pattern of SlowPoll.
+func (SlowPoll) Pattern() string { return "GET /poll/slow" }
+
+// Bind fills SlowPoll from the request.
+func (in *SlowPoll) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of SlowPoll.
+func (in SlowPoll) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("poll")
+	b.WriteString("/")
+	b.WriteString("slow")
 	return gx.BasePath() + b.String()
 }
 

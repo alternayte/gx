@@ -791,4 +791,74 @@ for (const adapter of adapters) {
     expect(problems.filter((p) => !p.includes('/boom'))).toEqual([])
   })
 
+  test(`REQ-REG-07 ${adapter}: a morph navigation from a page with no tabs and no dialog brings tabs and a dialog that work`, async () => {
+    await open(adapter, '/about')
+    const scripts = (): Promise<string[]> => page.$$eval('script[src]', (els) => els.map((el) => el.getAttribute('src') ?? ''))
+    expect((await scripts()).some((src) => src.includes('/tabs.js') || src.includes('/behavior.js'))).toBe(false)
+    await page.evaluate(() => {
+      ;(window as unknown as { stay: number }).stay = 1
+    })
+    await page.click('#to-panes')
+    await page.waitForSelector('#panes')
+    const two = page.locator('[role="tab"]', { hasText: 'Two' })
+    await waitFor('the tabs module', async () => {
+      await two.click()
+      return (await two.getAttribute('aria-selected')) === 'true'
+    })
+    expect(await page.isVisible('text=The second pane.')).toBe(true)
+    expect(await page.isVisible('text=The first pane.')).toBe(false)
+    await page.click('#panes-open')
+    await waitFor('the open dialog', () => page.evaluate(() => (document.getElementById('panes-dialog') as HTMLDialogElement).open))
+    // No reload: the navigation kept the page.
+    expect(await page.evaluate(() => (window as unknown as { stay?: number }).stay)).toBe(1)
+    expect(problems).toEqual([])
+  })
+
+  // hide makes the page hidden or visible, as a switch of the browser tab
+  // does.
+  const hide = (hidden: boolean): Promise<void> =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h })
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') })
+      document.dispatchEvent(new Event('visibilitychange'))
+    }, hidden)
+
+  test(`REQ-ACT-11 ${adapter}: a poll sends no request while the page is hidden, and one at once when it shows`, async () => {
+    await open(adapter, '/poll')
+    const sent: number[] = []
+    page.on('request', (r) => {
+      if (r.url().includes('/poll/fresh')) sent.push(Date.now())
+    })
+    await waitFor('the first poll', async () => sent.length >= 1)
+    await hide(true)
+    await Bun.sleep(200)
+    const hidden = sent.length
+    await Bun.sleep(2500)
+    expect(sent.length).toBe(hidden)
+    const shown = Date.now()
+    await hide(false)
+    await waitFor('the poll after the page shows', async () => sent.length > hidden, 400)
+    expect(sent[hidden] - shown).toBeLessThan(400)
+    expect(problems).toEqual([])
+  }, 15000)
+
+  test(`REQ-ACT-11 ${adapter}: each poll of a handler slower than its period completes`, async () => {
+    await open(adapter, '/poll')
+    const start = await number('#slow-runs')
+    await waitFor('two slow polls', async () => (await number('#slow-runs')) >= start + 2, 4000)
+    expect(problems).toEqual([])
+  }, 10000)
+
+  test(`REQ-ACT-16 ${adapter}: a GET poll that calls c.Update answers with the one fragment that changed`, async () => {
+    await open(adapter, '/poll')
+    const res = await page.waitForResponse((r) => r.url().includes('/poll/fresh'))
+    const sent = res.request().headers()['gx-fragments'] ?? ''
+    expect(sent).toContain('pollPart-runs=')
+    expect(sent).toContain('pollPart-note=')
+    const body = await res.text()
+    expect(body).toContain('id="pollPart-runs"')
+    expect(body).not.toContain('pollPart-note')
+    expect(problems).toEqual([])
+  })
+
 }

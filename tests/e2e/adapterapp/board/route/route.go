@@ -222,3 +222,24 @@ type Boom struct {
 func (in *Boom) Rules() gx.Rules {
 	return gx.Rules{gx.Field(&in.Note, gx.MaxLen(20))}
 }
+
+// Panes is the page of the tabs and a dialog trigger (issue 32).
+type Panes struct {
+	gx.Route `GET /panes`
+}
+
+// PollPage is the page of the polls (issue 35).
+type PollPage struct {
+	gx.Route `GET /poll`
+}
+
+// Poll runs on the interval of the part of the poll page and calls
+// c.Update.
+type Poll struct {
+	gx.Route `GET /poll/fresh`
+}
+
+// SlowPoll runs on an interval that is shorter than its handler.
+type SlowPoll struct {
+	gx.Route `GET /poll/slow`
+}

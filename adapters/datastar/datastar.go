@@ -212,7 +212,13 @@ func (a adapter) On(inv gx.Invocation) []gx.Attr {
 			key += "." + mod.Value
 		}
 	}
-	return []gx.Attr{{Key: key, Value: pend(inv) + call.Value}}
+	value := pend(inv) + call.Value
+	if inv.Polled() {
+		// The runtime dispatches gx-tick on each element with
+		// data-gx-tick when the page shows again (REQ-ACT-11).
+		return []gx.Attr{{Key: key, Value: value}, {Key: "data-on:gx-tick", Value: value}, {Key: "data-gx-tick", Value: ""}}
+	}
+	return []gx.Attr{{Key: key, Value: value}}
 }
 
 // pend returns the guard that starts the expression of a user event: the
@@ -221,10 +227,14 @@ func (a adapter) On(inv gx.Invocation) []gx.Attr {
 // is false, so the action does not run. The runtime clears the mark on the
 // datastar-fetch event finished of the last request of the element. Each
 // other user event, and a concurrent invocation, gets the mark and no
-// guard: Datastar cancels the earlier request, and the newest wins. A
-// background event gets neither.
+// guard: Datastar cancels the earlier request, and the newest wins. A poll
+// gets the guard of __gx.tick and no mark: a tick does not run while the
+// page is hidden or while the request of the last tick is open
+// (REQ-ACT-11). Each other background event gets neither.
 func pend(inv gx.Invocation) string {
 	switch {
+	case inv.Polled():
+		return "__gx.tick(el)&&"
 	case inv.Background():
 		return ""
 	case !inv.Guarded():

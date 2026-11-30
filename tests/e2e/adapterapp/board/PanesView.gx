@@ -1,0 +1,10 @@
+package board
+
+import "github.com/alternayte/gx/registry/alert-dialog"
+
+{/* The page of the tabs and the dialog trigger that a morph navigation
+    from a page with neither brings in (issue 32). */}
+<gx.Head title="Panes" />
+<h1 id="panes">Panes</h1>
+{panes()}
+{alertdialog.AlertDialog(alertdialog.AlertDialogProps{Id: "panes-dialog", Title: "Close the panes?", Trigger: trigger("panes-open", "Close")})}

@@ -150,7 +150,9 @@ func TestREQ_ACT_08_HtmxOn(t *testing.T) {
 	// submit drop a second event while the request is in flight; each
 	// other user event and .concurrent keep the mark only, and htmx
 	// queues the newest request; a background event has neither
-	// (REQ-ACT-08).
+	// (REQ-ACT-08). A poll drops a tick while the request of its last
+	// tick is open and runs on gx-tick; .background keeps each tick
+	// (REQ-ACT-11).
 	const guard, mark = ` data-gx-action="" data-gx-busy="" hx-sync="this:drop"`, ` data-gx-action="" data-gx-busy=""`
 	for _, tc := range []struct{ spec, method, want string }{
 		{"click", "POST", `hx-post="/act" hx-trigger="click"` + guard},
@@ -165,7 +167,9 @@ func TestREQ_ACT_08_HtmxOn(t *testing.T) {
 		{"click.once.concurrent", "POST", `hx-post="/act" hx-trigger="click once"` + mark},
 		{"load", "GET", `hx-get="/act" hx-trigger="load" data-gx-action=""`},
 		{"visible", "GET", `hx-get="/act" hx-trigger="intersect" data-gx-action=""`},
-		{"interval(5s)", "GET", `hx-get="/act" hx-trigger="every 5s" data-gx-action=""`},
+		{"interval(5s)", "GET", `hx-get="/act" hx-trigger="every 5s, gx-tick" data-gx-action="" hx-sync="this:drop" data-gx-tick=""`},
+		{"interval(5s).once", "GET", `hx-get="/act" hx-trigger="every 5s once, gx-tick" data-gx-action="" hx-sync="this:drop" data-gx-tick=""`},
+		{"interval(5s).background", "GET", `hx-get="/act" hx-trigger="every 5s" data-gx-action=""`},
 		{"topic", "POST", `hx-post="/act" hx-trigger="gx-topic" data-gx-action=""`},
 	} {
 		got := gx.String(gx.El("i", gx.Attrs{gx.On(tc.spec, tc.method, "/act", "")}))

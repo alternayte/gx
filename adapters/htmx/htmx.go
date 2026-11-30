@@ -272,10 +272,20 @@ func (a adapter) On(inv gx.Invocation) []gx.Attr {
 			return nil
 		}
 	}
+	if inv.Polled() {
+		// gx-htmx.js drops a tick while the page is hidden, htmx drops a
+		// tick while the request of the last tick is open, and the
+		// runtime dispatches gx-tick on the element when the page shows
+		// again (REQ-ACT-11).
+		trigger += ", gx-tick"
+	}
 	// data-gx-action marks an element that Gx wrote: gx-htmx.js loads a
 	// page answer of its request in full, and leaves the answer of a
 	// hand-written hx- element to htmx (REQ-ACT-09).
 	attrs := []gx.Attr{call, {Key: "hx-trigger", Value: trigger}, {Key: "data-gx-action", Value: ""}}
+	if inv.Polled() {
+		attrs = append(attrs, gx.Attr{Key: "hx-sync", Value: "this:drop"}, gx.Attr{Key: "data-gx-tick", Value: ""})
+	}
 	if !inv.Background() {
 		// gx-htmx.js marks the element with aria-busy after 100 ms while
 		// its request is in flight. htmx drops a click, a double click or

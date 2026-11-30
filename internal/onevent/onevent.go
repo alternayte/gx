@@ -8,6 +8,12 @@ import "strings"
 // earlier request of the element is in flight.
 const Concurrent = "concurrent"
 
+// Hidden is the modifier that lets an interval event run while the page is
+// hidden and while the request of its last tick is open, as in
+// on:interval(5s).background (REQ-ACT-11). An interval with no such modifier
+// skips those ticks.
+const Hidden = "background"
+
 // Topic is the event of a server topic: on:topic(t) runs its action when
 // server code publishes the key of t (REQ-ACT-22).
 const Topic = "topic"

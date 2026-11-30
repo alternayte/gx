@@ -1818,6 +1818,10 @@ type Invocation struct {
     // Concurrent is true for the modifier .concurrent: the element can
     // send a request while its earlier request is in flight.
     Concurrent bool
+    // Hidden is true for the modifier .background of an interval event.
+    // With it, the element runs each tick, as Datastar and htmx do. With
+    // no such modifier, the invocation is Polled (REQ-ACT-11).
+    Hidden bool
 }
 ```
 
@@ -1838,6 +1842,14 @@ func (inv Invocation) Guarded() bool
 ```
 
 Guarded reports whether the element of the invocation sends no second request while its request is in flight: the event is click, dblclick or submit, and the invocation is not Concurrent. The request of each other user event goes, and the newest answer wins.
+
+#### func (Invocation) Polled
+
+```go
+func (inv Invocation) Polled() bool
+```
+
+Polled reports whether the element of the invocation is a poll that the runtime holds: an interval event with no .background modifier. A tick does not run while the page is hidden. A tick does not run while the request of the last tick is open. The element runs one time when the page shows again.
 
 ### type IslandBundle
 

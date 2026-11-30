@@ -74,3 +74,14 @@ func (a *App) RuntimeURL(name string) string { return a.runtimeURL(name) }
 // AppStylesheetURL gives the tests the URL of the app stylesheet, with the
 // hash of its content (REQ-STY-13).
 func AppStylesheetURL() string { return stylesheetURL("") }
+
+// ModuleMarkers gives the tests the markers of each behaviour module, by
+// the name of its file (REQ-REG-07).
+func ModuleMarkers() map[string][]string {
+	return map[string][]string{
+		"behavior": moduleMarkers.behavior,
+		"tabs":     moduleMarkers.tabs,
+		"toast":    moduleMarkers.toast,
+		"overlay":  moduleMarkers.overlay,
+	}
+}

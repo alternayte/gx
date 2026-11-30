@@ -136,6 +136,32 @@ func TestNFR_04_HeaviestBehaviorPage(t *testing.T) {
 	t.Logf("behaviour modules of the heaviest page: %d bytes gzipped (budget %d)", total, budget)
 }
 
+// TestREQ_REG_07_RuntimeLoadsEachModule checks that the core runtime looks
+// for the same markers of each behaviour module as the server: a patch or a
+// morph navigation that brings the first marker imports the module
+// (issue 32).
+func TestREQ_REG_07_RuntimeLoadsEachModule(t *testing.T) {
+	src, err := os.ReadFile("runtime/js/gx.ts")
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := map[string][]string{}
+	for _, m := range regexp.MustCompile(`loadModule\('([^']*)', '\./([\w-]+)\.js'\)`).FindAllStringSubmatch(string(src), -1) {
+		for _, name := range strings.Split(m[1], ",") {
+			client[m[2]] = append(client[m[2]], "data-gx-"+name)
+		}
+	}
+	for _, module := range behaviorModules {
+		server := gx.ModuleMarkers()[module]
+		if len(server) == 0 {
+			t.Fatalf("runtime.go has no markers of %s", module)
+		}
+		if got := client[module]; !slices.Equal(got, server) {
+			t.Errorf("gx.ts loads %s.js for %v, runtime.go records it for %v", module, got, server)
+		}
+	}
+}
+
 // TestREQ_REG_07_BehaviorLoads checks that each behaviour module joins only
 // a page whose markup uses one of its markers (REQ-REG-07).
 func TestREQ_REG_07_BehaviorLoads(t *testing.T) {

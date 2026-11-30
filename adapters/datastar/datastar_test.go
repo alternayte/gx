@@ -297,6 +297,10 @@ func TestREQ_ACT_08_DatastarOn(t *testing.T) {
 	// drop the guard, so the newest request wins; a background event has
 	// neither (REQ-ACT-08).
 	const guard, mark = "__gx.pend(el)&amp;&amp;", "__gx.pend(el,1)&amp;&amp;"
+	// A poll skips a tick while the page is hidden or while the request
+	// of its last tick is open, and runs on gx-tick when the page shows
+	// again; .background keeps each tick (REQ-ACT-11).
+	const tick = "__gx.tick(el)&amp;&amp;@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"
 	for _, tc := range []struct{ spec, want string }{
 		{"click", `data-on:click="` + guard + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
 		{"click.prevent", `data-on:click__prevent="` + guard + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
@@ -311,8 +315,9 @@ func TestREQ_ACT_08_DatastarOn(t *testing.T) {
 		{"click.concurrent.prevent", `data-on:click__prevent="` + mark + `@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
 		{"load", `data-init="@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
 		{"visible", `data-on-intersect="@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
-		{"interval(5s)", `data-on-interval__duration.5s="@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
-		{"interval(5s).concurrent", `data-on-interval__duration.5s="@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
+		{"interval(5s)", `data-on-interval__duration.5s="` + tick + `" data-on:gx-tick="` + tick + `" data-gx-tick=""`},
+		{"interval(5s).concurrent", `data-on-interval__duration.5s="` + tick + `" data-on:gx-tick="` + tick + `" data-gx-tick=""`},
+		{"interval(5s).background", `data-on-interval__duration.5s="@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
 		{"topic", `data-on:gx-topic="@post(&#39;/act&#39;, {headers: {&#39;Gx-Action&#39;: &#39;1&#39;}})"`},
 	} {
 		got := gx.String(gx.El("i", gx.Attrs{gx.On(tc.spec, "POST", "/act", "")}))

@@ -3,6 +3,8 @@
 package board
 
 import (
+	"adapterapp/board/route"
+
 	gx "github.com/alternayte/gx"
 )
 
@@ -15,18 +17,20 @@ func About(p AboutProps) gx.Node {
 			return _n
 		}
 	}
-//line About.gx:3:1
+//line About.gx:5:1
 	return _tAbout0.With(
-//line About.gx:3:1
+//line About.gx:5:1
 		gx.Head(gx.HeadProps{Title: "About the board", Meta: nil, Links: nil, Lang: "", HtmlClass: "", BodyClass: ""}),
-//line About.gx:4:1
+//line About.gx:6:1
 		gx.Open("h1", gx.Attrs{gx.Attr{Key: "id", Value: "about", Kind: gx.AttrText}}),
+//line About.gx:7:1
+		gx.Open("a", gx.Attrs{gx.Attr{Key: "id", Value: "to-panes", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: route.Panes{}.URL(), Kind: gx.AttrURL, Active: "page"}}),
 	)
 }
 
 var _tAbout0 = gx.NewTemplate(
-	[]string{"", "\n<h1", ">About</h1>\n"},
-	[]int{0, 0},
-	[]gx.TemplateEl{{Slot: 1, Start: 1, EndStatic: 2, End: 11}},
-	[]gx.TemplateRoot{{El: -1, Slot: 0}, {El: 0, Slot: -1}},
+	[]string{"", "\n<h1", ">About</h1>\n<a", ">Panes</a>\n"},
+	[]int{0, 0, 0},
+	[]gx.TemplateEl{{Slot: 1, Start: 1, EndStatic: 2, End: 11}, {Slot: 2, Start: 12, EndStatic: 3, End: 10}},
+	[]gx.TemplateRoot{{El: -1, Slot: 0}, {El: 0, Slot: -1}, {El: 1, Slot: -1}},
 )

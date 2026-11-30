@@ -1,0 +1,13 @@
+package board
+
+import "adapterapp/board/route"
+
+props {
+  Runs int
+}
+
+{/* Each poll changes the runs and leaves the note as it is. */}
+<section id="poll-part" on:interval(1s)={route.Poll{}}>
+  <p #runs><output id="poll-runs">{p.Runs}</output></p>
+  <p #note>The note does not change.</p>
+</section>

@@ -57,8 +57,10 @@ export const fragmentHashes = (root: ParentNode): string => {
 }
 
 // fragmentsInit returns init with the Gx-Fragments header for a same-origin
-// non-GET request. It returns init unchanged when the page has no fragment,
-// the request is a read or the request is cross-origin.
+// request, a GET or HEAD too: a poll that calls c.Update sends only the
+// fragments that changed (REQ-ACT-16). It is a request header, so the HTTP
+// cache does not change. It returns init unchanged when the page has no
+// fragment or the request is cross-origin.
 export const fragmentsInit = (
   input: RequestInfo | URL,
   init: RequestInit | undefined,
@@ -69,9 +71,6 @@ export const fragmentsInit = (
   try {
     const raw = typeof input === 'string' || input instanceof URL ? String(input) : input.url
     if (new URL(raw, origin).origin !== origin) return init
-    let method = init?.method ?? (typeof input === 'object' ? input.method : '')
-    method = (method || 'GET').toUpperCase()
-    if (method === 'GET' || method === 'HEAD') return init
     const headers = new Headers(init?.headers ?? (typeof input === 'object' ? input.headers : undefined))
     headers.set('Gx-Fragments', hashes)
     return { ...init, headers }

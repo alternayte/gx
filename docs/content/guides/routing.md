@@ -215,6 +215,8 @@ With no JavaScript, or between two different layouts, a link is a full load.
 
 A navigation that takes more than 100 ms sets `aria-busy="true"` on the clicked link and on the `html` element. The mark goes when the new page is in, or when the navigation fails. A new click takes the mark of the earlier one. Use the mark to show progress with CSS, for example `html[aria-busy="true"] { cursor: progress; }`.
 
+A new page can have a component that the old page did not have, for example tabs or a dialog. After the navigation, the runtime loads the module of that component, so the component works with no full load. A patch of an action that brings such a component loads its module too.
+
 A page with a layout slot loads the module `nav.js` after `gx.js`. Its `Link` header names the module, so the browser gets it with no extra round trip. A page with no layout slot does not load it.
 
 A new click cancels the navigation in flight. Only the newest navigation changes the page and the address.

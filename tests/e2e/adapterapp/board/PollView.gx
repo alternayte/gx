@@ -1,0 +1,14 @@
+package board
+
+import "adapterapp/board/route"
+
+props {
+  Runs int
+}
+
+{/* The polls (issue 35): a part that calls c.Update on each tick, and a
+    poll whose handler is slower than its period. */}
+<gx.Head title="Poll" />
+<h1 id="poll">Poll</h1>
+<PollPart runs={p.Runs} />
+<div id="slow-poll" on:interval(200ms)={route.SlowPoll{}}>{value("slow-runs", 0)}</div>

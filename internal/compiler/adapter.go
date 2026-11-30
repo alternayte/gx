@@ -101,7 +101,7 @@ func (r *typesResult) needsSignals(site *clientSite) string {
 	}
 	for _, mod := range mods {
 		label, _ := splitMod(mod)
-		if !traits.mods[label] && label != onevent.Concurrent {
+		if !traits.mods[label] && label != onevent.Concurrent && label != onevent.Hidden {
 			return "it has no " + Quoted("."+label) + " modifier"
 		}
 	}

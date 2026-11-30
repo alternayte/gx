@@ -51,6 +51,11 @@ export const gx = {
   // time. A concurrent element and an event such as input pass many: it
   // always runs.
   pend: (el: Element, many?: number): boolean => pend(el, !!many, busy),
+  // tick starts the expression of a poll (REQ-ACT-11): on:interval with
+  // no .background. It is false while the page is hidden or while the
+  // request of the last tick of the element is open, and the element gets
+  // no mark.
+  tick: (el: Element): boolean => !document.hidden && pend(el, false, () => () => {}),
 }
 
 ;(globalThis as { __gx?: typeof gx }).__gx = gx
@@ -562,21 +567,28 @@ const loadIslands = (): void => {
   void import(new URL('./island.js', import.meta.url).href)
 }
 
-// loadTools loads the tool module when a patch brings the first element
-// with a tool into a page that started with none (REQ-AI-06), the topic
-// module for the first element that listens to a topic (REQ-ACT-22), and
-// the form module for the first Gx form or live validation (REQ-FRM-05).
+// loadTools loads a module when a patch or a morph navigation brings the
+// first element with its marker into a page that started with none: the
+// tool module (REQ-AI-06), the topic module (REQ-ACT-22), the form module
+// for a Gx form or live validation (REQ-FRM-05), and the behaviour, tabs,
+// overlay and toast modules (REQ-REG-07). names holds the markers with no
+// data-gx- prefix. The markers of the four behaviour modules are the
+// moduleMarkers of runtime.go; a test compares them. A module that the
+// page has from its script runs only one time: the URL is the same.
 const loaded = new Set<string>()
-const loadModule = (marker: string, file: string): void => {
-  if (loaded.has(file) || !document.querySelector(`[${marker}]`)) return
+const loadModule = (names: string, file: string): void => {
+  if (loaded.has(file) || !document.querySelector(names.replace(/[\w-]+/g, '[data-gx-$&]'))) return
   loaded.add(file)
   void import(new URL(file, import.meta.url).href)
 }
 const loadTools = (): void => {
-  loadModule('data-gx-tool', './tool.js')
-  loadModule('data-gx-topic', './topic.js')
-  loadModule('data-gx-form', './forms.js')
-  loadModule('data-gx-validate-url', './forms.js')
+  loadModule('tool', './tool.js')
+  loadModule('topic', './topic.js')
+  loadModule('form,validate-url', './forms.js')
+  loadModule('behavior,roving,roving-item,trap,dismiss,open,close', './behavior.js')
+  loadModule('tabs,tab,tab-item,tab-panel', './tabs.js')
+  loadModule('toaster', './toast.js')
+  loadModule('place,sub,contextmenu', './overlay.js')
 }
 
 // busy marks elements with aria-busy while a request of a click is in
@@ -612,6 +624,10 @@ if (typeof document !== 'undefined') {
     t.innerHTML = argsRaw.elements
     shut(t.content, argsRaw.mode === 'inner' && argsRaw.selector ? document.querySelector(argsRaw.selector) : null)
   }, true)
+  // A poll runs one time when the page shows again (REQ-ACT-11).
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) document.querySelectorAll('[data-gx-tick]').forEach((el) => el.dispatchEvent(new Event('gx-tick')))
+  })
   installCopyButtons()
   installReducedMotionCSS()
   installShellEvents()

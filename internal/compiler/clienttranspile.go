@@ -217,6 +217,12 @@ func adapterAttrName(name string) (string, error) {
 		case onevent.Concurrent:
 			// A modifier of Gx, not of the event: the adapter drops
 			// the guard of the action call (REQ-ACT-08).
+		case onevent.Hidden:
+			// A modifier of Gx, not of the event: the adapter lets the
+			// poll run while the page is hidden (REQ-ACT-11).
+			if out != "data-on-interval" && !strings.HasPrefix(out, "data-on-interval__") {
+				return "", fmt.Errorf(".background is a modifier of on:interval only")
+			}
 		case "debounce", "throttle", "delay":
 			if value == "" {
 				return "", fmt.Errorf("%s() needs a duration", label)
