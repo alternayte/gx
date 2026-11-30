@@ -67,7 +67,7 @@ beforeAll(async () => {
   })
   await waitForUrl(url + '/')
   browser = await launchBrowser()
-}), 240000
+}, 240000)
 
 afterAll(async () => {
   await Bun.sleep(200)

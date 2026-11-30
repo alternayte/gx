@@ -10,7 +10,7 @@ let page: Page
 beforeAll(async () => {
   shop = await startShop()
   browser = await launchBrowser()
-}), 180000
+}, 180000)
 
 afterAll(async () => {
   // Let pending CDP preview callbacks drain before the browser goes away;

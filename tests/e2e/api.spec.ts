@@ -10,7 +10,7 @@ let client: ReturnType<typeof createClient>
 beforeAll(async () => {
   shop = await startShop()
   client = createClient({ baseURL: shop.url })
-}), 180000
+}, 180000)
 
 afterAll(() => {
   shop?.stop()

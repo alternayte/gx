@@ -12,7 +12,7 @@ let shop: Shop
 
 beforeAll(async () => {
   shop = await startShop({ gxdev: true })
-}), 180000
+}, 180000)
 
 afterAll(async () => {
   shop?.stop()

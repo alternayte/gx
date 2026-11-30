@@ -17,7 +17,7 @@ let page: Page
 beforeAll(async () => {
   shop = await startShop({ gxdev: true })
   browser = await launchBrowser()
-}), 180000
+}, 180000)
 
 afterAll(async () => {
   await Bun.sleep(300)
