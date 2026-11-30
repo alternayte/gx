@@ -93,6 +93,7 @@ package inputgroup
 import "github.com/alternayte/gx/registry/input"
 
 props {
+  // gx:fuzz name-from-caller
   // Id is the id of the root element. A label points at it.
   Id          string = ""
   // Type is the type attribute. Empty means "text".
@@ -361,6 +362,7 @@ package inputgroup
 import "github.com/alternayte/gx/registry/textarea"
 
 props {
+  // gx:fuzz name-from-caller
   // Id is the id of the root element. A label points at it.
   Id          string = ""
   // Name is the name attribute. The form sends the value under this name.

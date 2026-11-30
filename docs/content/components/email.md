@@ -176,6 +176,7 @@ default:
 package email
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the address that the button opens. gx.RenderEmail makes a site path an absolute URL.
   Href     gx.URL
   // Align is the horizontal position of the button: Left, Center or Right.

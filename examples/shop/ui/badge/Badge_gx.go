@@ -26,25 +26,25 @@ func Badge(p BadgeProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Badge.gx:16:1
+//line Badge.gx:17:1
 	if p.Href != "" {
-//line Badge.gx:16:18
+//line Badge.gx:17:18
 		_b.Add(_tBadge0.With(
-//line Badge.gx:17:3
+//line Badge.gx:18:3
 			gx.Open("a", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.class(), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "href", Value: string(p.Href), Kind: gx.AttrURL, Active: "page"}, gx.Attr{Key: "data-slot", Value: "badge", Kind: gx.AttrText}, gx.Attr{Key: "data-variant", Value: p.variant(), Kind: gx.AttrText}}, p.Attrs)),
-//line Badge.gx:17:96
+//line Badge.gx:18:96
 			p.Children,
 		))
 	} else {
-//line Badge.gx:18:9
+//line Badge.gx:19:9
 		_b.Add(_tBadge1.With(
-//line Badge.gx:19:3
+//line Badge.gx:20:3
 			gx.Open("span", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.class(), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "data-slot", Value: "badge", Kind: gx.AttrText}, gx.Attr{Key: "data-variant", Value: p.variant(), Kind: gx.AttrText}}, p.Attrs)),
-//line Badge.gx:19:85
+//line Badge.gx:20:85
 			p.Children,
 		))
 	}
-//line Badge.gx:20:2
+//line Badge.gx:21:2
 	_b.Add(_tBadge2)
 	return _b.Node()
 }

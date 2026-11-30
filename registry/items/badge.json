@@ -7,8 +7,8 @@
     {
       "path": "Badge.gx",
       "target": "ui/badge/Badge.gx",
-      "content": "package badge\n\nprops {\n  // Variant sets the visual style: Default, Secondary, Destructive, Outline, Ghost or Link.\n  Variant  Variant = Default\n  // Href is the URL of the link. A non-empty value renders the badge as an a element, not a span.\n  Href     gx.URL = \"\"\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the badge label.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\nif p.Href != \"\" {\n  \u003ca href={p.Href} data-slot=\"badge\" data-variant={p.variant()} class={p.class()} {...p.Attrs}\u003e{p.Children}\u003c/a\u003e\n} else {\n  \u003cspan data-slot=\"badge\" data-variant={p.variant()} class={p.class()} {...p.Attrs}\u003e{p.Children}\u003c/span\u003e\n}\n",
-      "sha256": "97ff94c4c28b4e183bf48c1fb4c895ae11f72b242cab0c22eeb031644710bf30"
+      "content": "package badge\n\nprops {\n  // gx:fuzz name-from-caller\n  // Variant sets the visual style: Default, Secondary, Destructive, Outline, Ghost or Link.\n  Variant  Variant = Default\n  // Href is the URL of the link. A non-empty value renders the badge as an a element, not a span.\n  Href     gx.URL = \"\"\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the badge label.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\nif p.Href != \"\" {\n  \u003ca href={p.Href} data-slot=\"badge\" data-variant={p.variant()} class={p.class()} {...p.Attrs}\u003e{p.Children}\u003c/a\u003e\n} else {\n  \u003cspan data-slot=\"badge\" data-variant={p.variant()} class={p.class()} {...p.Attrs}\u003e{p.Children}\u003c/span\u003e\n}\n",
+      "sha256": "8ab563ed077327af3038db64d938213d640082c3448eeabc21b1f873e4da28da"
     },
     {
       "path": "Badge.fixtures.go",

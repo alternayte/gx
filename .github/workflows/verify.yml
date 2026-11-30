@@ -1,7 +1,8 @@
 name: verify
 
 # A release tag needs every job of this workflow green on the release commit:
-# verify, each go-test job, each e2e shard, each platform job and no-node.
+# verify, each go-test job, each e2e shard, registry-fuzz, each platform job
+# and no-node.
 # `gh workflow run verify --ref <branch>` runs the workflow on a branch.
 
 on:
@@ -80,6 +81,19 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: just e2e ${{ matrix.specs }}
+
+  # gx fuzz on a new app that copies each registry item with gx add: the
+  # registry passes the fuzzer that an app runs as its gate (issue 27).
+  registry-fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - uses: extractions/setup-just@v2
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: just registry-fuzz
 
   # The other platforms and the older Go release build everything and run
   # the fast packages. They find path, line-ending and executable-name

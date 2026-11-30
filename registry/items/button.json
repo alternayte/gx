@@ -7,8 +7,8 @@
     {
       "path": "Button.gx",
       "target": "ui/button/Button.gx",
-      "content": "package button\n\nprops {\n  // Variant sets the visual style: Default, Secondary, Destructive, Outline, Ghost or Link.\n  Variant  Variant = Default\n  // Size sets the height and padding: Xs, Sm, Md, Lg, or an Icon size for a square button.\n  Size     Size = Md\n  // Type is the type attribute: \"button\", \"submit\" or \"reset\".\n  Type     string = \"button\"\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the button label.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003cbutton data-slot=\"button\" data-variant={p.variant()} data-size={p.size()} type={p.typeAttr()} class={Class(p.Variant, p.Size, p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/button\u003e\n",
-      "sha256": "ae929099aca34a7ec0dc2b64eee00068ccda9c23da0c271c13c080075d085a2b"
+      "content": "package button\n\nprops {\n  // gx:fuzz name-from-caller\n  // Variant sets the visual style: Default, Secondary, Destructive, Outline, Ghost or Link.\n  Variant  Variant = Default\n  // Size sets the height and padding: Xs, Sm, Md, Lg, or an Icon size for a square button.\n  Size     Size = Md\n  // Type is the type attribute: \"button\", \"submit\" or \"reset\".\n  Type     string = \"button\"\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the button label.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003cbutton data-slot=\"button\" data-variant={p.variant()} data-size={p.size()} type={p.typeAttr()} class={Class(p.Variant, p.Size, p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/button\u003e\n",
+      "sha256": "4efd28947ca7838da1c15d815751ec2d6f24a94a63ddcade3526ce94fce2175a"
     },
     {
       "path": "Button.fixtures.go",

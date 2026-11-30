@@ -7,8 +7,8 @@
     {
       "path": "Textarea.gx",
       "target": "ui/textarea/Textarea.gx",
-      "content": "package textarea\n\nprops {\n  // Name is the form field name.\n  Name        string = \"\"\n  // Value is the text of the textarea.\n  Value       string = \"\"\n  // Placeholder is the text that shows while the textarea is empty.\n  Placeholder string = \"\"\n  // Rows is the rows attribute. A value of zero or less renders no attribute.\n  Rows        int = 0\n  // Class adds classes to the root element.\n  Class       string = \"\"\n  // Attrs adds HTML attributes to the root element.\n  Attrs       gx.Attrs = nil\n}\n\n\u003ctextarea name={p.Name} placeholder={p.Placeholder} data-slot=\"textarea\" class={gx.Cx(Class, p.Class)} {...p.attrs()}\u003e{p.Value}\u003c/textarea\u003e\n",
-      "sha256": "d37e8377651957a49e2fdf5335e53a5084350a24b20996864de29876eb707649"
+      "content": "package textarea\n\nprops {\n  // gx:fuzz name-from-caller\n  // Name is the form field name.\n  Name        string = \"\"\n  // Value is the text of the textarea.\n  Value       string = \"\"\n  // Placeholder is the text that shows while the textarea is empty.\n  Placeholder string = \"\"\n  // Rows is the rows attribute. A value of zero or less renders no attribute.\n  Rows        int = 0\n  // Class adds classes to the root element.\n  Class       string = \"\"\n  // Attrs adds HTML attributes to the root element.\n  Attrs       gx.Attrs = nil\n}\n\n\u003ctextarea name={p.Name} placeholder={p.Placeholder} data-slot=\"textarea\" class={gx.Cx(Class, p.Class)} {...p.attrs()}\u003e{p.Value}\u003c/textarea\u003e\n",
+      "sha256": "ae881031edfa986150077255fbe017b1544282468fa665a16431dbed1bdeeb1c"
     },
     {
       "path": "Textarea.fixtures.go",

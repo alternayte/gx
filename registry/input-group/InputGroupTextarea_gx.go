@@ -28,11 +28,11 @@ func InputGroupTextarea(p InputGroupTextareaProps) gx.Node {
 			return _n
 		}
 	}
-//line InputGroupTextarea.gx:20:1
+//line InputGroupTextarea.gx:21:1
 	return _tInputGroupTextarea0.With(
-//line InputGroupTextarea.gx:20:1
+//line InputGroupTextarea.gx:21:1
 		gx.Open("textarea", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx(textarea.Control, "flex-1 resize-none rounded-none border-0 bg-transparent py-3 shadow-none focus-visible:ring-0 dark:bg-transparent", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "placeholder", Value: p.Placeholder, Kind: gx.AttrText}, gx.Attr{Key: "data-slot", Value: "input-group-control", Kind: gx.AttrText}}, p.attrs())),
-//line InputGroupTextarea.gx:20:258
+//line InputGroupTextarea.gx:21:258
 		gx.Text(p.Value),
 	)
 }

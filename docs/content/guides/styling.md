@@ -41,7 +41,7 @@ Each distinct class list is one run of Tailwind. The key `route_sheets` in the `
 
 `app/theme.css` holds the tokens in an `@theme` block. The token names are those of shadcn/ui: `--background`, `--foreground`, `--primary`, `--muted`, `--border`, `--radius` and the others. A theme from the shadcn/ui theme page works when you paste it.
 
-Dark mode follows the `.dark` class and the system setting.
+Dark mode follows the `.dark` class and the system setting. The `dark:` variant of Tailwind follows the same rule: a `dark:` class applies under the `.dark` class, and under the dark system setting when the root element has no `.light` class.
 
 ### Tokens for an email
 

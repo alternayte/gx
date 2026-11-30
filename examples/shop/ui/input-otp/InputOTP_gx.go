@@ -33,13 +33,13 @@ func InputOTP(p InputOTPProps) gx.Node {
 			return _n
 		}
 	}
-//line InputOTP.gx:24:1
+//line InputOTP.gx:25:1
 	return _tInputOTP0.With(
-//line InputOTP.gx:24:1
+//line InputOTP.gx:25:1
 		gx.Open("div", gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx(rootClass, p.Class), Kind: gx.AttrText}, gx.Attr{Key: "data-slot", Value: "input-otp", Kind: gx.AttrText}}),
-//line InputOTP.gx:25:3
-		gx.Open("input", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: inputClass, Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "id", Value: p.Id, Kind: gx.AttrText}, gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "value", Value: p.Value, Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "text", Kind: gx.AttrText}, gx.Attr{Key: "inputmode", Value: "numeric", Kind: gx.AttrText}, gx.Attr{Key: "pattern", Value: p.pattern(), Kind: gx.AttrText}, gx.Attr{Key: "maxlength", Value: gx.TextValue(p.length()), Kind: gx.AttrText}, gx.Attr{Key: "autocomplete", Value: "one-time-code", Kind: gx.AttrText}, gx.Attr{Key: "aria-label", Value: p.Label, Kind: gx.AttrText}, gx.Bool("disabled", p.Disabled)}, p.Attrs)),
 //line InputOTP.gx:26:3
+		gx.Open("input", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: inputClass, Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "id", Value: p.Id, Kind: gx.AttrText}, gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "value", Value: p.Value, Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "text", Kind: gx.AttrText}, gx.Attr{Key: "inputmode", Value: "numeric", Kind: gx.AttrText}, gx.Attr{Key: "pattern", Value: p.pattern(), Kind: gx.AttrText}, gx.Attr{Key: "maxlength", Value: gx.TextValue(p.length()), Kind: gx.AttrText}, gx.Attr{Key: "autocomplete", Value: "one-time-code", Kind: gx.AttrText}, gx.Attr{Key: "aria-label", Value: p.Label, Kind: gx.AttrText}, gx.Bool("disabled", p.Disabled)}, p.Attrs)),
+//line InputOTP.gx:27:3
 		InputOTPSlots(InputOTPSlotsProps{Input: p.Id, Length: p.length(), Group: p.Group, SlotClass: slotClass, ActiveClass: activeClass, CaretClass: caretClass, SeparatorClass: separatorClass, OverlayClass: overlayClass}, gx.IslandLoad("eager")),
 	)
 }

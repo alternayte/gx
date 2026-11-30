@@ -58,6 +58,7 @@ package selectbox
 import "github.com/alternayte/gx/registry/icons"
 
 props {
+  // gx:fuzz name-from-caller
   // Name is the form field name.
   Name        string = ""
   // Label is the accessible name of the select.

@@ -33,30 +33,30 @@ func Checkbox(p CheckboxProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Checkbox.gx:24:1
+//line Checkbox.gx:25:1
 	var _b1 gx.Builder
-//line Checkbox.gx:24:116
+//line Checkbox.gx:25:116
 	_b1.Add(_tCheckbox0.With(
-//line Checkbox.gx:25:3
+//line Checkbox.gx:26:3
 		gx.Open("input", gx.Attrs{gx.Attr{Key: "class", Value: "peer sr-only", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "checkbox", Kind: gx.AttrText}, gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "value", Value: p.Value, Kind: gx.AttrText}, gx.Bool("checked", p.Checked), gx.Bool("disabled", p.Disabled), gx.Attr{Key: "aria-invalid", Value: p.invalid(), Kind: gx.AttrText}}),
-//line Checkbox.gx:27:5
+//line Checkbox.gx:28:5
 		icons.Check(icons.CheckProps{Label: "", Class: "size-3.5"}),
 	))
-//line Checkbox.gx:29:3
+//line Checkbox.gx:30:3
 	if p.Children != nil {
-//line Checkbox.gx:29:25
+//line Checkbox.gx:30:25
 		_b1.Add(_tCheckbox1.With(
-//line Checkbox.gx:30:77
+//line Checkbox.gx:31:77
 			p.Children,
 		))
 	}
-//line Checkbox.gx:31:4
+//line Checkbox.gx:32:4
 	_b1.Add(_tCheckbox2)
-//line Checkbox.gx:24:1
+//line Checkbox.gx:25:1
 	_b.Add(_tCheckbox3.With(
-//line Checkbox.gx:24:1
+//line Checkbox.gx:25:1
 		gx.Open("label", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("flex items-center gap-2 text-sm leading-none font-medium select-none", p.Class), Kind: gx.AttrText}}, p.Attrs)),
-//line Checkbox.gx:24:1
+//line Checkbox.gx:25:1
 		_b1.Node(),
 	))
 	return _b.Node()

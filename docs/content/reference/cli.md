@@ -263,14 +263,20 @@ A prop set fails when one of these checks fails:
 
 - The render does not panic.
 - The HTML parser gives the same tree that the render wrote.
-- axe finds no accessibility violation in headless Chrome.
+- axe finds no accessibility violation in headless Chrome. The page has `prefers-reduced-motion: reduce`, so axe measures the colours at the end of each transition.
 
 Two inputs are not inputs of a caller, and the command does not report them:
 
 - A component has a required prop of a type that the command cannot make, for example an interface or a function. The command does not render the component and prints `skipped` with the name of the prop.
 - A slot takes only some elements, for example the cells of a table row. Text in such a slot is not a defect of the component.
 
-The audit is for the component and not for a page. A control that gets its label from the caller has a finding.
+The audit is for the component and not for a page.
+
+A control can get its accessible name from the caller, for example a button with the label in `Children`. A prop set has no caller, so the name is empty. Put the line `// gx:fuzz name-from-caller` in the props block of such a component, above a prop or at the top of the block.
+
+The command then does not run the axe rules of an accessible name on the component: `button-name`, `link-name`, `label`, `input-button-name`, `select-name` and `aria-input-field-name`. Each other rule runs. The marker is not a part of the description of a prop. `gx describe --json` shows it as `nameFromCaller` on the component. The registry controls have the marker.
+
+Each axe finding names its rule and the CSS selector of the element. A `color-contrast` finding also names the foreground colour, the background colour and their contrast ratio. With `--json`, the `findings` of a failure hold the same values.
 
 For each prop set that fails, the command prints an entry for the fixtures file of the component. Add the entry to `<Name>.fixtures.go` to see the defect in the gallery.
 

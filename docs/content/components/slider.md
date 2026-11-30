@@ -42,6 +42,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package slider
 
 props {
+  // gx:fuzz name-from-caller
   // Orientation sets the direction: Horizontal or Vertical.
   Orientation Orientation = Horizontal
   // Name is the form field name.

@@ -23,16 +23,29 @@ props {
   <table id={p.tableID()} class={tableClass}>
     <thead>
       <tr>
-        <th scope="col" class={cellClass}>{p.Title}</th>
+        {/* A header cell has text: an empty one is a data cell. */}
+        if p.Title != "" {
+          <th scope="col" class={cellClass}>{p.Title}</th>
+        } else {
+          <td class={cellClass}></td>
+        }
         for _, c := range p.Categories {
-          <th scope="col" class={cellClass}>{c}</th>
+          if c != "" {
+            <th scope="col" class={cellClass}>{c}</th>
+          } else {
+            <td class={cellClass}></td>
+          }
         }
       </tr>
     </thead>
     <tbody>
       for _, s := range p.Series {
         <tr>
-          <th scope="row" class={cellClass}>{s.Name}</th>
+          if s.Name != "" {
+            <th scope="row" class={cellClass}>{s.Name}</th>
+          } else {
+            <td class={cellClass}></td>
+          }
           for _, v := range s.Values {
             <td class={cellClass}>{formatValue(v)}</td>
           }

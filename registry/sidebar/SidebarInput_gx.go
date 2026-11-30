@@ -28,9 +28,9 @@ func SidebarInput(p SidebarInputProps) gx.Node {
 			return _n
 		}
 	}
-//line SidebarInput.gx:20:1
+//line SidebarInput.gx:21:1
 	return _tSidebarInput0.With(
-//line SidebarInput.gx:20:1
+//line SidebarInput.gx:21:1
 		gx.Open("input", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx(input.Class, "h-8 w-full bg-background shadow-none", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "type", Value: p.inputType(), Kind: gx.AttrText}, gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "value", Value: p.Value, Kind: gx.AttrText}, gx.Attr{Key: "placeholder", Value: p.Placeholder, Kind: gx.AttrText}, gx.Attr{Key: "data-slot", Value: "sidebar-input", Kind: gx.AttrText}, gx.Attr{Key: "data-sidebar", Value: "input", Kind: gx.AttrText}}, p.Attrs)),
 	)
 }

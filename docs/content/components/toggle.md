@@ -42,6 +42,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package toggle
 
 props {
+  // gx:fuzz name-from-caller
   // Variant sets the visual style: Default or Outline.
   Variant  Variant = Default
   // Size sets the height and padding: Sm, Md or Lg.

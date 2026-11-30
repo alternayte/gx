@@ -110,7 +110,7 @@
         "version": "0.1.0",
         "files": {
           "ui/badge/Badge.fixtures.go": "3e756b62557b3b8ec4f2d74edda311b9d2e3778be5914d9d48ee2ab0cd2f2c79",
-          "ui/badge/Badge.gx": "97ff94c4c28b4e183bf48c1fb4c895ae11f72b242cab0c22eeb031644710bf30",
+          "ui/badge/Badge.gx": "8ab563ed077327af3038db64d938213d640082c3448eeabc21b1f873e4da28da",
           "ui/badge/styles.go": "046aff2bb61e9e257a9a03848589e6cd6ece3ee93ce362272f5c90989acabb28"
         }
       },
@@ -137,7 +137,7 @@
         "version": "0.1.0",
         "files": {
           "ui/button/Button.fixtures.go": "e15539e80929be9ed65ff0fb844cd5ce78f3a6e892e9af1fcba4fbf7c12fa6cf",
-          "ui/button/Button.gx": "ae929099aca34a7ec0dc2b64eee00068ccda9c23da0c271c13c080075d085a2b",
+          "ui/button/Button.gx": "4efd28947ca7838da1c15d815751ec2d6f24a94a63ddcade3526ce94fce2175a",
           "ui/button/styles.go": "8eb4884f26195c6ea77018a2cfd2eaa4d3eec7e4bd2b9901241aac51cc6926e9"
         }
       },
@@ -184,7 +184,7 @@
         "version": "0.1.0",
         "files": {
           "ui/chart/Chart.fixtures.go": "b822f9f2c52ff8e942712935043330bf222faf3b8485502092014e2701557f44",
-          "ui/chart/Chart.gx": "2f7fa805ac1c4c7fbbed8fb3b1d4fd510bccea486cf1d798444c315ac4cfd58a",
+          "ui/chart/Chart.gx": "06f57180e4572a1c2825b783bd7a10b454d1284f1a6924f56c75ecdcf935cb60",
           "ui/chart/ChartCanvas.ts": "292f3a71f9a3444bdfe9be614aed682008afc856dc9709ea9294930ae53c8c92",
           "ui/chart/styles.go": "ab5ca55eb2bba7b7cba07e92fde76f76d135bde382e1cf9d89a65c96c53e580f"
         }
@@ -193,7 +193,7 @@
         "version": "0.1.0",
         "files": {
           "ui/checkbox/Checkbox.fixtures.go": "3fe349acbf82550013afc4ce2d2f99a41cfaa9c78bd777d4e5770071cb7e5087",
-          "ui/checkbox/Checkbox.gx": "3604f54d16d3b4f74c65a8ec70b855227ad8dcde9fae120265318705246770a1",
+          "ui/checkbox/Checkbox.gx": "2eb77c316834599ba4fbeb69c74110cc2feb87765241ba6e5b448c2395de79ea",
           "ui/checkbox/styles.go": "c456a0337593850830f26f90fc74043e9af662cec65f0b308afef8c9ef2002fa"
         }
       },
@@ -201,7 +201,7 @@
         "version": "0.1.0",
         "files": {
           "ui/collapsible/Collapsible.fixtures.go": "9c020f8b90e99acf39fc2e062f63c1b0ecc86bcf17e3c6c8c9c1937157e0f1bc",
-          "ui/collapsible/Collapsible.gx": "1d609545a0a27c2270918f075dc6538a4a390f5ae7515fee02654667bb821cdd"
+          "ui/collapsible/Collapsible.gx": "7e7db3b01adcbfd7b847ca39b17b13700053e2c565c06276c1eec75c2dbb76d2"
         }
       },
       "combobox": {
@@ -331,7 +331,7 @@
         "version": "0.1.0",
         "files": {
           "ui/email/Button.fixtures.go": "3d1ef403592b1b645923f69a7cf033628db9d84ae8c5bde7959b70903ea31e1a",
-          "ui/email/Button.gx": "31b14d8a5e436dea070e14607e3a7cb82d3ef4665687d9b44d962731d268274c",
+          "ui/email/Button.gx": "33426b19645af357b9132ceefe267a20408b3bfb388b168c56dfd632a3241756",
           "ui/email/Column.fixtures.go": "ab5a93792c62a2c5e36acc30b0e706290248456e798c108736326121b031e664",
           "ui/email/Column.gx": "734b3f707fae586f4443071c572a6d19d1c81983002a2c34be985454a4bd5302",
           "ui/email/Divider.fixtures.go": "0365d0eaf905741747a5e4c90b094cf7def16dd3a851a50c751125fb98dea153",
@@ -440,7 +440,7 @@
         "version": "0.1.0",
         "files": {
           "ui/input/Input.fixtures.go": "8a85faa3882a922b53cbd13a47c463622b1a7e1c85a763ede69d807924822144",
-          "ui/input/Input.gx": "e59c95a51a52b81f0d264f27fa581c8bd479e097fffc5f57ae8d7d340334956e",
+          "ui/input/Input.gx": "26b26b5c8b58bf6e342db213ab45b84c0c88b9fe897f4d989cefbd4ebe1b47ea",
           "ui/input/styles.go": "4ee82b2c0a7fcdce62ad3becd5a691ed9118cfab4e1b613e4c9819d7ecac9c5c"
         }
       },
@@ -454,11 +454,11 @@
           "ui/input-group/InputGroupButton.fixtures.go": "5f4ebf6f23688e883755b01be43a02830e88993dbc5b6f4679af2324bfb84237",
           "ui/input-group/InputGroupButton.gx": "68cc83cc3c69244664187739cb1daab3aab732358dc5f2aaba33f591ad19800e",
           "ui/input-group/InputGroupInput.fixtures.go": "815f7d1a5572ab043d5499df5ff154b847a3e6642556856cdff990c5e82c4006",
-          "ui/input-group/InputGroupInput.gx": "06ebcf7d6541f1dde536cd85a390d55dd2041dd93be85d845b78a46778aa2da5",
+          "ui/input-group/InputGroupInput.gx": "d049d7e97dc00598c78224596cf33fdc0cde8d2a251e9cded0ac5bbc142811a3",
           "ui/input-group/InputGroupText.fixtures.go": "eab6f041ca03a7f9ff5ba7c1fe847efb3d9fbf5893e7eee4a9a4e4ba0062f791",
           "ui/input-group/InputGroupText.gx": "5406f52ef06f20ea8d0ed67ed29e7900ad438ba318d32e0d9f164a88f00582d9",
           "ui/input-group/InputGroupTextarea.fixtures.go": "2d5c45e2a72a4ea9b76a72867e2f2ad577b7091a2cf317933ba0f53361805c95",
-          "ui/input-group/InputGroupTextarea.gx": "ba70833e6969a4af3c4373b4f5ba1a01309127e5c3953857dc7d5b20ac716d26",
+          "ui/input-group/InputGroupTextarea.gx": "e2eded77c4d4b2ff8668b2ef8f0d133cce86f42dac6131f903b5a28754e66030",
           "ui/input-group/styles.go": "94b0ecbb74b333137485231b3438f8646427f84fd106980f645950490d32d2a9"
         }
       },
@@ -466,7 +466,7 @@
         "version": "0.1.0",
         "files": {
           "ui/input-otp/InputOTP.fixtures.go": "d5451dfd4e60d870b949071128c20c47f3ba015d717503cfd94cecb2f665ccaf",
-          "ui/input-otp/InputOTP.gx": "f6709befd2a8aa3cce0b4c4ff820c472bc292b9da4ce171f1a33b47e3d42425a",
+          "ui/input-otp/InputOTP.gx": "4f5f3adc9253436067fb34c5cd4511e8b70b5ee457e52b9048bc34ce7a4ce47b",
           "ui/input-otp/InputOTPSlots.ts": "0fda6ba2ad6ccf311fde51004e0097ed4ac4125c432e4a1655c67dbf4d01d967",
           "ui/input-otp/styles.go": "adcec0943117ed46f4d0548d1abfd6d6e853d5bd0161fb4b7674a1ea58e5c852"
         }
@@ -621,7 +621,7 @@
           "ui/radio-group/RadioGroup.fixtures.go": "7ffe38be0256a4d3f437cc776424f84e46bc4cd8dfdf2249f68dc93c5925aa42",
           "ui/radio-group/RadioGroup.gx": "2ef92365461e0d5473e01216c1946f4e6de1da93082f1ce2367470bc6b505350",
           "ui/radio-group/RadioGroupItem.fixtures.go": "b4d957dc1d2ec9975ea9d2349d69d1b4d9f02541580f9b356c63a343f1068f44",
-          "ui/radio-group/RadioGroupItem.gx": "14e3bcbedf65fade5d913d43d2730a073a5e9cd24072fc2c3cd8de523db231ed",
+          "ui/radio-group/RadioGroupItem.gx": "4368ae9f13cebaa4d525748bedafcceb288f23546461dff60df594e2049e04b2",
           "ui/radio-group/styles.go": "d738bd3dd78db1799f3412aa2db57373e4a33a93dc64768fa1b9f5b0dd9d8260"
         }
       },
@@ -649,7 +649,7 @@
         "version": "0.1.0",
         "files": {
           "ui/select/Select.fixtures.go": "b17a2a0df4bbeeb538564b4313b1810b9faa1853af4e006ca00821098281a74f",
-          "ui/select/Select.gx": "fd38150e32fb722189feada972cd17f9ffca5b57f04cba6510d7fada8151dcac",
+          "ui/select/Select.gx": "3572ce8b49ce54bce40290786323c4937b8118cd3d3ede781f9ad612e4310d41",
           "ui/select/SelectGroup.fixtures.go": "151b320585cbd4b46e6be52ccfd00f5f83c1a556286482cc2504a7fcc188e426",
           "ui/select/SelectGroup.gx": "84b38d68b60e2d4a77d23ab858d78485771fd4ad6b5be1e3ad80c8774bbf9a62",
           "ui/select/SelectOption.fixtures.go": "e42391eb604d569ea921e2418fa89efa7d0008a009fd6cf965cab3a3aa6aad12",
@@ -702,7 +702,7 @@
           "ui/sidebar/SidebarHeader.fixtures.go": "669980f0deeb773f1e30ea1fbf7a3f861561d11fcccb1c31eb2220e715527089",
           "ui/sidebar/SidebarHeader.gx": "b13616a56f93ce105b3037d6cd044b3ddee7b9340070b4ae9fb0bfee6db569c9",
           "ui/sidebar/SidebarInput.fixtures.go": "0ca5f687c4175de7abf8f150b26ec426baf569d56b9755430135ead63e943848",
-          "ui/sidebar/SidebarInput.gx": "995a827333a1b6239bf1c1719179710a7c94b9e2e8f34cf00648738d1ee9be98",
+          "ui/sidebar/SidebarInput.gx": "812ccd9a0e0d6b990e20b1852917567425a167503072d08ce0968e8504dc7046",
           "ui/sidebar/SidebarInset.fixtures.go": "b98d481a3bf1eb72df355fb7a2c93f2fb914982d670c767bc020bd1269ef5ac7",
           "ui/sidebar/SidebarInset.gx": "e7aa006a9e779ff3cdeb1b65ff4566d70a6c43d2a8788c8ea5a1699945eaa35b",
           "ui/sidebar/SidebarMenu.fixtures.go": "723a97789be5b27f1da68b7aec3135149a60eec1f5f3c22e0d276ab9f8a0f2d6",
@@ -748,7 +748,7 @@
         "version": "0.1.0",
         "files": {
           "ui/slider/Slider.fixtures.go": "f93740a885e9cbd05a982f0e6bc98be90a2683cede68f85e74a3fdc37571e966",
-          "ui/slider/Slider.gx": "bbef580da7cd2ce16e401f5ac732266fedc3332c31bad618a8bb3bf0348ae681",
+          "ui/slider/Slider.gx": "4e2b289bd8c582f98825191ab5944ecc1f26aa0579d54a7954ad6288b157e702",
           "ui/slider/styles.go": "486d492dfd0f9cf45d8bd247f36d3dc7a5ffe3740ef32f793fede9432f97b9b5"
         }
       },
@@ -764,7 +764,7 @@
         "version": "0.1.0",
         "files": {
           "ui/switch/Switch.fixtures.go": "2d375ec355c6aee3d40fa8866cd8dc15dbbb19b065da96e4dcfcf3f7c16e70ef",
-          "ui/switch/Switch.gx": "b465a6d35e90eb2a63216d715275faa1fa4c4749830cec9f930b6c70fdf8ba5b",
+          "ui/switch/Switch.gx": "6cfdfa99fdd6bf5e70ff04619947650bf055ef8e47e7f4e0fa3ca7692f77df47",
           "ui/switch/styles.go": "e6269d9f7710ac7eaa08346dcc32aa92982cc28d0fef9df4030a4d6b46a3d3ee"
         }
       },
@@ -807,7 +807,7 @@
         "version": "0.1.0",
         "files": {
           "ui/textarea/Textarea.fixtures.go": "88d49a875726c06aac609666a21d5ff9ff134ab7da39b7770407bccf25c3c82a",
-          "ui/textarea/Textarea.gx": "d37e8377651957a49e2fdf5335e53a5084350a24b20996864de29876eb707649",
+          "ui/textarea/Textarea.gx": "ae881031edfa986150077255fbe017b1544282468fa665a16431dbed1bdeeb1c",
           "ui/textarea/styles.go": "ae2b59f4f3a7c12b68e14692790b34395ca326d47ac02707d3c66e83d347cd79"
         }
       },
@@ -825,7 +825,7 @@
         "version": "0.1.0",
         "files": {
           "ui/toggle/Toggle.fixtures.go": "247a82bc5721cc439ce2490d91413727a4e584737bdf70c03c1422b32fd3fffe",
-          "ui/toggle/Toggle.gx": "4c9fb4082e62f51a2bdc0710ac5cff6d57877923ae84a04ba6df55fad006a178",
+          "ui/toggle/Toggle.gx": "73b751cc4dd55ddebeee24a402a99756b0fac344a313b757a0b485c40d327a54",
           "ui/toggle/styles.go": "66e91d596dca8319147307a0dbe2afb7f8ec1d5156372564c266f9ce8f76aeb9"
         }
       },
@@ -835,7 +835,7 @@
           "ui/toggle-group/ToggleGroup.fixtures.go": "7b8391396500d8113eb0f6ee3931a943ba3e083e2398aad68bb8baf814325607",
           "ui/toggle-group/ToggleGroup.gx": "86ce622a1bac8dde5cacb5a757c17a270eba1ba9638eb639f01cb0d2d8c374d6",
           "ui/toggle-group/ToggleGroupItem.fixtures.go": "8c849e8f29ecfc7442370143fdad4738f40a5431b58145a2730dbb64e92a607c",
-          "ui/toggle-group/ToggleGroupItem.gx": "e2f856e7b1a78c50ffd089039d2484c750868680608bf561102240be0031981e",
+          "ui/toggle-group/ToggleGroupItem.gx": "1594f2b2c77fec45773acbccfa2c1b98719686784284704a76f358dbea0fb9a2",
           "ui/toggle-group/styles.go": "c01d7454af0dea89ed783f5d6e28e403540d0736852100e60d8a18c5b6b61ba1"
         }
       },

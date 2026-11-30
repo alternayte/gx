@@ -246,15 +246,17 @@ func TestREQ_AI_01_DescribeShop(t *testing.T) {
 	if !add || !signalAction {
 		t.Fatalf("actions = %+v", got.Actions)
 	}
-	// The shop has two forms: the signup form, and the form of the
-	// composer widget (REQ-ISL-20).
+	// The shop has three forms: the signup form, the form of the
+	// composer widget (REQ-ISL-20) and the rating form of the basket
+	// (REQ-FRM-03).
 	formAt := map[string]int{}
 	for i, f := range got.Forms {
 		formAt[f.Handler] = i
 	}
 	signupAt, hasSignup := formAt["signup.Create"]
 	composerAt, hasComposer := formAt["composer.Send"]
-	if len(got.Forms) != 2 || !hasSignup || !hasComposer {
+	_, hasRate := formAt["basket.Rate"]
+	if len(got.Forms) != 3 || !hasSignup || !hasComposer || !hasRate {
 		t.Fatalf("forms = %+v", got.Forms)
 	}
 	if fields := got.Forms[composerAt].Fields; len(fields) != 5 || fields[0].Name != "to" || strings.Join(fields[0].Rules, " ") != "gx.Required gx.Email" {

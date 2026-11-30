@@ -30,9 +30,9 @@ func InputGroupInput(p InputGroupInputProps) gx.Node {
 			return _n
 		}
 	}
-//line InputGroupInput.gx:22:1
+//line InputGroupInput.gx:23:1
 	return _tInputGroupInput0.With(
-//line InputGroupInput.gx:22:1
+//line InputGroupInput.gx:23:1
 		gx.Open("input", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx(input.Control, "flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "type", Value: p.inputType(), Kind: gx.AttrText}, gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "value", Value: p.Value, Kind: gx.AttrText}, gx.Attr{Key: "placeholder", Value: p.Placeholder, Kind: gx.AttrText}, gx.Attr{Key: "data-slot", Value: "input-group-control", Kind: gx.AttrText}}, p.attrs())),
 	)
 }

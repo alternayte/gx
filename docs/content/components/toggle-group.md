@@ -71,6 +71,7 @@ props {
 package togglegroup
 
 props {
+  // gx:fuzz name-from-caller
   // Name is the form field name. Every item of an exclusive group has the same name.
   Name     string
   // Value is the value the form submits when the item is checked.

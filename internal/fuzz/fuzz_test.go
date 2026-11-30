@@ -110,14 +110,48 @@ props {
 <p>{p.View.String()}</p>
 `
 
+// namedGx gets the name of its button from the caller, and says so with
+// the marker. unnamedGx is the same button with no marker.
+const namedGx = `package named
+
+props {
+  // gx:fuzz name-from-caller
+  // Children is the label of the button.
+  Children gx.Node
+}
+
+<div><button type="button">{p.Children}</button></div>
+`
+
+const unnamedGx = `package unnamed
+
+props {
+  // Children is the label of the button.
+  Children gx.Node
+}
+
+<div><button type="button">{p.Children}</button></div>
+`
+
+// faintGx has text with a low contrast, and text whose colour passes
+// only under prefers-reduced-motion: reduce.
+const faintGx = `package faint
+
+<div>
+  <p class="faint" style="color: #999999; background-color: #ffffff">Faint text</p>
+  <p class="bg-white text-[#bbbbbb] motion-reduce:text-black">Settled text</p>
+</div>
+`
+
 func write(dir, rel, content string) error {
 	return os.WriteFile(filepath.Join(dir, filepath.FromSlash(rel)), []byte(content), 0o644)
 }
 
-// setup makes one app with five components: Crash panics on an empty
+// setup makes one app with eight components: Crash panics on an empty
 // string, Row has props of several kinds, Bad has an image with no text
-// alternative, Cells has a slot that takes table cells only, and Need has
-// a required prop of an interface type.
+// alternative, Cells has a slot that takes table cells only, Need has a
+// required prop of an interface type, Named and Unnamed are a button with
+// and with no marker, and Faint has text with a low contrast.
 func setup() error {
 	parent, err := os.MkdirTemp("", "gx-fuzz-test-")
 	if err != nil {
@@ -130,7 +164,7 @@ func setup() error {
 	}); err != nil {
 		return err
 	}
-	for _, name := range []string{"ui/crash/Crash", "ui/row/Row", "ui/bad/Bad", "ui/cells/Cells", "ui/need/Need"} {
+	for _, name := range []string{"ui/crash/Crash", "ui/row/Row", "ui/bad/Bad", "ui/cells/Cells", "ui/need/Need", "ui/named/Named", "ui/unnamed/Unnamed", "ui/faint/Faint"} {
 		if _, err := scaffold.New(dir, "component", name); err != nil {
 			return err
 		}
@@ -142,12 +176,15 @@ func setup() error {
 		"ui/bad/Bad.gx":              badGx,
 		"ui/cells/Cells.gx":          cellsGx,
 		"ui/need/Need.gx":            needGx,
+		"ui/named/Named.gx":          namedGx,
+		"ui/unnamed/Unnamed.gx":      unnamedGx,
+		"ui/faint/Faint.gx":          faintGx,
 	} {
 		if err := write(dir, rel, content); err != nil {
 			return err
 		}
 	}
-	for _, rel := range []string{"ui/row/Row.fixtures.go", "ui/bad/Bad.fixtures.go", "ui/need/Need.fixtures.go"} {
+	for _, rel := range []string{"ui/row/Row.fixtures.go", "ui/bad/Bad.fixtures.go", "ui/need/Need.fixtures.go", "ui/named/Named.fixtures.go", "ui/unnamed/Unnamed.fixtures.go", "ui/faint/Faint.fixtures.go"} {
 		if err := os.Remove(filepath.Join(dir, filepath.FromSlash(rel))); err != nil {
 			return err
 		}
@@ -331,5 +368,49 @@ func TestREQ_AI_11_InputsOfACaller(t *testing.T) {
 	if res.Components != 0 || len(res.Failures) != 0 || len(res.Skipped) != 1 ||
 		!strings.Contains(res.Skipped[0], "example.com/acme/ui/need.Need: gx fuzz cannot make a value for the required prop View") {
 		t.Fatalf("Need: %d components, failures %+v, skipped %v", res.Components, res.Failures, res.Skipped)
+	}
+}
+
+// TestREQ_AI_11_NameFromCaller covers the marker // gx:fuzz
+// name-from-caller and the findings: with the marker the empty prop set of
+// a button passes, with no marker it reports button-name at the selector
+// of the button, a color-contrast finding names both colours and the
+// ratio, and the audit runs under prefers-reduced-motion: reduce.
+func TestREQ_AI_11_NameFromCaller(t *testing.T) {
+	if res := run(t, fuzz.Options{Component: "Named", Seed: 1, Sets: 1}); res.Components != 1 || len(res.Failures) != 0 {
+		t.Fatalf("Named with the marker: %d components, failures %+v", res.Components, res.Failures)
+	}
+
+	res := run(t, fuzz.Options{Component: "Unnamed", Seed: 1, Sets: 1})
+	if len(res.Failures) != 1 || len(res.Failures[0].Findings) != 1 {
+		t.Fatalf("Unnamed: failures %+v", res.Failures)
+	}
+	f := res.Failures[0]
+	if got := f.Findings[0]; got.Rule != "button-name" || got.Selector != "button" {
+		t.Errorf("Unnamed: finding %+v, want button-name at button", got)
+	}
+	if !strings.Contains(f.Message, "button-name (") || !strings.HasSuffix(f.Message, " at button") {
+		t.Errorf("Unnamed: the message does not name the rule and the selector: %s", f.Message)
+	}
+
+	res = run(t, fuzz.Options{Component: "Faint", Seed: 1, Sets: 1})
+	if len(res.Failures) != 1 || len(res.Failures[0].Findings) != 1 {
+		t.Fatalf("Faint: want one finding, the faint text only: %+v", res.Failures)
+	}
+	got := res.Failures[0].Findings[0]
+	if got.Rule != "color-contrast" || got.Selector != ".faint" || got.Foreground != "#999999" || got.Background != "#ffffff" || got.Ratio != 2.84 {
+		t.Errorf("Faint: finding %+v, want color-contrast at .faint, #999999 on #ffffff, 2.84", got)
+	}
+	var out bytes.Buffer
+	res.Print(&out)
+	if !strings.Contains(out.String(), "at .faint: foreground #999999, background #ffffff, contrast 2.84:1") {
+		t.Errorf("Faint: the output does not name the colours:\n%s", out.String())
+	}
+	data, err := json.Marshal(res)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), `"selector":".faint","foreground":"#999999","background":"#ffffff","ratio":2.84`) {
+		t.Errorf("Faint: --json does not hold the finding: %s", data)
 	}
 }

@@ -46,6 +46,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package button
 
 props {
+  // gx:fuzz name-from-caller
   // Variant sets the visual style: Default, Secondary, Destructive, Outline, Ghost or Link.
   Variant  Variant = Default
   // Size sets the height and padding: Xs, Sm, Md, Lg, or an Icon size for a square button.

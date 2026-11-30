@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/chromedp/cdproto/emulation"
 	"github.com/chromedp/cdproto/runtime"
 	"github.com/chromedp/chromedp"
 )
@@ -36,11 +37,28 @@ func SumAxe(data []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// AuditNode is one element that fails a rule.
+// AuditNode is one element that fails a rule. Target is the CSS selector
+// of the element, one entry per shadow root. For the rule color-contrast,
+// Foreground and Background are the colours that axe measured and Ratio is
+// their contrast; they are empty when axe could not measure them.
 type AuditNode struct {
-	Target  []string `json:"target"`
-	HTML    string   `json:"html"`
-	Summary string   `json:"summary"`
+	Target     []string `json:"target"`
+	HTML       string   `json:"html"`
+	Summary    string   `json:"summary"`
+	Foreground string   `json:"foreground,omitempty"`
+	Background string   `json:"background,omitempty"`
+	Ratio      float64  `json:"ratio,omitempty"`
+}
+
+// AuditOptions change one audit. The zero value runs every rule with the
+// motion settings of Chrome.
+type AuditOptions struct {
+	// DisableRules are the ids of the axe rules that do not run.
+	DisableRules []string
+	// ReducedMotion emulates prefers-reduced-motion: reduce, so that a
+	// component that ends its transitions under it shows its final
+	// colours to axe.
+	ReducedMotion bool
 }
 
 // Violation is one failed axe rule.
@@ -60,16 +78,27 @@ type AuditOutput struct {
 	Axe    string `json:"axe"`
 }
 
-// auditScript runs axe and returns JSON text. %s is the JSON of a CSS
-// selector, or of the empty string for the document.
+// auditScript runs axe and returns JSON text. The first %s is the JSON of
+// a CSS selector, or of the empty string for the document; the second is
+// the JSON of the ids of the rules that do not run. The colours of a
+// color-contrast node are in the data of its check.
 const auditScript = `(async () => {
   const selector = %s;
-  const r = await axe.run(selector ? document.querySelector(selector) : document);
+  const rules = {};
+  for (const id of %s) rules[id] = { enabled: false };
+  const r = await axe.run(selector ? document.querySelector(selector) : document, { rules });
+  const contrast = (n) => {
+    for (const c of [...(n.any || []), ...(n.all || []), ...(n.none || [])]) {
+      const d = c.data;
+      if (d && d.fgColor && d.bgColor) return { foreground: d.fgColor, background: d.bgColor, ratio: d.contrastRatio || 0 };
+    }
+    return {};
+  };
   return JSON.stringify({
     passes: r.passes.length,
     violations: r.violations.map((v) => ({
       id: v.id, impact: v.impact || "", help: v.help, helpUrl: v.helpUrl,
-      nodes: v.nodes.map((n) => ({ target: n.target.map(String), html: n.html, summary: n.failureSummary || "" })),
+      nodes: v.nodes.map((n) => ({ target: n.target.map(String), html: n.html, summary: n.failureSummary || "", ...contrast(n) })),
     })),
   });
 })()`
@@ -152,10 +181,18 @@ func (b *Browser) Screenshot(ctx context.Context, target string, width, height i
 // Audit runs axe on the page at target. A selector limits the audit to one
 // element: the rules for a whole page, such as the rule for a level-one
 // heading, then do not apply. An empty selector audits the document.
-func (b *Browser) Audit(ctx context.Context, target, selector string) (AuditOutput, error) {
+func (b *Browser) Audit(ctx context.Context, target, selector string, opt AuditOptions) (AuditOutput, error) {
 	sel, err := json.Marshal(selector)
 	if err != nil {
 		return AuditOutput{}, err
+	}
+	disabled, err := json.Marshal(append([]string{}, opt.DisableRules...))
+	if err != nil {
+		return AuditOutput{}, err
+	}
+	var features []*emulation.MediaFeature
+	if opt.ReducedMotion {
+		features = append(features, &emulation.MediaFeature{Name: "prefers-reduced-motion", Value: "reduce"})
 	}
 	tab, cancel, err := b.tab(ctx)
 	if err != nil {
@@ -166,10 +203,11 @@ func (b *Browser) Audit(ctx context.Context, target, selector string) (AuditOutp
 	await := func(p *runtime.EvaluateParams) *runtime.EvaluateParams { return p.WithAwaitPromise(true) }
 	if err := chromedp.Run(tab,
 		chromedp.EmulateViewport(1280, 800),
+		emulation.SetEmulatedMedia().WithFeatures(features),
 		chromedp.Navigate(target),
 		chromedp.WaitReady("body", chromedp.ByQuery),
 		chromedp.Evaluate(axeSource, nil),
-		chromedp.Evaluate(fmt.Sprintf(auditScript, sel), &raw, await),
+		chromedp.Evaluate(fmt.Sprintf(auditScript, sel, disabled), &raw, await),
 	); err != nil {
 		return AuditOutput{}, fmt.Errorf("audit in Chrome: %w", err)
 	}

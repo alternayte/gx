@@ -29,9 +29,9 @@ func Input(p InputProps) gx.Node {
 			return _n
 		}
 	}
-//line Input.gx:20:1
+//line Input.gx:21:1
 	return _tInput0.With(
-//line Input.gx:20:1
+//line Input.gx:21:1
 		gx.Open("input", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx(Class, p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "id", Value: p.Id, Kind: gx.AttrText}, gx.Attr{Key: "type", Value: p.inputType(), Kind: gx.AttrText}, gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "value", Value: p.Value, Kind: gx.AttrText}, gx.Attr{Key: "placeholder", Value: p.Placeholder, Kind: gx.AttrText}, gx.Attr{Key: "data-slot", Value: "input", Kind: gx.AttrText}}, p.Attrs)),
 	)
 }

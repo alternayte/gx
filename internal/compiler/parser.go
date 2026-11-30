@@ -13,6 +13,11 @@ type parser struct {
 	off      int
 	diags    []Diagnostic
 	fragment bool
+	// inSignals is true while the parser reads the signals block.
+	inSignals bool
+	// fuzzNameFromCaller is true when the props block has the line
+	// "// gx:fuzz name-from-caller".
+	fuzzNameFromCaller bool
 }
 
 type bailout struct{}
@@ -134,6 +139,7 @@ func (p *parser) parseFile() *File {
 		}
 		f.HasProps = true
 		f.Props = p.parseFields()
+		f.FuzzNameFromCaller = p.fuzzNameFromCaller
 	}
 	p.skipSpaceNewlinesAndComments()
 	if p.atKeyword("signals") {
@@ -143,7 +149,9 @@ func (p *parser) parseFile() *File {
 			p.fail(p.off, CodeParse, "signals must be followed by {")
 		}
 		f.HasSignals = true
+		p.inSignals = true
 		f.Signals = p.parseFields()
+		p.inSignals = false
 		for i := range f.Signals {
 			// "shared Typing bool" is the shared signal Typing: the word
 			// is the name of the field as the parser read it, and the
@@ -230,11 +238,32 @@ func (p *parser) parseFieldDoc() (string, bool) {
 		if !p.has("//") {
 			return strings.Join(lines, "\n"), len(lines) > 0
 		}
+		at := p.off
 		start := p.off + 2
 		p.skipToLineEnd()
-		lines = append(lines, strings.TrimRight(strings.TrimPrefix(p.src[start:p.off], " "), " \t\r\n"))
+		line := strings.TrimRight(strings.TrimPrefix(p.src[start:p.off], " "), " \t\r\n")
+		if value, ok := strings.CutPrefix(strings.TrimSpace(line), fuzzMarker); ok {
+			// The marker of gx fuzz is not a part of the field description.
+			switch {
+			case p.inSignals:
+				p.fail(at, CodeParse, "the "+fuzzMarker+" marker goes in the props block")
+			case strings.TrimSpace(value) != fuzzNameFromCaller || (value != "" && value[0] != ' '):
+				p.fail(at, CodeParse, "unknown marker "+Quoted(strings.TrimSpace(line))+"; the marker is // "+fuzzMarker+" "+fuzzNameFromCaller)
+			}
+			p.fuzzNameFromCaller = true
+			continue
+		}
+		lines = append(lines, line)
 	}
 }
+
+// fuzzMarker starts the comment line of a props block that sets a rule of
+// gx fuzz for the component. fuzzNameFromCaller is its one value: the
+// accessible name of the component comes from the caller.
+const (
+	fuzzMarker         = "gx:fuzz"
+	fuzzNameFromCaller = "name-from-caller"
+)
 
 // skipFieldPart advances past a field type or default. It stops at a line
 // end or a closing brace outside brackets and, for a type, at the = of a

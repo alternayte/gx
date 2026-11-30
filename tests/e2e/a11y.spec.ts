@@ -62,12 +62,12 @@ afterEach(async () => {
 // what one run per section finds: a rule that compares nodes, such as
 // duplicate ids or frame titles, compares them over all sections at once.
 // Each node names the fixture section that holds it.
-async function audit(): Promise<AxeViolation[]> {
-  const violations = await page.evaluate(async () => {
+async function audit(scope = 'section.fixture:not(.missing)[data-package*="/ui/"]'): Promise<AxeViolation[]> {
+  const violations = await page.evaluate(async (scope) => {
     type Found = { target: string[]; element?: Element; fixture?: string }
     type Result = { violations: { nodes: Found[] }[] }
     const axe = (window as unknown as { axe: { run: (ctx: unknown, opts: unknown) => Promise<Result> } }).axe
-    const sections = [...document.querySelectorAll('section.fixture:not(.missing)[data-package*="/ui/"]')]
+    const sections = [...document.querySelectorAll(scope)]
     if (sections.length === 0) throw new Error('the gallery has no registry fixture sections')
     const result = await axe.run({ include: sections }, { elementRef: true, resultTypes: ['violations'] })
     // fixtureOf walks out of shadow roots to the fixture section.
@@ -88,7 +88,7 @@ async function audit(): Promise<AxeViolation[]> {
       }
     }
     return result.violations
-  })
+  }, scope)
   return (violations as AxeViolation[]).filter((v) => v.impact === 'serious' || v.impact === 'critical')
 }
 
@@ -112,3 +112,27 @@ test('NFR-09 the gallery has no serious axe violations in the dark theme', async
   const violations = await audit()
   expect(report(violations)).toBe('')
 })
+
+// The dark: classes of the registry follow the system setting, as the
+// colour tokens do: with the system in dark mode and no class on the root,
+// each variant of the button passes axe, color-contrast too (issue 26).
+for (const scheme of ['light', 'dark'] as const) {
+  test(`REQ-REG-09 each button variant passes axe with the system in ${scheme} mode`, async () => {
+    await page.emulateMedia({ colorScheme: scheme })
+    const buttons = 'section.fixture:not(.missing)[data-package$="/ui/button"]'
+    expect(await page.locator(buttons).count()).toBeGreaterThan(5)
+    // The destructive button has the dark: background in system dark mode.
+    const bg = await page.evaluate(() => getComputedStyle(document.querySelector('[data-slot="button"][data-variant="destructive"]')!).backgroundColor)
+    const light = await page.evaluate(() => {
+      const probe = document.createElement('div')
+      probe.className = 'bg-destructive'
+      document.body.append(probe)
+      const c = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      return c
+    })
+    if (scheme === 'dark') expect(bg).not.toBe(light)
+    else expect(bg).toBe(light)
+    expect(report(await audit(buttons))).toBe('')
+  })
+}

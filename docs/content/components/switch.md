@@ -42,6 +42,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package switches
 
 props {
+  // gx:fuzz name-from-caller
   // Size sets the size of the track and the thumb: Md or Sm.
   Size     Size = Md
   // Name is the form field name.

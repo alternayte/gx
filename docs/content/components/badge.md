@@ -46,6 +46,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package badge
 
 props {
+  // gx:fuzz name-from-caller
   // Variant sets the visual style: Default, Secondary, Destructive, Outline, Ghost or Link.
   Variant  Variant = Default
   // Href is the URL of the link. A non-empty value renders the badge as an a element, not a span.

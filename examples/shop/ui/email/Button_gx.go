@@ -21,15 +21,15 @@ func Button(p ButtonProps) gx.Node {
 			return _n
 		}
 	}
-//line Button.gx:12:1
+//line Button.gx:13:1
 	return _tButton0.With(
-//line Button.gx:12:1
+//line Button.gx:13:1
 		gx.Open("table", gx.Attrs{gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style("margin:0 0 16px"))), Kind: gx.AttrStyle}, gx.Attr{Key: "role", Value: "presentation", Kind: gx.AttrText}, gx.Attr{Key: "align", Value: p.Align.attr(), Kind: gx.AttrText}, gx.Attr{Key: "cellpadding", Value: "0", Kind: gx.AttrText}, gx.Attr{Key: "cellspacing", Value: "0", Kind: gx.AttrText}, gx.Attr{Key: "border", Value: "0", Kind: gx.AttrText}}),
-//line Button.gx:15:7
+//line Button.gx:16:7
 		gx.Open("td", gx.Attrs{gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style("background-color:var(--primary);border-radius:var(--radius)"))), Kind: gx.AttrStyle}, gx.Attr{Key: "align", Value: "center", Kind: gx.AttrText}}),
-//line Button.gx:16:9
+//line Button.gx:17:9
 		gx.Open("a", gx.Attrs{gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style("display:inline-block;padding:12px 20px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;font-weight:700;color:var(--primary-foreground);text-decoration:none"))), Kind: gx.AttrStyle}, gx.Attr{Key: "href", Value: string(p.Href), Kind: gx.AttrURL, Active: "page"}}),
-//line Button.gx:16:213
+//line Button.gx:17:213
 		p.Children,
 	)
 }

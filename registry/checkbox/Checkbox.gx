@@ -3,6 +3,7 @@ package checkbox
 import "github.com/alternayte/gx/registry/icons"
 
 props {
+  // gx:fuzz name-from-caller
   // Name is the name attribute of the input. The form sends the value under this name.
   Name     string = ""
   // Value is the value the form sends when the checkbox is checked.

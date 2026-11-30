@@ -101,6 +101,11 @@
           "name": "Room",
           "type": "gx.Room",
           "required": true
+        },
+        {
+          "name": "Rate",
+          "type": "route.RateForm",
+          "required": true
         }
       ],
       "signals": [],
@@ -127,6 +132,27 @@
         },
         {
           "name": "Busy",
+          "type": "bool",
+          "default": "false"
+        }
+      ],
+      "fragments": [],
+      "fixtures": []
+    },
+    {
+      "name": "Rating",
+      "package": "github.com/alternayte/gx/examples/shop/basket",
+      "file": "basket/Rating.gx",
+      "props": [
+        {
+          "name": "F",
+          "type": "route.RateForm",
+          "required": true
+        }
+      ],
+      "signals": [
+        {
+          "name": "Rated",
           "type": "bool",
           "default": "false"
         }
@@ -950,7 +976,8 @@
         "Outline",
         "Secondary",
         "WithIcon"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Breadcrumb",
@@ -1244,7 +1271,8 @@
         "Secondary",
         "Small",
         "WithIcon"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "ButtonGroup",
@@ -1745,7 +1773,8 @@
         "DisabledChecked",
         "Invalid",
         "Unchecked"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Collapsible",
@@ -1756,7 +1785,7 @@
           "name": "Summary",
           "type": "gx.Node",
           "required": true,
-          "doc": "Summary is the content of the summary, the part that opens and closes the panel."
+          "doc": "Summary is the content of the summary, the part that opens and closes the panel. With no Summary, the browser shows its own summary text."
         },
         {
           "name": "Open",
@@ -3446,7 +3475,8 @@
       "fixtures": [
         "Center",
         "Default"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Column",
@@ -4721,7 +4751,8 @@
         "Filled",
         "Invalid",
         "Text"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "InputGroup",
@@ -4915,7 +4946,8 @@
       "fragments": [],
       "fixtures": [
         "Placeholder"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "InputGroupText",
@@ -5001,7 +5033,8 @@
       "fragments": [],
       "fixtures": [
         "Placeholder"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "InputOTP",
@@ -5079,7 +5112,8 @@
         "Filled",
         "Four",
         "Grouped"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Item",
@@ -6947,7 +6981,8 @@
         "Disabled",
         "Invalid",
         "Unchecked"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "ResizableHandle",
@@ -7191,7 +7226,8 @@
         "Placeholder",
         "Plan",
         "Small"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "SelectGroup",
@@ -7754,7 +7790,8 @@
       "fragments": [],
       "fixtures": [
         "Search"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "SidebarInset",
@@ -8360,7 +8397,8 @@
         "Half",
         "Range",
         "Vertical"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Spinner",
@@ -8467,7 +8505,8 @@
         "On",
         "Small",
         "SmallOn"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Table",
@@ -8974,7 +9013,8 @@
         "Invalid",
         "Placeholder",
         "Rows"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Toast",
@@ -9135,7 +9175,8 @@
         "Outline",
         "OutlineOn",
         "Small"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "ToggleGroup",
@@ -9267,7 +9308,8 @@
       "fixtures": [
         "Checked",
         "Disabled"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Tooltip",
@@ -9366,6 +9408,25 @@
       ],
       "kind": "page",
       "handler": "basket.BasketPage",
+      "prefix": "/",
+      "layouts": [
+        "ShellLayout"
+      ]
+    },
+    {
+      "type": "github.com/alternayte/gx/examples/shop/basket/route.Rate",
+      "method": "POST",
+      "pattern": "POST /basket/rate",
+      "fields": [
+        {
+          "name": "Note",
+          "type": "string",
+          "source": "form",
+          "key": "note"
+        }
+      ],
+      "kind": "form",
+      "handler": "basket.Rate",
       "prefix": "/",
       "layouts": [
         "ShellLayout"
@@ -10065,6 +10126,21 @@
     }
   ],
   "forms": [
+    {
+      "handler": "basket.Rate",
+      "route": "github.com/alternayte/gx/examples/shop/basket/route.Rate",
+      "method": "POST",
+      "pattern": "POST /basket/rate",
+      "fields": [
+        {
+          "name": "note",
+          "type": "string",
+          "rules": [
+            "gx.MaxLen(20)"
+          ]
+        }
+      ]
+    },
     {
       "handler": "composer.Send",
       "route": "github.com/alternayte/gx/examples/shop/composer/route.Send",

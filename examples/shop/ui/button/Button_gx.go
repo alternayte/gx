@@ -27,11 +27,11 @@ func Button(p ButtonProps) gx.Node {
 			return _n
 		}
 	}
-//line Button.gx:18:1
+//line Button.gx:19:1
 	return _tButton0.With(
-//line Button.gx:18:1
+//line Button.gx:19:1
 		gx.Open("button", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: Class(p.Variant, p.Size, p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "data-slot", Value: "button", Kind: gx.AttrText}, gx.Attr{Key: "data-variant", Value: p.variant(), Kind: gx.AttrText}, gx.Attr{Key: "data-size", Value: p.size(), Kind: gx.AttrText}, gx.Attr{Key: "type", Value: p.typeAttr(), Kind: gx.AttrText}}, p.Attrs)),
-//line Button.gx:18:151
+//line Button.gx:19:151
 		p.Children,
 	)
 }

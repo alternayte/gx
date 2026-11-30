@@ -35,9 +35,9 @@ func Slider(p SliderProps) gx.Node {
 			return _n
 		}
 	}
-//line Slider.gx:26:1
+//line Slider.gx:27:1
 	return _tSlider0.With(
-//line Slider.gx:26:1
+//line Slider.gx:27:1
 		gx.Open("input", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.class(), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style(p.fill()))), Kind: gx.AttrStyle}}, gx.Attrs{gx.Attr{Key: "type", Value: "range", Kind: gx.AttrText}, gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "min", Value: gx.TextValue(p.min()), Kind: gx.AttrText}, gx.Attr{Key: "max", Value: gx.TextValue(p.max()), Kind: gx.AttrText}, gx.Attr{Key: "value", Value: gx.TextValue(p.Value), Kind: gx.AttrText}, gx.Attr{Key: "step", Value: gx.TextValue(p.step()), Kind: gx.AttrText}, gx.Attr{Key: "aria-label", Value: p.Label, Kind: gx.AttrText}, gx.Bool("disabled", p.Disabled), gx.Bool("data-gx-behavior", true)}, p.Attrs)),
 	)
 }

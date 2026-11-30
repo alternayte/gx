@@ -42,6 +42,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package input
 
 props {
+  // gx:fuzz name-from-caller
   // Id is the id of the root element. A label points at it.
   Id          string = ""
   // Type is the type attribute. Empty means "text".

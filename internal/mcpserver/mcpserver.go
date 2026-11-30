@@ -410,7 +410,7 @@ func (s *Server) a11yAudit(ctx context.Context, _ *mcp.CallToolRequest, in Audit
 	default:
 		return nil, AuditOutput{}, errors.New("give a path, or a component and a fixture name")
 	}
-	out, err := s.chrome.Audit(ctx, target, "")
+	out, err := s.chrome.Audit(ctx, target, "", chrome.AuditOptions{})
 	if err != nil {
 		return nil, AuditOutput{}, err
 	}

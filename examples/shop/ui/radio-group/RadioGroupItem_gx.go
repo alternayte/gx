@@ -35,40 +35,40 @@ func RadioGroupItem(p RadioGroupItemProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line RadioGroupItem.gx:26:1
+//line RadioGroupItem.gx:27:1
 	var _b1 gx.Builder
-//line RadioGroupItem.gx:26:116
+//line RadioGroupItem.gx:27:116
 	_b1.Add(_tRadioGroupItem0.With(
-//line RadioGroupItem.gx:27:3
+//line RadioGroupItem.gx:28:3
 		gx.Open("input", gx.Attrs{gx.Attr{Key: "class", Value: "peer sr-only", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "radio", Kind: gx.AttrText}, gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "value", Value: p.Value, Kind: gx.AttrText}, gx.Bool("checked", p.Checked), gx.Bool("disabled", p.Disabled), gx.Attr{Key: "aria-invalid", Value: p.invalid(), Kind: gx.AttrText}}),
-//line RadioGroupItem.gx:29:5
+//line RadioGroupItem.gx:30:5
 		icons.Circle(icons.CircleProps{Label: "", Class: "absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 [&>circle]:fill-primary"}),
 	))
-//line RadioGroupItem.gx:31:3
+//line RadioGroupItem.gx:32:3
 	if p.Label != "" {
-//line RadioGroupItem.gx:31:21
+//line RadioGroupItem.gx:32:21
 		_b1.Add(_tRadioGroupItem1.With(
-//line RadioGroupItem.gx:32:77
+//line RadioGroupItem.gx:33:77
 			gx.Text(p.Label),
 		))
 	}
-//line RadioGroupItem.gx:33:4
+//line RadioGroupItem.gx:34:4
 	_b1.Add(_tRadioGroupItem2)
-//line RadioGroupItem.gx:34:3
+//line RadioGroupItem.gx:35:3
 	if p.Children != nil {
-//line RadioGroupItem.gx:34:25
+//line RadioGroupItem.gx:35:25
 		_b1.Add(_tRadioGroupItem1.With(
-//line RadioGroupItem.gx:35:77
+//line RadioGroupItem.gx:36:77
 			p.Children,
 		))
 	}
-//line RadioGroupItem.gx:36:4
+//line RadioGroupItem.gx:37:4
 	_b1.Add(_tRadioGroupItem3)
-//line RadioGroupItem.gx:26:1
+//line RadioGroupItem.gx:27:1
 	_b.Add(_tRadioGroupItem4.With(
-//line RadioGroupItem.gx:26:1
+//line RadioGroupItem.gx:27:1
 		gx.Open("label", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("flex items-center gap-2 text-sm leading-none font-medium select-none", p.Class), Kind: gx.AttrText}}, p.Attrs)),
-//line RadioGroupItem.gx:26:1
+//line RadioGroupItem.gx:27:1
 		_b1.Node(),
 	))
 	return _b.Node()

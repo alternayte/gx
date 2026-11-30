@@ -115,6 +115,16 @@ docs-gen:
 registry:
     tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT; go run ./cmd/gx registry build --out "$tmp" registry && cp "$tmp/index.json" registry/index.json && rm -rf registry/items && cp -R "$tmp/items" registry/items
 
+# gx fuzz on a new app that copies each item of the registry with gx add
+# (issue 27). It needs Chrome. The seed is fixed, so a run repeats; give
+# another seed to look further: just registry-fuzz 42.
+registry-fuzz seed="1":
+    tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT; \
+    go build -o "$tmp/gx" ./cmd/gx; \
+    "$tmp/gx" init --adapter datastar --module example.com/demo --replace "$PWD" --registry "$PWD/registry" "$tmp/demo" > /dev/null; \
+    for item in registry/items/*.json; do "$tmp/gx" add "$(basename "$item" .json)" "$tmp/demo" > /dev/null; done; \
+    GOFLAGS=-mod=mod "$tmp/gx" fuzz --seed {{seed}} --app "$tmp/demo"
+
 # Capture the result pages that the guides show, from the sample apps of the
 # guides. TestREQ_DOC_04_Samples fails when a capture is stale.
 docs-results:

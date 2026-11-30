@@ -27,11 +27,11 @@ func Textarea(p TextareaProps) gx.Node {
 			return _n
 		}
 	}
-//line Textarea.gx:18:1
+//line Textarea.gx:19:1
 	return _tTextarea0.With(
-//line Textarea.gx:18:1
+//line Textarea.gx:19:1
 		gx.Open("textarea", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx(Class, p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "placeholder", Value: p.Placeholder, Kind: gx.AttrText}, gx.Attr{Key: "data-slot", Value: "textarea", Kind: gx.AttrText}}, p.attrs())),
-//line Textarea.gx:18:119
+//line Textarea.gx:19:119
 		gx.Text(p.Value),
 	)
 }

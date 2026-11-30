@@ -39,6 +39,11 @@ type ComponentModel struct {
 	Fragments []FragmentModel `json:"fragments"`
 	// Fixtures holds the fixture names of the component, in order.
 	Fixtures []string `json:"fixtures"`
+	// NameFromCaller is true when the props block has the line
+	// "// gx:fuzz name-from-caller": the accessible name of the component
+	// comes from the caller, and gx fuzz does not run the axe rules of an
+	// accessible name on it.
+	NameFromCaller bool `json:"nameFromCaller,omitempty"`
 }
 
 // PropModel is one prop of a component.
@@ -356,6 +361,8 @@ func describeComponent(name, pkgPath, file string, f *File, scoped bool, fixture
 		Signals:   []SignalModel{},
 		Fragments: []FragmentModel{},
 		Fixtures:  append([]string{}, fixtureKeys...),
+
+		NameFromCaller: f.FuzzNameFromCaller,
 	}
 	for _, p := range f.Props {
 		c.Props = append(c.Props, PropModel{Name: p.Name, Type: p.Type, Required: !p.HasDefault, Default: p.Default, Doc: p.Doc})

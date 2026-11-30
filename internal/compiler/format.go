@@ -44,6 +44,9 @@ func Format(f *File) []byte {
 			pr.write("\n")
 		}
 		pr.write("props {\n")
+		if f.FuzzNameFromCaller {
+			pr.write("  // " + fuzzMarker + " " + fuzzNameFromCaller + "\n")
+		}
 		pr.writeFields(f.Props)
 		pr.write("}\n")
 		started = true

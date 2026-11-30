@@ -7,7 +7,7 @@ import (
 )
 
 type CollapsibleProps struct {
-	// Summary is the content of the summary, the part that opens and closes the panel.
+	// Summary is the content of the summary, the part that opens and closes the panel. With no Summary, the browser shows its own summary text.
 	Summary gx.Node
 	// Open renders the collapsible open. The default is closed.
 	Open bool
@@ -25,20 +25,58 @@ func Collapsible(p CollapsibleProps) gx.Node {
 			return _n
 		}
 	}
+	var _b gx.Builder
 //line Collapsible.gx:16:1
-	return _tCollapsible0.With(
+	var _b1 gx.Builder
+//line Collapsible.gx:16:426
+	_b1.Add(_tCollapsible0)
+//line Collapsible.gx:18:3
+	if p.Summary != nil {
+//line Collapsible.gx:18:24
+		_b1.Add(_tCollapsible1.With(
+//line Collapsible.gx:19:215
+			p.Summary,
+		))
+	}
+//line Collapsible.gx:20:4
+	_b1.Add(_tCollapsible2.With(
+//line Collapsible.gx:21:3
+		p.Children,
+	))
+//line Collapsible.gx:16:1
+	_b.Add(_tCollapsible3.With(
 //line Collapsible.gx:16:1
 		gx.Open("details", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("group/collapsible [interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:overflow-hidden [&::details-content]:transition-[height,content-visibility] [&::details-content]:transition-discrete [&::details-content]:duration-200 [&::details-content]:ease-out open:[&::details-content]:h-auto motion-reduce:[&::details-content]:transition-none", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Bool("open", p.Open)}, p.Attrs)),
-//line Collapsible.gx:17:213
-		p.Summary,
-//line Collapsible.gx:18:3
-		p.Children,
-	)
+//line Collapsible.gx:16:1
+		_b1.Node(),
+	))
+	return _b.Node()
 }
 
 var _tCollapsible0 = gx.NewTemplate(
-	[]string{"<details", ">\n  <summary class=\"inline-flex cursor-pointer list-none items-center gap-2 rounded-md outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] [&amp;::-webkit-details-marker]:hidden\">", "</summary>\n  ", "\n</details>\n"},
-	[]int{0, 2, 1},
-	[]gx.TemplateEl{{Slot: 0, Start: 0, EndStatic: 3, End: 11}},
+	[]string{"\n  \n  "},
+	[]int{},
+	nil,
+	[]gx.TemplateRoot{},
+).With()
+
+var _tCollapsible1 = gx.NewTemplate(
+	[]string{"\n    <summary class=\"inline-flex cursor-pointer list-none items-center gap-2 rounded-md outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] [&amp;::-webkit-details-marker]:hidden\">", "</summary>\n  "},
+	[]int{1},
+	nil,
+	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "summary"}},
+)
+
+var _tCollapsible2 = gx.NewTemplate(
+	[]string{"\n  ", "\n"},
+	[]int{0},
+	nil,
+	[]gx.TemplateRoot{{El: -1, Slot: 0}},
+)
+
+var _tCollapsible3 = gx.NewTemplate(
+	[]string{"<details", ">", "</details>\n"},
+	[]int{0, 1},
+	[]gx.TemplateEl{{Slot: 0, Start: 0, EndStatic: 2, End: 10}},
 	[]gx.TemplateRoot{{El: 0, Slot: -1}},
 )

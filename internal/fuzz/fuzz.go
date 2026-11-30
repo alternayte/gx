@@ -52,7 +52,38 @@ type Failure struct {
 	Fixture     string   `json:"fixture"`
 	Imports     []string `json:"imports,omitempty"`
 	Unprintable string   `json:"unprintable,omitempty"`
+	// Findings are the axe findings of an "a11y" failure, one per
+	// element.
+	Findings []Finding `json:"findings,omitempty"`
 }
+
+// Finding is one element that fails one axe rule. Selector is the CSS
+// selector of the element; a selector into a shadow root has the selector
+// of each host before it, with " >>> " between them. For the rule
+// color-contrast, Foreground, Background and Ratio are the colours that
+// axe measured and their contrast.
+type Finding struct {
+	Rule       string  `json:"rule"`
+	Help       string  `json:"help"`
+	Selector   string  `json:"selector"`
+	Foreground string  `json:"foreground,omitempty"`
+	Background string  `json:"background,omitempty"`
+	Ratio      float64 `json:"ratio,omitempty"`
+}
+
+// String writes the finding for a person.
+func (f Finding) String() string {
+	s := f.Rule + " (" + f.Help + ") at " + f.Selector
+	if f.Foreground != "" {
+		s += fmt.Sprintf(": foreground %s, background %s, contrast %.2f:1", f.Foreground, f.Background, f.Ratio)
+	}
+	return s
+}
+
+// nameRules are the axe rules of an accessible name. They do not run on a
+// component whose props block has "// gx:fuzz name-from-caller": the
+// caller gives the name, and a prop set has no caller.
+var nameRules = []string{"button-name", "link-name", "label", "input-button-name", "select-name", "aria-input-field-name"}
 
 // Result is the outcome of one run.
 type Result struct {
@@ -88,7 +119,7 @@ func Run(ctx context.Context, opt Options) (*Result, error) {
 		return nil, err
 	}
 
-	required, err := requiredProps(opt.Dir)
+	metas, err := componentMeta(opt.Dir)
 	if err != nil {
 		return nil, err
 	}
@@ -104,7 +135,8 @@ func Run(ctx context.Context, opt Options) (*Result, error) {
 			res.Skipped = append(res.Skipped, t.Package+"."+t.Component+": "+t.Skipped)
 			continue
 		}
-		if prop := firstRequired(required[t.Package+"\x00"+t.Component], t.CannotMake); prop != "" {
+		m := metas[t.Package+"\x00"+t.Component]
+		if prop := firstRequired(m.required, t.CannotMake); prop != "" {
 			res.Skipped = append(res.Skipped, t.Package+"."+t.Component+": gx fuzz cannot make a value for the required prop "+prop)
 			continue
 		}
@@ -130,14 +162,27 @@ func Run(ctx context.Context, opt Options) (*Result, error) {
 			}
 			rq := url.Values{"seed": q["seed"], "n": {strconv.Itoa(c.Index)}, "component": {t.Component}, "package": {t.Package}}
 			// The audit is for the component, not for the page around it.
-			audit, err := browser.Audit(ctx, app.Base+"/_gx/fuzz/render?"+rq.Encode(), "#gx-fixture")
+			// Under reduced motion the registry ends its transitions, so
+			// axe measures the final colours.
+			ao := chrome.AuditOptions{ReducedMotion: true}
+			if m.nameFromCaller {
+				ao.DisableRules = nameRules
+			}
+			audit, err := browser.Audit(ctx, app.Base+"/_gx/fuzz/render?"+rq.Encode(), "#gx-fixture", ao)
 			if err != nil {
 				return nil, err
 			}
 			if len(audit.Violations) > 0 {
 				var parts []string
 				for _, v := range audit.Violations {
-					parts = append(parts, v.ID+" ("+v.Help+")")
+					for _, n := range v.Nodes {
+						finding := Finding{
+							Rule: v.ID, Help: v.Help, Selector: strings.Join(n.Target, " >>> "),
+							Foreground: n.Foreground, Background: n.Background, Ratio: n.Ratio,
+						}
+						f.Findings = append(f.Findings, finding)
+						parts = append(parts, finding.String())
+					}
 				}
 				f.Kind, f.Message = "a11y", "axe reports "+strings.Join(parts, "; ")
 				res.Failures = append(res.Failures, f)
@@ -150,9 +195,18 @@ func Run(ctx context.Context, opt Options) (*Result, error) {
 	return res, nil
 }
 
-// requiredProps returns the names of the required props of each component,
-// by the import path and the name of the component.
-func requiredProps(dir string) (map[string]map[string]bool, error) {
+// meta is what the compiler records of one component for the run.
+type meta struct {
+	// required holds the names of the required props.
+	required map[string]bool
+	// nameFromCaller is true for a component whose props block has
+	// "// gx:fuzz name-from-caller".
+	nameFromCaller bool
+}
+
+// componentMeta returns the meta of each component, by the import path and
+// the name of the component.
+func componentMeta(dir string) (map[string]meta, error) {
 	model, diags, err := appmodel.Describe(dir)
 	if err != nil {
 		return nil, err
@@ -160,7 +214,7 @@ func requiredProps(dir string) (map[string]map[string]bool, error) {
 	if len(diags) > 0 {
 		return nil, fmt.Errorf("%s", diags[0].String())
 	}
-	out := map[string]map[string]bool{}
+	out := map[string]meta{}
 	for _, c := range model.Components {
 		names := map[string]bool{}
 		for _, p := range c.Props {
@@ -168,7 +222,7 @@ func requiredProps(dir string) (map[string]map[string]bool, error) {
 				names[p.Name] = true
 			}
 		}
-		out[c.Package+"\x00"+c.Name] = names
+		out[c.Package+"\x00"+c.Name] = meta{required: names, nameFromCaller: c.NameFromCaller}
 	}
 	return out, nil
 }

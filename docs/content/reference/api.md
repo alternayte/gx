@@ -2897,7 +2897,16 @@ const DefaultThemeCSS = `@import "tailwindcss";
 @source not "../gxislands";
 @source not "../gxstyles";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.light), :root:not(.light) *) {
+      @slot;
+    }
+  }
+}
 
 @layer base {
   * {

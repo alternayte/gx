@@ -72,6 +72,7 @@ package radiogroup
 import "github.com/alternayte/gx/registry/icons"
 
 props {
+  // gx:fuzz name-from-caller
   // Name is the form field name. Every item of one group has the same name.
   Name     string = ""
   // Value is the value the form submits when the item is checked.

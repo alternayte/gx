@@ -7,8 +7,8 @@
     {
       "path": "Input.gx",
       "target": "ui/input/Input.gx",
-      "content": "package input\n\nprops {\n  // Id is the id of the root element. A label points at it.\n  Id          string = \"\"\n  // Type is the type attribute. Empty means \"text\".\n  Type        string = \"text\"\n  // Name is the name attribute. The form sends the value under this name.\n  Name        string = \"\"\n  // Value is the value attribute: the start value of the input.\n  Value       string = \"\"\n  // Placeholder is the placeholder attribute: the hint text of an empty control.\n  Placeholder string = \"\"\n  // Class adds classes to the root element.\n  Class       string = \"\"\n  // Attrs adds HTML attributes to the root element.\n  Attrs       gx.Attrs = nil\n}\n\n\u003cinput id={p.Id} type={p.inputType()} name={p.Name} value={p.Value} placeholder={p.Placeholder} data-slot=\"input\" class={gx.Cx(Class, p.Class)} {...p.Attrs} /\u003e\n",
-      "sha256": "e59c95a51a52b81f0d264f27fa581c8bd479e097fffc5f57ae8d7d340334956e"
+      "content": "package input\n\nprops {\n  // gx:fuzz name-from-caller\n  // Id is the id of the root element. A label points at it.\n  Id          string = \"\"\n  // Type is the type attribute. Empty means \"text\".\n  Type        string = \"text\"\n  // Name is the name attribute. The form sends the value under this name.\n  Name        string = \"\"\n  // Value is the value attribute: the start value of the input.\n  Value       string = \"\"\n  // Placeholder is the placeholder attribute: the hint text of an empty control.\n  Placeholder string = \"\"\n  // Class adds classes to the root element.\n  Class       string = \"\"\n  // Attrs adds HTML attributes to the root element.\n  Attrs       gx.Attrs = nil\n}\n\n\u003cinput id={p.Id} type={p.inputType()} name={p.Name} value={p.Value} placeholder={p.Placeholder} data-slot=\"input\" class={gx.Cx(Class, p.Class)} {...p.Attrs} /\u003e\n",
+      "sha256": "26b26b5c8b58bf6e342db213ab45b84c0c88b9fe897f4d989cefbd4ebe1b47ea"
     },
     {
       "path": "Input.fixtures.go",

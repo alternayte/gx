@@ -8,14 +8,18 @@ type Pos struct {
 
 // File is the parsed form of one .gx file or fragment.
 type File struct {
-	File       string
-	Package    string
-	Imports    []Import
-	HasProps   bool
-	Props      []Field
-	HasSignals bool
-	Signals    []Field
-	Body       []Node
+	File     string
+	Package  string
+	Imports  []Import
+	HasProps bool
+	Props    []Field
+	// FuzzNameFromCaller is true when the props block has the line
+	// "// gx:fuzz name-from-caller": gx fuzz then does not run the axe
+	// rules of an accessible name on the component.
+	FuzzNameFromCaller bool
+	HasSignals         bool
+	Signals            []Field
+	Body               []Node
 }
 
 // Import is one import spec, as written, without the import keyword.

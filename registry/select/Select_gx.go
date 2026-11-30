@@ -32,41 +32,41 @@ func Select(p SelectProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Select.gx:23:1
+//line Select.gx:24:1
 	var _b1 gx.Builder
-//line Select.gx:23:60
+//line Select.gx:24:60
 	_b1.Add(_tSelect0)
-//line Select.gx:24:3
+//line Select.gx:25:3
 	var _b2 gx.Builder
-//line Select.gx:24:590
+//line Select.gx:25:590
 	_b2.Add(_tSelect1)
-//line Select.gx:25:5
+//line Select.gx:26:5
 	if p.Placeholder != "" {
-//line Select.gx:25:29
+//line Select.gx:26:29
 		_b2.Add(_tSelect2.With(
-//line Select.gx:26:49
+//line Select.gx:27:49
 			gx.Text(p.Placeholder),
 		))
 	}
-//line Select.gx:27:6
+//line Select.gx:28:6
 	_b2.Add(_tSelect3.With(
-//line Select.gx:28:5
+//line Select.gx:29:5
 		p.Children,
 	))
-//line Select.gx:24:3
+//line Select.gx:25:3
 	_b1.Add(_tSelect4.With(
-//line Select.gx:24:3
+//line Select.gx:25:3
 		gx.Open("select", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("w-full min-w-0 appearance-none rounded-md border border-input bg-transparent py-0 pr-9 pl-3 text-sm whitespace-nowrap shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 has-[option[value='']:checked]:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40", sizeClass[p.size()]), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "aria-label", Value: p.Label, Kind: gx.AttrText}}, p.Attrs)),
-//line Select.gx:24:3
+//line Select.gx:25:3
 		_b2.Node(),
-//line Select.gx:30:3
+//line Select.gx:31:3
 		icons.ChevronDown(icons.ChevronDownProps{Label: "", Class: "pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground opacity-50"}),
 	))
-//line Select.gx:23:1
+//line Select.gx:24:1
 	_b.Add(_tSelect5.With(
-//line Select.gx:23:1
+//line Select.gx:24:1
 		gx.Open("span", gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("relative inline-flex w-fit", p.Class), Kind: gx.AttrText}}),
-//line Select.gx:23:1
+//line Select.gx:24:1
 		_b1.Node(),
 	))
 	return _b.Node()

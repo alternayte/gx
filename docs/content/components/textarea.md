@@ -42,6 +42,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package textarea
 
 props {
+  // gx:fuzz name-from-caller
   // Name is the form field name.
   Name        string = ""
   // Value is the text of the textarea.

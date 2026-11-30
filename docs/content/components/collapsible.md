@@ -44,7 +44,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package collapsible
 
 props {
-  // Summary is the content of the summary, the part that opens and closes the panel.
+  // Summary is the content of the summary, the part that opens and closes the panel. With no Summary, the browser shows its own summary text.
   Summary  gx.Node
   // Open renders the collapsible open. The default is closed.
   Open     bool = false
@@ -57,7 +57,10 @@ props {
 }
 
 <details open={p.Open} class={gx.Cx("group/collapsible [interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:overflow-hidden [&::details-content]:transition-[height,content-visibility] [&::details-content]:transition-discrete [&::details-content]:duration-200 [&::details-content]:ease-out open:[&::details-content]:h-auto motion-reduce:[&::details-content]:transition-none", p.Class)} {...p.Attrs}>
-  <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-md outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] [&::-webkit-details-marker]:hidden">{p.Summary}</summary>
+  {/* With no Summary the browser shows its own summary, "Details", which has a name. */}
+  if p.Summary != nil {
+    <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-md outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] [&::-webkit-details-marker]:hidden">{p.Summary}</summary>
+  }
   {p.Children}
 </details>
 ```
@@ -126,7 +129,7 @@ A tag sets a prop by its name with a lower-case first letter: `Class` is `class`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Summary` | `gx.Node` | Required | Summary is the content of the summary, the part that opens and closes the panel. |
+| `Summary` | `gx.Node` | Required | Summary is the content of the summary, the part that opens and closes the panel. With no Summary, the browser shows its own summary text. |
 | `Open` | `bool` | `false` | Open renders the collapsible open. The default is closed. |
 | `Class` | `string` | `""` | Class adds classes to the root element. |
 | `Children` | `gx.Node` | Required | Children is the content of the panel. |
