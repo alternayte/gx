@@ -21,11 +21,11 @@ func BreadcrumbList(p BreadcrumbListProps) gx.Node {
 			return _n
 		}
 	}
-//line BreadcrumbList.gx:12:1
+//line BreadcrumbList.gx:13:1
 	return _tBreadcrumbList0.With(
-//line BreadcrumbList.gx:12:1
+//line BreadcrumbList.gx:13:1
 		gx.Open("ol", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground sm:gap-2.5", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "data-slot", Value: "breadcrumb-list", Kind: gx.AttrText}}, p.Attrs)),
-//line BreadcrumbList.gx:12:161
+//line BreadcrumbList.gx:13:161
 		p.Children,
 	)
 }

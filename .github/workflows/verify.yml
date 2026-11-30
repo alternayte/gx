@@ -82,9 +82,17 @@ jobs:
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: just e2e ${{ matrix.specs }}
 
-  # gx fuzz on a new app that copies each registry item with gx add: the
+  # gx fuzz on a new app that copies registry items with gx add: the
   # registry passes the fuzzer that an app runs as its gate (issue 27).
+  # scripts/registry-fuzz.sh splits the items into the shards by their
+  # number of components; the shards cover each item, so a new item always
+  # runs. Seed 1, 10 prop sets of each component.
   registry-fuzz:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    name: registry-fuzz (${{ matrix.shard }})
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -93,7 +101,7 @@ jobs:
           go-version: "1.26"
       - uses: extractions/setup-just@v2
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - run: just registry-fuzz
+      - run: just registry-fuzz --shard ${{ matrix.shard }}/3
 
   # The other platforms and the older Go release build everything and run
   # the fast packages. They find path, line-ending and executable-name

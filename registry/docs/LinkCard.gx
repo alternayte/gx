@@ -1,6 +1,7 @@
 package docs
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the link target.
   Href        gx.URL
   // Title is the heading of the card.

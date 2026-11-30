@@ -7,9 +7,10 @@ props {
 }
 
 <div class="sl-mobile-toc">
-  <nav data-gx-toc aria-labelledby="sl-on-this-page-mobile">
+  {/* The shell also has the Toc, named "On this page". The stylesheet shows one of the two, and with no stylesheet both show: a different name keeps each landmark unique. */}
+  <nav data-gx-toc aria-label="On this page, menu">
     <details data-gx-toc-menu>
-      <summary id="sl-on-this-page-mobile">
+      <summary>
         <span class="sl-toggle">
           On this page
           {icon("right-caret", "sl-caret")}

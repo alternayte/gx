@@ -50,6 +50,7 @@ import "github.com/alternayte/gx/registry/card"
 import "github.com/alternayte/gx/registry/input"
 
 props {
+  // gx:fuzz name-from-caller
   // Title is the heading of the page.
   Title       string
   // Description is the text below the title. An empty value renders no description.

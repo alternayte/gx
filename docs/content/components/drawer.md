@@ -90,7 +90,8 @@ props {
       </div>
     }
     if p.Children != nil {
-      <div class="overflow-y-auto p-4 pt-0 text-sm">{p.Children}</div>
+      {/* The body scrolls, so it takes the focus: a keyboard user scrolls it with the arrow keys. */}
+      <div tabindex="0" class="overflow-y-auto p-4 pt-0 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">{p.Children}</div>
     }
     if p.Footer != nil {
       <div class="mt-auto flex flex-col gap-2 p-4">{p.Footer}</div>

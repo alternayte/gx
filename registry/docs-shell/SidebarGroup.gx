@@ -1,6 +1,7 @@
 package shell
 
 props {
+  // gx:fuzz name-from-caller
   // Group is the sidebar section: its label, its badge and its items.
   // A group with Collapsed starts closed.
   Group NavGroup

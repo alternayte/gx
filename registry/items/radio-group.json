@@ -25,8 +25,8 @@
     {
       "path": "styles.go",
       "target": "ui/radio-group/styles.go",
-      "content": "package radiogroup\n\nimport \"github.com/alternayte/gx\"\n\n// Orientation is the layout direction of a radio group.\ntype Orientation string\n\n// The orientations of radiogroup.RadioGroup.\nconst (\n\tVertical   Orientation = \"vertical\"\n\tHorizontal Orientation = \"horizontal\"\n)\n\nvar orientationClass = gx.Enum[Orientation]{\n\tVertical:   \"grid-cols-1\",\n\tHorizontal: \"grid-flow-col auto-cols-max gap-4\",\n}\n\n// orientation returns the orientation of one group; a zero value is\n// Vertical.\nfunc (p RadioGroupProps) orientation() Orientation {\n\tif p.Orientation == \"\" {\n\t\treturn Vertical\n\t}\n\treturn p.Orientation\n}\n\n// invalid returns the aria-invalid value of the input.\nfunc (p RadioGroupItemProps) invalid() string {\n\tif p.Invalid {\n\t\treturn \"true\"\n\t}\n\treturn \"false\"\n}\n",
-      "sha256": "d738bd3dd78db1799f3412aa2db57373e4a33a93dc64768fa1b9f5b0dd9d8260"
+      "content": "package radiogroup\n\nimport \"github.com/alternayte/gx\"\n\n// Orientation is the layout direction of a radio group.\ntype Orientation string\n\n// The orientations of radiogroup.RadioGroup.\nconst (\n\tVertical   Orientation = \"vertical\"\n\tHorizontal Orientation = \"horizontal\"\n)\n\nvar orientationClass = gx.Enum[Orientation]{\n\tVertical:   \"grid-cols-1\",\n\tHorizontal: \"grid-flow-col auto-cols-max gap-4\",\n}\n\n// orientation returns the orientation of one group. A value other than\n// Horizontal is Vertical, so aria-orientation always has a valid value.\nfunc (p RadioGroupProps) orientation() Orientation {\n\tif p.Orientation == Horizontal {\n\t\treturn Horizontal\n\t}\n\treturn Vertical\n}\n\n// invalid returns the aria-invalid value of the input.\nfunc (p RadioGroupItemProps) invalid() string {\n\tif p.Invalid {\n\t\treturn \"true\"\n\t}\n\treturn \"false\"\n}\n",
+      "sha256": "bdab608d020303dfde8ad86e7484a5efcf36b8c06d59bf287a0adf2a2b9e356f"
     },
     {
       "path": "RadioGroupItem.fixtures.go",

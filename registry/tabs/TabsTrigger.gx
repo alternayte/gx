@@ -1,6 +1,7 @@
 package tabs
 
 props {
+  // gx:fuzz name-from-caller
   // Label is the key that pairs the trigger with its panel. It is also the text when Children is
   // nil.
   Label    string

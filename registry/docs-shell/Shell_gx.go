@@ -24,27 +24,27 @@ func Shell(p ShellProps) gx.Node {
 			return _n
 		}
 	}
-//line Shell.gx:15:1
+//line Shell.gx:16:1
 	return _tShell0.With(
-//line Shell.gx:15:1
+//line Shell.gx:16:1
 		gx.Head(gx.HeadProps{Title: "", Meta: nil, Links: nil, Lang: "", HtmlClass: "", BodyClass: "bg-background text-foreground antialiased"}),
-//line Shell.gx:18:3
+//line Shell.gx:19:3
 		Header(HeaderProps{Site: p.Site}),
-//line Shell.gx:20:5
-		Sidebar(SidebarProps{Nav: p.Nav, Path: p.Page.Path}),
 //line Shell.gx:21:5
+		Sidebar(SidebarProps{Nav: p.Nav, Path: p.Page.Path}),
+//line Shell.gx:22:5
 		gx.Open("main", gx.Attrs{gx.Attr{Key: "class", Value: "min-w-0 flex-1 py-8", Kind: gx.AttrText}, gx.Attr{Key: "id", Value: "gx-main", Kind: gx.AttrText}}),
-//line Shell.gx:22:7
-		gx.Open("article", gx.Attrs{gx.Attr{Key: "class", Value: "gx-content", Kind: gx.AttrText}, gx.Bool("data-pagefind-body", true)}),
-//line Shell.gx:22:54
-		p.Children,
 //line Shell.gx:23:7
-		Pagination(PaginationProps{Prev: p.Page.Prev, Next: p.Page.Next}),
+		gx.Open("article", gx.Attrs{gx.Attr{Key: "class", Value: "gx-content", Kind: gx.AttrText}, gx.Bool("data-pagefind-body", true)}),
+//line Shell.gx:23:54
+		p.Children,
 //line Shell.gx:24:7
+		Pagination(PaginationProps{Prev: p.Page.Prev, Next: p.Page.Next}),
+//line Shell.gx:25:7
 		PageMeta(PageMetaProps{Site: p.Site, Page: p.Page}),
-//line Shell.gx:26:5
+//line Shell.gx:27:5
 		Toc(TocProps{Headings: p.Page.ShownTOC()}),
-//line Shell.gx:29:1
+//line Shell.gx:30:1
 		SearchDialog(SearchDialogProps{}),
 	)
 }

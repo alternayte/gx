@@ -42,6 +42,7 @@ func GxDevSymbols() gx.DevPackage {
 		Methods: map[string]reflect.Value{
 			"CommandProps.emptyID":     reflect.ValueOf(CommandProps.emptyID),
 			"CommandProps.emptyText":   reflect.ValueOf(CommandProps.emptyText),
+			"CommandProps.groups":      reflect.ValueOf(CommandProps.groups),
 			"CommandProps.headingID":   reflect.ValueOf(CommandProps.headingID),
 			"CommandProps.label":       reflect.ValueOf(CommandProps.label),
 			"CommandProps.listID":      reflect.ValueOf(CommandProps.listID),

@@ -18,74 +18,74 @@ func FileTreeItemRow(p FileTreeItemRowProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line FileTreeItemRow.gx:8:1
+//line FileTreeItemRow.gx:9:1
 	var _b1 gx.Builder
-//line FileTreeItemRow.gx:8:31
+//line FileTreeItemRow.gx:9:31
 	_b1.Add(_tFileTreeItemRow0)
-//line FileTreeItemRow.gx:9:3
+//line FileTreeItemRow.gx:10:3
 	var _b2 gx.Builder
-//line FileTreeItemRow.gx:9:41
+//line FileTreeItemRow.gx:10:41
 	_b2.Add(_tFileTreeItemRow1)
-//line FileTreeItemRow.gx:10:5
+//line FileTreeItemRow.gx:11:5
 	if p.Item.Dir {
-//line FileTreeItemRow.gx:10:20
+//line FileTreeItemRow.gx:11:20
 		_b2.Add(_tFileTreeItemRow2.With(
-//line FileTreeItemRow.gx:11:49
+//line FileTreeItemRow.gx:12:49
 			gx.Text(p.Item.Name),
 		))
 	} else {
-//line FileTreeItemRow.gx:12:13
-		_b2.Add(_tFileTreeItemRow3.With(
 //line FileTreeItemRow.gx:13:13
+		_b2.Add(_tFileTreeItemRow3.With(
+//line FileTreeItemRow.gx:14:13
 			gx.Text(p.Item.Name),
 		))
 	}
-//line FileTreeItemRow.gx:14:6
+//line FileTreeItemRow.gx:15:6
 	_b2.Add(_tFileTreeItemRow1)
-//line FileTreeItemRow.gx:15:5
+//line FileTreeItemRow.gx:16:5
 	if p.Item.Comment != "" {
-//line FileTreeItemRow.gx:15:30
+//line FileTreeItemRow.gx:16:30
 		_b2.Add(_tFileTreeItemRow4.With(
-//line FileTreeItemRow.gx:16:43
+//line FileTreeItemRow.gx:17:43
 			gx.Text(p.Item.Comment),
 		))
 	}
-//line FileTreeItemRow.gx:17:6
+//line FileTreeItemRow.gx:18:6
 	_b2.Add(_tFileTreeItemRow0)
-//line FileTreeItemRow.gx:9:3
+//line FileTreeItemRow.gx:10:3
 	_b1.Add(_tFileTreeItemRow5.With(
-//line FileTreeItemRow.gx:9:3
+//line FileTreeItemRow.gx:10:3
 		_b2.Node(),
 	))
-//line FileTreeItemRow.gx:19:3
+//line FileTreeItemRow.gx:20:3
 	if len(p.Item.Children) > 0 {
-//line FileTreeItemRow.gx:19:32
+//line FileTreeItemRow.gx:20:32
 		_b1.Add(_tFileTreeItemRow1)
-//line FileTreeItemRow.gx:20:5
+//line FileTreeItemRow.gx:21:5
 		var _b3 gx.Builder
-//line FileTreeItemRow.gx:20:74
+//line FileTreeItemRow.gx:21:74
 		_b3.Add(_tFileTreeItemRow6)
-//line FileTreeItemRow.gx:21:7
+//line FileTreeItemRow.gx:22:7
 		for _, child := range p.Item.Children {
-//line FileTreeItemRow.gx:21:46
+//line FileTreeItemRow.gx:22:46
 			_b3.Add(_tFileTreeItemRow7.With(
-//line FileTreeItemRow.gx:22:9
+//line FileTreeItemRow.gx:23:9
 				FileTreeItemRow(FileTreeItemRowProps{Item: child}),
 			))
 		}
-//line FileTreeItemRow.gx:23:8
+//line FileTreeItemRow.gx:24:8
 		_b3.Add(_tFileTreeItemRow1)
-//line FileTreeItemRow.gx:20:5
+//line FileTreeItemRow.gx:21:5
 		_b1.Add(_tFileTreeItemRow8.With(
-//line FileTreeItemRow.gx:20:5
+//line FileTreeItemRow.gx:21:5
 			_b3.Node(),
 		))
 	}
-//line FileTreeItemRow.gx:25:4
+//line FileTreeItemRow.gx:26:4
 	_b1.Add(_tFileTreeItemRow9)
-//line FileTreeItemRow.gx:8:1
+//line FileTreeItemRow.gx:9:1
 	_b.Add(_tFileTreeItemRow10.With(
-//line FileTreeItemRow.gx:8:1
+//line FileTreeItemRow.gx:9:1
 		_b1.Node(),
 	))
 	return _b.Node()

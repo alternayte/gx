@@ -31,15 +31,15 @@ func ContextMenuRadioItem(p ContextMenuRadioItemProps) gx.Node {
 			return _n
 		}
 	}
-//line ContextMenuRadioItem.gx:23:1
+//line ContextMenuRadioItem.gx:24:1
 	return _tContextMenuRadioItem0.With(
-//line ContextMenuRadioItem.gx:23:1
+//line ContextMenuRadioItem.gx:24:1
 		gx.Open("label", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm select-none hover:bg-accent hover:text-accent-foreground has-[:focus]:bg-accent has-[:focus]:text-accent-foreground has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", p.Class), Kind: gx.AttrText}}, p.Attrs)),
-//line ContextMenuRadioItem.gx:24:3
+//line ContextMenuRadioItem.gx:25:3
 		gx.Open("input", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: "peer sr-only", Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "type", Value: "radio", Kind: gx.AttrText}, gx.Attr{Key: "role", Value: "menuitemradio", Kind: gx.AttrText}, gx.Attr{Key: "tabindex", Value: "-1", Kind: gx.AttrText}, gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "value", Value: p.Value, Kind: gx.AttrText}, gx.Bool("checked", p.Checked), gx.Bool("disabled", p.Disabled)}, rovingItem(p.Disabled))),
-//line ContextMenuRadioItem.gx:25:126
+//line ContextMenuRadioItem.gx:26:126
 		icons.Circle(icons.CircleProps{Label: "", Class: "size-2 *:fill-current"}),
-//line ContextMenuRadioItem.gx:26:3
+//line ContextMenuRadioItem.gx:27:3
 		p.Children,
 	)
 }

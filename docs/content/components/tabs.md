@@ -78,6 +78,7 @@ props {
 package tabs
 
 props {
+  // gx:fuzz context-from-caller
   // Variant sets the visual style: Default, a muted pill, or Line, an underline.
   Variant  Variant = Default
   // Label is the accessible name of the tab list.
@@ -90,13 +91,14 @@ props {
   Attrs    gx.Attrs = nil
 }
 
-<div role="tablist" aria-label={p.Label} data-variant={p.variant()} class={gx.Cx("group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col", variantClass[p.variant()], p.Class)} {...p.Attrs}>{p.Children}</div>
+<div role="tablist" aria-label={p.Label} data-variant={p.variant()} class={gx.Cx("group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col", variantClass[p.variant()], p.Class)} {...p.Attrs}>{p.Children}</div>
 ```
 
 ```gx title="ui/tabs/TabsTrigger.gx"
 package tabs
 
 props {
+  // gx:fuzz name-from-caller
   // Label is the key that pairs the trigger with its panel. It is also the text when Children is
   // nil.
   Label    string

@@ -23,11 +23,11 @@ func NavigationMenu(p NavigationMenuProps) gx.Node {
 			return _n
 		}
 	}
-//line NavigationMenu.gx:14:1
+//line NavigationMenu.gx:15:1
 	return _tNavigationMenu0.With(
-//line NavigationMenu.gx:14:1
+//line NavigationMenu.gx:15:1
 		gx.Open("nav", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("relative flex max-w-max flex-1 items-center justify-center", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "aria-label", Value: p.Label, Kind: gx.AttrText}}, p.Attrs)),
-//line NavigationMenu.gx:15:71
+//line NavigationMenu.gx:16:71
 		p.Children,
 	)
 }

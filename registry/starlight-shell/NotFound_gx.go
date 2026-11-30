@@ -21,9 +21,9 @@ func NotFound(p NotFoundProps) gx.Node {
 			return _n
 		}
 	}
-//line NotFound.gx:12:1
+//line NotFound.gx:13:1
 	return _tNotFound0.With(
-//line NotFound.gx:12:1
+//line NotFound.gx:13:1
 		Shell(ShellProps{Site: p.Site, Nav: Nav{}, Page: Page{Title: p.Title, Splash: true}, Hero: Hero(HeroProps{Title: p.Title, Tagline: p.Message}), Children: gx.Text("")}),
 	)
 }

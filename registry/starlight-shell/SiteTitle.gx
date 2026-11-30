@@ -1,6 +1,7 @@
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Site is the site-wide data. With two or more Versions, a select shows after the title;
   // with fewer, the Version label shows.
   Site Config

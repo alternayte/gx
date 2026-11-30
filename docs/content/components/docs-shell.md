@@ -81,6 +81,7 @@ var HeaderFixtures = gx.Fixtures[HeaderProps]{
 package shell
 
 props {
+  // gx:fuzz name-from-caller
   // Site is the site-wide data: the title, the version and the header links.
   Site Config
 }
@@ -117,6 +118,7 @@ var NotFoundFixtures = gx.Fixtures[NotFoundProps]{
 package shell
 
 props {
+  // gx:fuzz name-from-caller
   // Title is the heading of the page.
   Title   string = "Page not found"
   // Message is the text below the title.
@@ -237,6 +239,7 @@ var ShellFixtures = gx.Fixtures[ShellProps]{
 package shell
 
 props {
+  // gx:fuzz name-from-caller
   // Site is the site-wide data: the title, the version and the header links.
   Site     Config
   // Nav is the sidebar model: the groups and their items.
@@ -279,6 +282,7 @@ var SidebarFixtures = gx.Fixtures[SidebarProps]{
 package shell
 
 props {
+  // gx:fuzz name-from-caller
   // Nav is the sidebar model: the groups and their items.
   Nav  Nav
   // Path is the site path of the current page.
@@ -310,6 +314,7 @@ var SidebarGroupFixtures = gx.Fixtures[SidebarGroupProps]{
 package shell
 
 props {
+  // gx:fuzz name-from-caller
   // Group is the sidebar section: its label, its badge and its items.
   // A group with Collapsed starts closed.
   Group NavGroup
@@ -348,6 +353,8 @@ var SidebarItemFixtures = gx.Fixtures[SidebarItemProps]{
 package shell
 
 props {
+  // gx:fuzz name-from-caller
+  // gx:fuzz context-from-caller
   // Item is the sidebar link. An item with nested items shows as a collapsible list.
   Item NavItem
   // Path is the site path of the current page.
@@ -396,6 +403,7 @@ var SplashFixtures = gx.Fixtures[SplashProps]{
 package shell
 
 props {
+  // gx:fuzz name-from-caller
   // Title is the heading of the splash.
   Title    string
   // Tagline is the text below the title. Empty omits it.
@@ -454,6 +462,7 @@ var TocFixtures = gx.Fixtures[TocProps]{
 package shell
 
 props {
+  // gx:fuzz name-from-caller
   // Headings holds the entries of the table of contents. Empty renders nothing.
   Headings []Heading
 }

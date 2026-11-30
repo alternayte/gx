@@ -1,6 +1,7 @@
 package docs
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the link target.
   Href     gx.URL
   // Variant sets the visual style: ButtonPrimary, ButtonSecondary, ButtonOutline,

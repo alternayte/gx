@@ -26,13 +26,13 @@ func MenubarSubTrigger(p MenubarSubTriggerProps) gx.Node {
 			return _n
 		}
 	}
-//line MenubarSubTrigger.gx:18:1
+//line MenubarSubTrigger.gx:19:1
 	return _tMenubarSubTrigger0.With(
-//line MenubarSubTrigger.gx:18:1
+//line MenubarSubTrigger.gx:19:1
 		gx.Open("button", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("flex w-full cursor-default items-center rounded-sm px-2 py-1.5 text-left text-sm outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground disabled:pointer-events-none disabled:opacity-50", insetClass[p.Inset], p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Attr{Key: "role", Value: "menuitem", Kind: gx.AttrText}, gx.Attr{Key: "tabindex", Value: "-1", Kind: gx.AttrText}, gx.Attr{Key: "aria-haspopup", Value: "menu", Kind: gx.AttrText}, gx.Attr{Key: "aria-expanded", Value: "false", Kind: gx.AttrText}, gx.Bool("disabled", p.Disabled)}, rovingItem(p.Disabled), p.Attrs)),
-//line MenubarSubTrigger.gx:19:3
-		p.Children,
 //line MenubarSubTrigger.gx:20:3
+		p.Children,
+//line MenubarSubTrigger.gx:21:3
 		icons.ChevronRight(icons.ChevronRightProps{Label: "", Class: "ml-auto h-4 w-4"}),
 	)
 }

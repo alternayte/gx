@@ -1,6 +1,7 @@
 package docs
 
 props {
+  // gx:fuzz name-from-caller
   // Title is the heading of the hero.
   Title    string
   // Tagline is the text below the title. Empty omits it.

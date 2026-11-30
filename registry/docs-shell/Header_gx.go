@@ -18,68 +18,68 @@ func Header(p HeaderProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Header.gx:8:1
+//line Header.gx:9:1
 	var _b1 gx.Builder
-//line Header.gx:8:99
+//line Header.gx:9:99
 	_b1.Add(_tHeader0)
-//line Header.gx:9:3
+//line Header.gx:10:3
 	var _b2 gx.Builder
-//line Header.gx:9:68
+//line Header.gx:10:68
 	_b2.Add(_tHeader1.With(
-//line Header.gx:10:5
-		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "gx-menu-button rounded-md border border-border px-2 py-1 text-sm lg:hidden", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-menu", true), gx.Attr{Key: "aria-expanded", Value: "false", Kind: gx.AttrText}, gx.Attr{Key: "aria-controls", Value: "gx-sidebar", Kind: gx.AttrText}}),
 //line Header.gx:11:5
+		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "gx-menu-button rounded-md border border-border px-2 py-1 text-sm lg:hidden", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-menu", true), gx.Attr{Key: "aria-expanded", Value: "false", Kind: gx.AttrText}, gx.Attr{Key: "aria-controls", Value: "gx-sidebar", Kind: gx.AttrText}}),
+//line Header.gx:12:5
 		gx.Open("a", gx.Attrs{gx.Attr{Key: "class", Value: "gx-site-title font-semibold", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: string(gx.URL("/")), Kind: gx.AttrURL, Active: "page"}}),
-//line Header.gx:11:63
+//line Header.gx:12:63
 		gx.Text(p.Site.Title),
 	))
-//line Header.gx:12:5
+//line Header.gx:13:5
 	if p.Site.Version != "" {
-//line Header.gx:12:30
+//line Header.gx:13:30
 		_b2.Add(_tHeader2.With(
-//line Header.gx:13:7
+//line Header.gx:14:7
 			gx.Open("span", gx.Attrs{gx.Attr{Key: "class", Value: "gx-version rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground", Kind: gx.AttrText}, gx.Bool("data-gx-version", true)}),
-//line Header.gx:13:124
+//line Header.gx:14:124
 			gx.Text(p.Site.Version),
 		))
 	}
-//line Header.gx:14:6
+//line Header.gx:15:6
 	_b2.Add(_tHeader3)
-//line Header.gx:15:5
+//line Header.gx:16:5
 	var _b3 gx.Builder
-//line Header.gx:15:58
+//line Header.gx:16:58
 	_b3.Add(_tHeader4.With(
-//line Header.gx:16:7
+//line Header.gx:17:7
 		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "gx-search-button rounded-md border border-border px-2 py-1 text-muted-foreground", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-search-open", true), gx.Attr{Key: "aria-haspopup", Value: "dialog", Kind: gx.AttrText}}),
 	))
-//line Header.gx:17:7
+//line Header.gx:18:7
 	for _, l := range p.Site.Links {
-//line Header.gx:17:39
+//line Header.gx:18:39
 		_b3.Add(_tHeader5.With(
-//line Header.gx:18:9
+//line Header.gx:19:9
 			gx.Open("a", gx.Attrs{gx.Attr{Key: "class", Value: "gx-header-link", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: string(l.Href), Kind: gx.AttrURL, Active: "page"}}),
-//line Header.gx:18:49
+//line Header.gx:19:49
 			gx.Text(l.Label),
 		))
 	}
-//line Header.gx:19:8
+//line Header.gx:20:8
 	_b3.Add(_tHeader6.With(
-//line Header.gx:20:7
+//line Header.gx:21:7
 		ThemeSelect(ThemeSelectProps{}),
 	))
-//line Header.gx:15:5
+//line Header.gx:16:5
 	_b2.Add(_tHeader7.With(
-//line Header.gx:15:5
+//line Header.gx:16:5
 		_b3.Node(),
 	))
-//line Header.gx:9:3
+//line Header.gx:10:3
 	_b1.Add(_tHeader8.With(
-//line Header.gx:9:3
+//line Header.gx:10:3
 		_b2.Node(),
 	))
-//line Header.gx:8:1
+//line Header.gx:9:1
 	_b.Add(_tHeader9.With(
-//line Header.gx:8:1
+//line Header.gx:9:1
 		_b1.Node(),
 	))
 	return _b.Node()

@@ -30,9 +30,9 @@ func DropdownMenuTrigger(p DropdownMenuTriggerProps) gx.Node {
 			return _n
 		}
 	}
-//line DropdownMenuTrigger.gx:22:1
+//line DropdownMenuTrigger.gx:23:1
 	return _tDropdownMenuTrigger0.With(
-//line DropdownMenuTrigger.gx:22:1
+//line DropdownMenuTrigger.gx:23:1
 		button.Button(button.ButtonProps{Variant: p.variant(), Size: p.Size, Type: "button", Class: p.Class, Children: p.Children, Attrs: p.attrs()}),
 	)
 }

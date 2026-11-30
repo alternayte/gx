@@ -28,8 +28,10 @@ func GxDevSymbols() gx.DevPackage {
 			"Size":             reflect.TypeFor[Size](),
 		},
 		Methods: map[string]reflect.Value{
-			"AlertDialogProps.cancel": reflect.ValueOf(AlertDialogProps.cancel),
-			"AlertDialogProps.size":   reflect.ValueOf(AlertDialogProps.size),
+			"AlertDialogProps.cancel":        reflect.ValueOf(AlertDialogProps.cancel),
+			"AlertDialogProps.descriptionID": reflect.ValueOf(AlertDialogProps.descriptionID),
+			"AlertDialogProps.size":          reflect.ValueOf(AlertDialogProps.size),
+			"AlertDialogProps.titleID":       reflect.ValueOf(AlertDialogProps.titleID),
 		},
 	}
 }

@@ -19,42 +19,42 @@ func Toc(p TocProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Toc.gx:9:1
+//line Toc.gx:10:1
 	var _b1 gx.Builder
-//line Toc.gx:9:67
+//line Toc.gx:10:67
 	_b1.Add(_tToc0.With(
-//line Toc.gx:10:3
+//line Toc.gx:11:3
 		gx.Open("h2", gx.Attrs{gx.Attr{Key: "id", Value: "sl-on-this-page", Kind: gx.AttrText}}),
 	))
-//line Toc.gx:11:3
+//line Toc.gx:12:3
 	var _b2 gx.Builder
-//line Toc.gx:11:27
+//line Toc.gx:12:27
 	_b2.Add(_tToc1.With(
-//line Toc.gx:13:7
+//line Toc.gx:14:7
 		gx.Open("a", gx.Attrs{gx.Attr{Key: "href", Value: "#_top", Kind: gx.AttrURL}, gx.Attr{Key: "data-gx-toc-target", Value: "_top", Kind: gx.AttrText}, gx.Attr{Key: "data-level", Value: "2", Kind: gx.AttrText}}),
 	))
-//line Toc.gx:15:5
+//line Toc.gx:16:5
 	for _, h := range p.Headings {
-//line Toc.gx:15:35
+//line Toc.gx:16:35
 		_b2.Add(_tToc2.With(
-//line Toc.gx:17:9
+//line Toc.gx:18:9
 			gx.Open("a", gx.Attrs{gx.Attr{Key: "href", Value: string(gx.URL("#" + h.ID)), Kind: gx.AttrURL, Active: "page"}, gx.Attr{Key: "data-gx-toc-target", Value: h.ID, Kind: gx.AttrText}, gx.Attr{Key: "data-level", Value: gx.TextValue(h.Level), Kind: gx.AttrText}}),
-//line Toc.gx:17:91
+//line Toc.gx:18:91
 			gx.Text(h.Text),
 		))
 	}
-//line Toc.gx:19:6
+//line Toc.gx:20:6
 	_b2.Add(_tToc3)
-//line Toc.gx:11:3
+//line Toc.gx:12:3
 	_b1.Add(_tToc4.With(
-//line Toc.gx:11:3
+//line Toc.gx:12:3
 		_b2.Node(),
 	))
-//line Toc.gx:9:1
+//line Toc.gx:10:1
 	_b.Add(_tToc5.With(
-//line Toc.gx:9:1
+//line Toc.gx:10:1
 		gx.Open("nav", gx.Attrs{gx.Attr{Key: "class", Value: "sl-toc", Kind: gx.AttrText}, gx.Bool("data-gx-toc", true), gx.Attr{Key: "aria-labelledby", Value: "sl-on-this-page", Kind: gx.AttrText}}),
-//line Toc.gx:9:1
+//line Toc.gx:10:1
 		_b1.Node(),
 	))
 	return _b.Node()

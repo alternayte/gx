@@ -26,38 +26,38 @@ func LinkCard(p LinkCardProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line LinkCard.gx:16:1
+//line LinkCard.gx:17:1
 	var _b1 gx.Builder
-//line LinkCard.gx:16:146
+//line LinkCard.gx:17:146
 	_b1.Add(_tLinkCard0.With(
-//line LinkCard.gx:17:51
+//line LinkCard.gx:18:51
 		gx.Text(p.Title),
 	))
-//line LinkCard.gx:18:3
+//line LinkCard.gx:19:3
 	if p.Description != "" {
-//line LinkCard.gx:18:27
+//line LinkCard.gx:19:27
 		_b1.Add(_tLinkCard1.With(
-//line LinkCard.gx:19:60
+//line LinkCard.gx:20:60
 			gx.Text(p.Description),
 		))
 	}
-//line LinkCard.gx:20:4
+//line LinkCard.gx:21:4
 	_b1.Add(_tLinkCard2)
-//line LinkCard.gx:21:3
+//line LinkCard.gx:22:3
 	if p.Children != nil {
-//line LinkCard.gx:21:25
+//line LinkCard.gx:22:25
 		_b1.Add(_tLinkCard3.With(
-//line LinkCard.gx:22:56
+//line LinkCard.gx:23:56
 			p.Children,
 		))
 	}
-//line LinkCard.gx:23:4
+//line LinkCard.gx:24:4
 	_b1.Add(_tLinkCard4)
-//line LinkCard.gx:16:1
+//line LinkCard.gx:17:1
 	_b.Add(_tLinkCard5.With(
-//line LinkCard.gx:16:1
+//line LinkCard.gx:17:1
 		gx.Open("a", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: "gx-link-card my-4 block rounded-lg border border-border p-4 no-underline transition-colors hover:bg-accent", Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "href", Value: string(p.Href), Kind: gx.AttrURL, Active: "page"}}, p.Attrs)),
-//line LinkCard.gx:16:1
+//line LinkCard.gx:17:1
 		_b1.Node(),
 	))
 	return _b.Node()

@@ -152,13 +152,13 @@ var orientationClass = gx.Enum[Orientation]{
 	Horizontal: "grid-flow-col auto-cols-max gap-4",
 }
 
-// orientation returns the orientation of one group; a zero value is
-// Vertical.
+// orientation returns the orientation of one group. A value other than
+// Horizontal is Vertical, so aria-orientation always has a valid value.
 func (p RadioGroupProps) orientation() Orientation {
-	if p.Orientation == "" {
-		return Vertical
+	if p.Orientation == Horizontal {
+		return Horizontal
 	}
-	return p.Orientation
+	return Vertical
 }
 
 // invalid returns the aria-invalid value of the input.

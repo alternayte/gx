@@ -3,6 +3,7 @@ package inputgroup
 import "github.com/alternayte/gx/registry/button"
 
 props {
+  // gx:fuzz name-from-caller
   // Variant sets the visual style. It takes a button.Variant: Default, Secondary, Destructive,
   // Outline, Ghost or Link.
   Variant  button.Variant = button.Ghost

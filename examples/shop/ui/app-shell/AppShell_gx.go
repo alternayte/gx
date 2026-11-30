@@ -25,44 +25,44 @@ func AppShell(p AppShellProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line AppShell.gx:16:1
+//line AppShell.gx:17:1
 	var _b1 gx.Builder
-//line AppShell.gx:16:32
+//line AppShell.gx:17:32
 	_b1.Add(_tAppShell0)
-//line AppShell.gx:17:3
+//line AppShell.gx:18:3
 	var _b2 gx.Builder
-//line AppShell.gx:18:5
+//line AppShell.gx:19:5
 	_b2.Add(_tAppShell2.With(
-//line AppShell.gx:18:5
+//line AppShell.gx:19:5
 		sidebar.SidebarHeader(sidebar.SidebarHeaderProps{Class: "", Children: _tAppShell1.With(
-//line AppShell.gx:19:53
+//line AppShell.gx:20:53
 			gx.Text(p.Title),
 		), Attrs: nil}),
-//line AppShell.gx:21:5
+//line AppShell.gx:22:5
 		sidebar.SidebarContent(sidebar.SidebarContentProps{Class: "", Children: p.Nav, Attrs: nil}),
 	))
-//line AppShell.gx:24:5
+//line AppShell.gx:25:5
 	if p.Footer != nil {
-//line AppShell.gx:24:25
+//line AppShell.gx:25:25
 		_b2.Add(_tAppShell3.With(
-//line AppShell.gx:25:7
+//line AppShell.gx:26:7
 			sidebar.SidebarFooter(sidebar.SidebarFooterProps{Class: "", Children: p.Footer, Attrs: nil}),
 		))
 	}
-//line AppShell.gx:17:3
+//line AppShell.gx:18:3
 	_b1.Add(_tAppShell4.With(
-//line AppShell.gx:17:3
+//line AppShell.gx:18:3
 		sidebar.Sidebar(sidebar.SidebarProps{Id: "gx-sidebar", Side: sidebar.Left, Class: "", Children: _b2.Node(), Attrs: nil}),
-//line AppShell.gx:30:7
+//line AppShell.gx:31:7
 		sidebar.SidebarTrigger(sidebar.SidebarTriggerProps{Controls: "gx-sidebar", Class: "-ml-1 lg:hidden", Attrs: nil}),
-//line AppShell.gx:31:41
+//line AppShell.gx:32:41
 		gx.Text(p.Title),
-//line AppShell.gx:33:30
+//line AppShell.gx:34:30
 		p.Children,
 	))
-//line AppShell.gx:16:1
+//line AppShell.gx:17:1
 	_b.Add(_tAppShell5.With(
-//line AppShell.gx:16:1
+//line AppShell.gx:17:1
 		_b1.Node(),
 	))
 	return _b.Node()

@@ -13,13 +13,15 @@ import (
 type Group struct {
 	// Heading is the text above the items.
 	Heading string
-	// Items are the items of the group, in order.
+	// Items are the items of the group, in order. A group with no item
+	// that renders does not render.
 	Items []Item
 }
 
 // Item is one command.
 type Item struct {
-	// Label is the text of the item.
+	// Label is the text of the item. An item with an empty Label does not
+	// render.
 	Label string
 	// Value is the value of the command-select event. Empty means Label.
 	Value string
@@ -78,6 +80,26 @@ var inputClasses = InputClasses{
 
 func (p CommandProps) listID() string  { return p.Id + "-list" }
 func (p CommandProps) emptyID() string { return p.Id + "-empty" }
+
+// groups returns the groups that the list shows: an item with an empty
+// Label has no text to show, to search or to name it, so it is left out,
+// and a group with no item left is left out, as the listbox holds options
+// only.
+func (p CommandProps) groups() []Group {
+	var out []Group
+	for _, g := range p.Groups {
+		var items []Item
+		for _, it := range g.Items {
+			if it.Label != "" {
+				items = append(items, it)
+			}
+		}
+		if len(items) > 0 {
+			out = append(out, Group{Heading: g.Heading, Items: items})
+		}
+	}
+	return out
+}
 
 // headingID returns the id of the heading of group i.
 func (p CommandProps) headingID(i int) string { return p.Id + "-group-" + strconv.Itoa(i) }

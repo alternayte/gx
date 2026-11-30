@@ -23,11 +23,11 @@ func MenubarRadioGroup(p MenubarRadioGroupProps) gx.Node {
 			return _n
 		}
 	}
-//line MenubarRadioGroup.gx:14:1
+//line MenubarRadioGroup.gx:15:1
 	return _tMenubarRadioGroup0.With(
-//line MenubarRadioGroup.gx:14:1
+//line MenubarRadioGroup.gx:15:1
 		gx.Open("div", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.Class, Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "role", Value: "group", Kind: gx.AttrText}, gx.Attr{Key: "aria-label", Value: p.Label, Kind: gx.AttrText}}, p.Attrs)),
-//line MenubarRadioGroup.gx:14:69
+//line MenubarRadioGroup.gx:15:69
 		p.Children,
 	)
 }

@@ -50,6 +50,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package combobox
 
 props {
+  // gx:fuzz name-from-caller
   // Id is the id of the select. A label points at it.
   Id          string
   // Name is the form field name. The form sends the value of the chosen option.

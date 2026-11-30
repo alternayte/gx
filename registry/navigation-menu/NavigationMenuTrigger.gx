@@ -3,6 +3,7 @@ package navigationmenu
 import "github.com/alternayte/gx/registry/icons"
 
 props {
+  // gx:fuzz name-from-caller
   // Class adds classes to the root element.
   Class    string = ""
   // Children is the label of the trigger. A chevron follows it.

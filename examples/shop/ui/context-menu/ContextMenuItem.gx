@@ -1,6 +1,7 @@
 package contextmenu
 
 props {
+  // gx:fuzz name-from-caller
   // Variant sets the visual style: Default or Destructive.
   Variant  Variant = Default
   // Inset adds left padding, so the item lines up with the checkbox and radio items.

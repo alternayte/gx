@@ -1,6 +1,7 @@
 package shell
 
 props {
+  // gx:fuzz name-from-caller
   // Title is the heading of the page.
   Title   string = "Page not found"
   // Message is the text below the title.

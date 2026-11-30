@@ -36,45 +36,45 @@ func Combobox(p ComboboxProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Combobox.gx:26:1
+//line Combobox.gx:27:1
 	var _b1 gx.Builder
-//line Combobox.gx:26:61
+//line Combobox.gx:27:61
 	_b1.Add(_tCombobox0)
-//line Combobox.gx:27:3
+//line Combobox.gx:28:3
 	var _b2 gx.Builder
-//line Combobox.gx:27:111
+//line Combobox.gx:28:111
 	_b2.Add(_tCombobox1.With(
-//line Combobox.gx:28:5
+//line Combobox.gx:29:5
 		gx.Open("option", gx.Attrs{gx.Attr{Key: "value", Value: "", Kind: gx.AttrText}, gx.Bool("selected", p.Value == "")}),
-//line Combobox.gx:28:47
+//line Combobox.gx:29:47
 		gx.Text(p.placeholder()),
 	))
-//line Combobox.gx:29:5
+//line Combobox.gx:30:5
 	for _, o := range p.Options {
-//line Combobox.gx:29:34
+//line Combobox.gx:30:34
 		_b2.Add(_tCombobox2.With(
-//line Combobox.gx:30:7
+//line Combobox.gx:31:7
 			gx.Open("option", gx.Attrs{gx.Attr{Key: "value", Value: o.Value, Kind: gx.AttrText}, gx.Bool("selected", o.Value == p.Value), gx.Bool("disabled", o.Disabled)}),
-//line Combobox.gx:30:83
+//line Combobox.gx:31:83
 			gx.Text(o.Label),
 		))
 	}
-//line Combobox.gx:31:6
+//line Combobox.gx:32:6
 	_b2.Add(_tCombobox0)
-//line Combobox.gx:27:3
+//line Combobox.gx:28:3
 	_b1.Add(_tCombobox3.With(
-//line Combobox.gx:27:3
+//line Combobox.gx:28:3
 		gx.Open("select", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: selectClass, Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "id", Value: p.Id, Kind: gx.AttrText}, gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "aria-label", Value: p.Label, Kind: gx.AttrText}, gx.Bool("disabled", p.Disabled)}, p.Attrs)),
-//line Combobox.gx:27:3
+//line Combobox.gx:28:3
 		_b2.Node(),
-//line Combobox.gx:33:3
+//line Combobox.gx:34:3
 		ComboboxInput(ComboboxInputProps{Select: p.Id, Placeholder: p.placeholder(), EmptyText: p.emptyText(), Classes: inputClasses}, gx.IslandLoad("eager")),
 	))
-//line Combobox.gx:26:1
+//line Combobox.gx:27:1
 	_b.Add(_tCombobox4.With(
-//line Combobox.gx:26:1
+//line Combobox.gx:27:1
 		gx.Open("div", gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx(rootClass, p.Class), Kind: gx.AttrText}, gx.Attr{Key: "data-slot", Value: "combobox", Kind: gx.AttrText}}),
-//line Combobox.gx:26:1
+//line Combobox.gx:27:1
 		_b1.Node(),
 	))
 	return _b.Node()

@@ -22,110 +22,110 @@ func SidebarItem(p SidebarItemProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line SidebarItem.gx:12:1
+//line SidebarItem.gx:14:1
 	var _b1 gx.Builder
-//line SidebarItem.gx:12:5
-	_b1.Add(_tSidebarItem0)
-//line SidebarItem.gx:13:3
-	if len(p.Item.Items) > 0 {
-//line SidebarItem.gx:13:29
-		_b1.Add(_tSidebarItem1)
 //line SidebarItem.gx:14:5
+	_b1.Add(_tSidebarItem0)
+//line SidebarItem.gx:15:3
+	if len(p.Item.Items) > 0 {
+//line SidebarItem.gx:15:29
+		_b1.Add(_tSidebarItem1)
+//line SidebarItem.gx:16:5
 		var _b2 gx.Builder
-//line SidebarItem.gx:14:71
+//line SidebarItem.gx:16:71
 		_b2.Add(_tSidebarItem2)
-//line SidebarItem.gx:15:7
+//line SidebarItem.gx:17:7
 		var _b3 gx.Builder
-//line SidebarItem.gx:15:16
+//line SidebarItem.gx:17:16
 		_b3.Add(_tSidebarItem3)
-//line SidebarItem.gx:16:9
+//line SidebarItem.gx:18:9
 		var _b4 gx.Builder
-//line SidebarItem.gx:16:38
+//line SidebarItem.gx:18:38
 		_b4.Add(_tSidebarItem4.With(
-//line SidebarItem.gx:17:34
+//line SidebarItem.gx:19:34
 			gx.Text(p.Item.Label),
 		))
-//line SidebarItem.gx:18:11
+//line SidebarItem.gx:20:11
 		if p.Item.Badge != "" {
-//line SidebarItem.gx:18:34
+//line SidebarItem.gx:20:34
 			_b4.Add(_tSidebarItem5.With(
-//line SidebarItem.gx:19:36
+//line SidebarItem.gx:21:36
 				gx.Text(p.Item.Badge),
 			))
 		}
-//line SidebarItem.gx:20:12
+//line SidebarItem.gx:22:12
 		_b4.Add(_tSidebarItem3)
-//line SidebarItem.gx:16:9
+//line SidebarItem.gx:18:9
 		_b3.Add(_tSidebarItem6.With(
-//line SidebarItem.gx:16:9
+//line SidebarItem.gx:18:9
 			_b4.Node(),
-//line SidebarItem.gx:22:9
+//line SidebarItem.gx:24:9
 			icon("right-caret", "sl-caret"),
 		))
-//line SidebarItem.gx:15:7
+//line SidebarItem.gx:17:7
 		_b2.Add(_tSidebarItem7.With(
-//line SidebarItem.gx:15:7
+//line SidebarItem.gx:17:7
 			_b3.Node(),
 		))
-//line SidebarItem.gx:24:7
+//line SidebarItem.gx:26:7
 		var _b5 gx.Builder
-//line SidebarItem.gx:24:11
-		_b5.Add(_tSidebarItem3)
-//line SidebarItem.gx:25:9
-		for _, child := range p.Item.Items {
-//line SidebarItem.gx:25:45
-			_b5.Add(_tSidebarItem8.With(
 //line SidebarItem.gx:26:11
+		_b5.Add(_tSidebarItem3)
+//line SidebarItem.gx:27:9
+		for _, child := range p.Item.Items {
+//line SidebarItem.gx:27:45
+			_b5.Add(_tSidebarItem8.With(
+//line SidebarItem.gx:28:11
 				SidebarItem(SidebarItemProps{Item: child, Path: p.Path}),
 			))
 		}
-//line SidebarItem.gx:27:10
+//line SidebarItem.gx:29:10
 		_b5.Add(_tSidebarItem2)
-//line SidebarItem.gx:24:7
+//line SidebarItem.gx:26:7
 		_b2.Add(_tSidebarItem9.With(
-//line SidebarItem.gx:24:7
+//line SidebarItem.gx:26:7
 			_b5.Node(),
 		))
-//line SidebarItem.gx:14:5
+//line SidebarItem.gx:16:5
 		_b1.Add(_tSidebarItem10.With(
-//line SidebarItem.gx:14:5
+//line SidebarItem.gx:16:5
 			gx.Open("details", gx.Attrs{gx.Bool("open", GroupOpen(p.Path, p.Item.Collapsed, p.Item.Items))}),
-//line SidebarItem.gx:14:5
+//line SidebarItem.gx:16:5
 			_b2.Node(),
 		))
 	} else {
-//line SidebarItem.gx:30:11
+//line SidebarItem.gx:32:11
 		_b1.Add(_tSidebarItem1)
-//line SidebarItem.gx:31:5
+//line SidebarItem.gx:33:5
 		var _b6 gx.Builder
-//line SidebarItem.gx:31:61
+//line SidebarItem.gx:33:61
 		_b6.Add(_tSidebarItem11.With(
-//line SidebarItem.gx:32:13
+//line SidebarItem.gx:34:13
 			gx.Text(p.Item.Label),
 		))
-//line SidebarItem.gx:33:7
+//line SidebarItem.gx:35:7
 		if p.Item.Badge != "" {
-//line SidebarItem.gx:33:30
+//line SidebarItem.gx:35:30
 			_b6.Add(_tSidebarItem12.With(
-//line SidebarItem.gx:34:32
+//line SidebarItem.gx:36:32
 				gx.Text(p.Item.Badge),
 			))
 		}
-//line SidebarItem.gx:35:8
+//line SidebarItem.gx:37:8
 		_b6.Add(_tSidebarItem1)
-//line SidebarItem.gx:31:5
+//line SidebarItem.gx:33:5
 		_b1.Add(_tSidebarItem13.With(
-//line SidebarItem.gx:31:5
+//line SidebarItem.gx:33:5
 			gx.Open("a", gx.Attrs{gx.Attr{Key: "class", Value: "sl-nav-link", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: string(p.Item.Href), Kind: gx.AttrURL, Active: "page"}}),
-//line SidebarItem.gx:31:5
+//line SidebarItem.gx:33:5
 			_b6.Node(),
 		))
 	}
-//line SidebarItem.gx:37:4
+//line SidebarItem.gx:39:4
 	_b1.Add(_tSidebarItem14)
-//line SidebarItem.gx:12:1
+//line SidebarItem.gx:14:1
 	_b.Add(_tSidebarItem15.With(
-//line SidebarItem.gx:12:1
+//line SidebarItem.gx:14:1
 		_b1.Node(),
 	))
 	return _b.Node()

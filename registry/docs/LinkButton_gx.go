@@ -26,13 +26,13 @@ func LinkButton(p LinkButtonProps) gx.Node {
 			return _n
 		}
 	}
-//line LinkButton.gx:17:1
+//line LinkButton.gx:18:1
 	return _tLinkButton0.With(
-//line LinkButton.gx:17:1
+//line LinkButton.gx:18:1
 		gx.Open("a", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("gx-link-button my-2 inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium no-underline", buttonClass[p.Variant]), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "href", Value: string(p.Href), Kind: gx.AttrURL, Active: "page"}, gx.Attr{Key: "data-variant", Value: string(p.Variant), Kind: gx.AttrText}}, p.Attrs)),
-//line LinkButton.gx:17:210
+//line LinkButton.gx:18:210
 		p.Children,
-//line LinkButton.gx:17:222
+//line LinkButton.gx:18:222
 		linkButtonIcon(p.Icon),
 	)
 }

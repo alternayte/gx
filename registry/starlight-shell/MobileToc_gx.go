@@ -23,66 +23,64 @@ func MobileToc(p MobileTocProps) gx.Node {
 	var _b1 gx.Builder
 //line MobileToc.gx:9:28
 	_b1.Add(_tMobileToc0)
-//line MobileToc.gx:10:3
+//line MobileToc.gx:11:3
 	var _b2 gx.Builder
-//line MobileToc.gx:10:61
+//line MobileToc.gx:11:52
 	_b2.Add(_tMobileToc1)
-//line MobileToc.gx:11:5
+//line MobileToc.gx:12:5
 	var _b3 gx.Builder
-//line MobileToc.gx:11:31
+//line MobileToc.gx:12:31
 	_b3.Add(_tMobileToc2.With(
-//line MobileToc.gx:12:7
-		gx.Open("summary", gx.Attrs{gx.Attr{Key: "id", Value: "sl-on-this-page-mobile", Kind: gx.AttrText}}),
-//line MobileToc.gx:15:11
+//line MobileToc.gx:16:11
 		icon("right-caret", "sl-caret"),
-//line MobileToc.gx:17:9
+//line MobileToc.gx:18:9
 		gx.Open("span", gx.Attrs{gx.Attr{Key: "class", Value: "sl-display-current", Kind: gx.AttrText}, gx.Bool("data-gx-toc-current", true)}),
 	))
-//line MobileToc.gx:19:7
+//line MobileToc.gx:20:7
 	var _b4 gx.Builder
-//line MobileToc.gx:19:32
+//line MobileToc.gx:20:32
 	_b4.Add(_tMobileToc3)
-//line MobileToc.gx:20:9
+//line MobileToc.gx:21:9
 	var _b5 gx.Builder
-//line MobileToc.gx:20:33
+//line MobileToc.gx:21:33
 	_b5.Add(_tMobileToc4.With(
-//line MobileToc.gx:22:13
+//line MobileToc.gx:23:13
 		gx.Open("a", gx.Attrs{gx.Attr{Key: "href", Value: "#_top", Kind: gx.AttrURL}, gx.Attr{Key: "data-gx-toc-target", Value: "_top", Kind: gx.AttrText}, gx.Attr{Key: "data-level", Value: "2", Kind: gx.AttrText}}),
 	))
-//line MobileToc.gx:24:11
+//line MobileToc.gx:25:11
 	for _, h := range p.Headings {
-//line MobileToc.gx:24:41
+//line MobileToc.gx:25:41
 		_b5.Add(_tMobileToc5.With(
-//line MobileToc.gx:26:15
+//line MobileToc.gx:27:15
 			gx.Open("a", gx.Attrs{gx.Attr{Key: "href", Value: string(gx.URL("#" + h.ID)), Kind: gx.AttrURL, Active: "page"}, gx.Attr{Key: "data-gx-toc-target", Value: h.ID, Kind: gx.AttrText}, gx.Attr{Key: "data-level", Value: gx.TextValue(h.Level), Kind: gx.AttrText}}),
-//line MobileToc.gx:26:97
+//line MobileToc.gx:27:97
 			gx.Text(h.Text),
 		))
 	}
-//line MobileToc.gx:28:12
+//line MobileToc.gx:29:12
 	_b5.Add(_tMobileToc3)
-//line MobileToc.gx:20:9
+//line MobileToc.gx:21:9
 	_b4.Add(_tMobileToc6.With(
-//line MobileToc.gx:20:9
+//line MobileToc.gx:21:9
 		_b5.Node(),
 	))
-//line MobileToc.gx:19:7
+//line MobileToc.gx:20:7
 	_b3.Add(_tMobileToc7.With(
-//line MobileToc.gx:19:7
+//line MobileToc.gx:20:7
 		_b4.Node(),
 	))
-//line MobileToc.gx:11:5
+//line MobileToc.gx:12:5
 	_b2.Add(_tMobileToc8.With(
-//line MobileToc.gx:11:5
+//line MobileToc.gx:12:5
 		gx.Open("details", gx.Attrs{gx.Bool("data-gx-toc-menu", true)}),
-//line MobileToc.gx:11:5
+//line MobileToc.gx:12:5
 		_b3.Node(),
 	))
-//line MobileToc.gx:10:3
+//line MobileToc.gx:11:3
 	_b1.Add(_tMobileToc9.With(
-//line MobileToc.gx:10:3
-		gx.Open("nav", gx.Attrs{gx.Bool("data-gx-toc", true), gx.Attr{Key: "aria-labelledby", Value: "sl-on-this-page-mobile", Kind: gx.AttrText}}),
-//line MobileToc.gx:10:3
+//line MobileToc.gx:11:3
+		gx.Open("nav", gx.Attrs{gx.Bool("data-gx-toc", true), gx.Attr{Key: "aria-label", Value: "On this page, menu", Kind: gx.AttrText}}),
+//line MobileToc.gx:11:3
 		_b2.Node(),
 	))
 //line MobileToc.gx:9:1
@@ -94,7 +92,7 @@ func MobileToc(p MobileTocProps) gx.Node {
 }
 
 var _tMobileToc0 = gx.NewTemplate(
-	[]string{"\n  "},
+	[]string{"\n  \n  "},
 	[]int{},
 	nil,
 	[]gx.TemplateRoot{},
@@ -108,10 +106,10 @@ var _tMobileToc1 = gx.NewTemplate(
 ).With()
 
 var _tMobileToc2 = gx.NewTemplate(
-	[]string{"\n      <summary", ">\n        <span class=\"sl-toggle\">\n          On this page\n          ", "\n        </span>\n        <span", "></span>\n      </summary>\n      "},
-	[]int{0, 2, 1},
-	[]gx.TemplateEl{{Slot: 0, Start: 7, EndStatic: 3, End: 25}, {Slot: 2, Start: 25, EndStatic: 3, End: 8}},
-	[]gx.TemplateRoot{{El: 0, Slot: -1}},
+	[]string{"\n      <summary>\n        <span class=\"sl-toggle\">\n          On this page\n          ", "\n        </span>\n        <span", "></span>\n      </summary>\n      "},
+	[]int{2, 1},
+	[]gx.TemplateEl{{Slot: 1, Start: 25, EndStatic: 2, End: 8}},
+	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "summary"}},
 )
 
 var _tMobileToc3 = gx.NewTemplate(

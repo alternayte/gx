@@ -19,59 +19,59 @@ func SiteTitle(p SiteTitleProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line SiteTitle.gx:9:1
+//line SiteTitle.gx:10:1
 	var _b1 gx.Builder
-//line SiteTitle.gx:9:27
+//line SiteTitle.gx:10:27
 	_b1.Add(_tSiteTitle0.With(
-//line SiteTitle.gx:10:3
+//line SiteTitle.gx:11:3
 		gx.Open("a", gx.Attrs{gx.Attr{Key: "class", Value: "sl-site-title", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: string(gx.URL("/")), Kind: gx.AttrURL, Active: "page"}}),
-//line SiteTitle.gx:11:26
+//line SiteTitle.gx:12:26
 		gx.Text(p.Site.Title),
 	))
-//line SiteTitle.gx:13:3
+//line SiteTitle.gx:14:3
 	if len(p.Site.Versions) > 1 {
-//line SiteTitle.gx:13:32
+//line SiteTitle.gx:14:32
 		_b1.Add(_tSiteTitle1)
-//line SiteTitle.gx:14:5
+//line SiteTitle.gx:15:5
 		var _b2 gx.Builder
-//line SiteTitle.gx:14:106
+//line SiteTitle.gx:15:106
 		_b2.Add(_tSiteTitle2)
-//line SiteTitle.gx:15:7
+//line SiteTitle.gx:16:7
 		for _, v := range p.Site.Versions {
-//line SiteTitle.gx:15:42
+//line SiteTitle.gx:16:42
 			_b2.Add(_tSiteTitle3.With(
-//line SiteTitle.gx:16:9
+//line SiteTitle.gx:17:9
 				gx.Open("option", gx.Attrs{gx.Attr{Key: "value", Value: string(v.Href), Kind: gx.AttrText}, gx.Bool("selected", v.Label == p.Site.Version)}),
-//line SiteTitle.gx:16:77
+//line SiteTitle.gx:17:77
 				gx.Text(v.Label),
 			))
 		}
-//line SiteTitle.gx:17:8
+//line SiteTitle.gx:18:8
 		_b2.Add(_tSiteTitle1)
-//line SiteTitle.gx:14:5
+//line SiteTitle.gx:15:5
 		_b1.Add(_tSiteTitle4.With(
-//line SiteTitle.gx:14:5
+//line SiteTitle.gx:15:5
 			gx.Open("select", gx.Attrs{gx.Attr{Key: "class", Value: "sl-version-select", Kind: gx.AttrText}, gx.Attr{Key: "aria-label", Value: "Documentation version", Kind: gx.AttrText}, gx.Bool("data-gx-goto", true), gx.Attr{Key: "autocomplete", Value: "off", Kind: gx.AttrText}}),
-//line SiteTitle.gx:14:5
+//line SiteTitle.gx:15:5
 			_b2.Node(),
 		))
 	} else {
-//line SiteTitle.gx:19:10
+//line SiteTitle.gx:20:10
 		if p.Site.Version != "" {
-//line SiteTitle.gx:19:35
+//line SiteTitle.gx:20:35
 			_b1.Add(_tSiteTitle5.With(
-//line SiteTitle.gx:20:5
+//line SiteTitle.gx:21:5
 				gx.Open("span", gx.Attrs{gx.Attr{Key: "class", Value: "sl-version", Kind: gx.AttrText}, gx.Bool("data-gx-version", true)}),
-//line SiteTitle.gx:20:46
+//line SiteTitle.gx:21:46
 				gx.Text(p.Site.Version),
 			))
 		}
 	}
-//line SiteTitle.gx:21:4
+//line SiteTitle.gx:22:4
 	_b1.Add(_tSiteTitle6)
-//line SiteTitle.gx:9:1
+//line SiteTitle.gx:10:1
 	_b.Add(_tSiteTitle7.With(
-//line SiteTitle.gx:9:1
+//line SiteTitle.gx:10:1
 		_b1.Node(),
 	))
 	return _b.Node()

@@ -73,7 +73,7 @@ props {
 <div id={p.Id} data-slot="command" class={gx.Cx(rootClass, p.Class)} {...p.Attrs}>
   <CommandInput list={p.listID()} empty={p.emptyID()} label={p.label()} placeholder={p.placeholder()} classes={inputClasses} load="eager" />
   <div id={p.listID()} role="listbox" aria-label={p.label()} class={listClass}>
-    for gi, g := range p.Groups {
+    for gi, g := range p.groups() {
       <div role="group" aria-labelledby={p.headingID(gi)} data-command-group class={groupClass}>
         <div id={p.headingID(gi)} role="presentation" class={headingClass}>{g.Heading}</div>
         for _, it := range g.Items {
@@ -279,13 +279,15 @@ import (
 type Group struct {
 	// Heading is the text above the items.
 	Heading string
-	// Items are the items of the group, in order.
+	// Items are the items of the group, in order. A group with no item
+	// that renders does not render.
 	Items []Item
 }
 
 // Item is one command.
 type Item struct {
-	// Label is the text of the item.
+	// Label is the text of the item. An item with an empty Label does not
+	// render.
 	Label string
 	// Value is the value of the command-select event. Empty means Label.
 	Value string
@@ -344,6 +346,26 @@ var inputClasses = InputClasses{
 
 func (p CommandProps) listID() string  { return p.Id + "-list" }
 func (p CommandProps) emptyID() string { return p.Id + "-empty" }
+
+// groups returns the groups that the list shows: an item with an empty
+// Label has no text to show, to search or to name it, so it is left out,
+// and a group with no item left is left out, as the listbox holds options
+// only.
+func (p CommandProps) groups() []Group {
+	var out []Group
+	for _, g := range p.Groups {
+		var items []Item
+		for _, it := range g.Items {
+			if it.Label != "" {
+				items = append(items, it)
+			}
+		}
+		if len(items) > 0 {
+			out = append(out, Group{Heading: g.Heading, Items: items})
+		}
+	}
+	return out
+}
 
 // headingID returns the id of the heading of group i.
 func (p CommandProps) headingID(i int) string { return p.Id + "-group-" + strconv.Itoa(i) }
@@ -405,6 +427,8 @@ The server renders the whole list. An item with an `Href` is a link, and an item
 The island adds the search input. It filters the items by their text and their `Keywords`.
 A button item sends the `command-select` event with its `Value` when the user runs it.
 With no script the page shows the list with no search input, and each link works.
+
+An item with an empty `Label` does not render, and a group with no item that renders does not render.
 
 ## Examples
 

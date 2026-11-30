@@ -24,3 +24,16 @@ func (p AlertDialogProps) cancel() string {
 	}
 	return p.Cancel
 }
+
+// titleID returns the id of the title, which names the dialog.
+func (p AlertDialogProps) titleID() string { return p.Id + "-title" }
+
+// descriptionID returns the id of the description, which describes the
+// dialog; with no description it is empty, and the dialog has no
+// aria-describedby.
+func (p AlertDialogProps) descriptionID() string {
+	if p.Description == "" {
+		return ""
+	}
+	return p.Id + "-description"
+}

@@ -21,11 +21,11 @@ func DropdownMenuSub(p DropdownMenuSubProps) gx.Node {
 			return _n
 		}
 	}
-//line DropdownMenuSub.gx:12:1
+//line DropdownMenuSub.gx:13:1
 	return _tDropdownMenuSub0.With(
-//line DropdownMenuSub.gx:12:1
+//line DropdownMenuSub.gx:13:1
 		gx.Open("div", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.Class, Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "role", Value: "none", Kind: gx.AttrText}, gx.Bool("data-gx-sub", true)}, p.Attrs)),
-//line DropdownMenuSub.gx:12:59
+//line DropdownMenuSub.gx:13:59
 		p.Children,
 	)
 }

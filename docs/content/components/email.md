@@ -154,6 +154,7 @@ props {
 package email
 
 props {
+  // gx:fuzz name-from-caller
   // Level is the level of the heading: 1, 2 or 3.
   Level    int = 1
   // Align is the horizontal position of the heading: Left, Center or Right.
@@ -163,12 +164,12 @@ props {
 }
 
 switch p.level() {
-case 2:
-  <h2 style={p.style()}>{p.Children}</h2>
-case 3:
-  <h3 style={p.style()}>{p.Children}</h3>
-default:
-  <h1 style={p.style()}>{p.Children}</h1>
+  case 2:
+    <h2 style={p.style()}>{p.Children}</h2>
+  case 3:
+    <h3 style={p.style()}>{p.Children}</h3>
+  default:
+    <h1 style={p.style()}>{p.Children}</h1>
 }
 ```
 

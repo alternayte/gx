@@ -21,11 +21,11 @@ func PaginationContent(p PaginationContentProps) gx.Node {
 			return _n
 		}
 	}
-//line PaginationContent.gx:12:1
+//line PaginationContent.gx:13:1
 	return _tPaginationContent0.With(
-//line PaginationContent.gx:12:1
+//line PaginationContent.gx:13:1
 		gx.Open("ul", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("flex flex-row items-center gap-1", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "data-slot", Value: "pagination-content", Kind: gx.AttrText}}, p.Attrs)),
-//line PaginationContent.gx:12:108
+//line PaginationContent.gx:13:108
 		p.Children,
 	)
 }

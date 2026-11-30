@@ -89,6 +89,7 @@ var HeaderFixtures = gx.Fixtures[HeaderProps]{
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Site is the site-wide data: the title, the versions and the social links.
   Site Config
 }
@@ -128,6 +129,7 @@ var HeroFixtures = gx.Fixtures[HeroProps]{
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Title is the heading of the hero.
   Title   string
   // Tagline is the text below the title. Empty omits it.
@@ -176,9 +178,10 @@ props {
 }
 
 <div class="sl-mobile-toc">
-  <nav data-gx-toc aria-labelledby="sl-on-this-page-mobile">
+  {/* The shell also has the Toc, named "On this page". The stylesheet shows one of the two, and with no stylesheet both show: a different name keeps each landmark unique. */}
+  <nav data-gx-toc aria-label="On this page, menu">
     <details data-gx-toc-menu>
-      <summary id="sl-on-this-page-mobile">
+      <summary>
         <span class="sl-toggle">
           On this page
           {icon("right-caret", "sl-caret")}
@@ -216,6 +219,7 @@ var NotFoundFixtures = gx.Fixtures[NotFoundProps]{
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Site is the site-wide data: the title, the versions and the social links.
   Site    Config
   // Title is the heading of the page.
@@ -350,6 +354,7 @@ var ShellFixtures = gx.Fixtures[ShellProps]{
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Site is the site-wide data: the title, the versions and the social links.
   Site     Config
   // Nav is the sidebar model: the groups and their items.
@@ -429,6 +434,7 @@ var SidebarFixtures = gx.Fixtures[SidebarProps]{
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Site is the site-wide data. The mobile menu shows its social links.
   Site Config
   // Nav is the sidebar model: the groups and their items.
@@ -493,6 +499,8 @@ var SidebarItemFixtures = gx.Fixtures[SidebarItemProps]{
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
+  // gx:fuzz context-from-caller
   // Item is the sidebar link. An item with nested items shows as a group that opens and
   // closes.
   Item NavItem
@@ -546,6 +554,7 @@ var SiteTitleFixtures = gx.Fixtures[SiteTitleProps]{
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Site is the site-wide data. With two or more Versions, a select shows after the title;
   // with fewer, the Version label shows.
   Site Config
@@ -581,6 +590,7 @@ var SocialIconsFixtures = gx.Fixtures[SocialIconsProps]{
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Links holds the social links. Each one shows the built-in icon that its Icon names.
   Links []Link
 }
@@ -634,6 +644,7 @@ var TocFixtures = gx.Fixtures[TocProps]{
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Headings holds the entries of the table of contents, below the entry "Overview" for the
   // top of the page.
   Headings []Heading

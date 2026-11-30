@@ -113,6 +113,7 @@ package contextmenu
 import "github.com/alternayte/gx/registry/icons"
 
 props {
+  // gx:fuzz name-from-caller
   // Name is the name attribute of the checkbox input. A form or a signal reads it.
   Name     string = ""
   // Value is the value that the form sends when the item is checked.
@@ -140,6 +141,7 @@ props {
 package contextmenu
 
 props {
+  // gx:fuzz context-from-caller
   // Label is the accessible name of the group. It is not visible.
   Label    string = ""
   // Class adds classes to the root element.
@@ -157,6 +159,7 @@ props {
 package contextmenu
 
 props {
+  // gx:fuzz name-from-caller
   // Variant sets the visual style: Default or Destructive.
   Variant  Variant = Default
   // Inset adds left padding, so the item lines up with the checkbox and radio items.
@@ -195,6 +198,7 @@ props {
 package contextmenu
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the URL that the link opens.
   Href     gx.URL
   // Class adds classes to the root element.
@@ -212,6 +216,7 @@ props {
 package contextmenu
 
 props {
+  // gx:fuzz context-from-caller
   // Label is the accessible name of the group. It is not visible.
   Label    string = ""
   // Class adds classes to the root element.
@@ -231,6 +236,7 @@ package contextmenu
 import "github.com/alternayte/gx/registry/icons"
 
 props {
+  // gx:fuzz name-from-caller
   // Name is the name attribute of the radio input. The radio items of one group share
   // the same name.
   Name     string = ""
@@ -287,6 +293,7 @@ props {
 package contextmenu
 
 props {
+  // gx:fuzz context-from-caller
   // Class adds classes to the root element.
   Class    string = ""
   // Children is the sub-menu trigger, followed by the sub-menu content.
@@ -319,6 +326,7 @@ package contextmenu
 import "github.com/alternayte/gx/registry/icons"
 
 props {
+  // gx:fuzz name-from-caller
   // Inset adds left padding, so the trigger lines up with the checkbox and radio items.
   Inset    bool = false
   // Disabled turns the trigger off. The arrow keys pass it.

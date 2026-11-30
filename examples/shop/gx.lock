@@ -58,7 +58,7 @@
           "ui/accordion/Accordion.fixtures.go": "42d228d6ff7ae74ad4ebea9e5443fac0af281a6b616492953adcf9ee5874d1b0",
           "ui/accordion/Accordion.gx": "1f53a9c376e5e4d4ba60dc3a91f0c06449b973f5ae88a6ff69198999a5330eb0",
           "ui/accordion/AccordionItem.fixtures.go": "d0d828b7256c098064ef9ff08a00ca5a084244194ccbd1be14e4d70d11941563",
-          "ui/accordion/AccordionItem.gx": "a5c87e215c0614da716146635985148c615972fe38a25acf255c01e6f98cf260"
+          "ui/accordion/AccordionItem.gx": "0096467b9064d9f7c96f1df8dd3383935ffac169daff82dd7330e841ebb06964"
         }
       },
       "alert": {
@@ -73,15 +73,15 @@
         "version": "0.1.0",
         "files": {
           "ui/alert-dialog/AlertDialog.fixtures.go": "dd7cf86dbe660297b4cf97bf40c48e36d8a67ffd4ae76c98b55f5f34871a8e20",
-          "ui/alert-dialog/AlertDialog.gx": "db9334458e4097660d497ed8e07576321d7506afe264d8ba5cf5580788870761",
-          "ui/alert-dialog/styles.go": "e3565ab4508a13ed533e82f7a9abc60fd04c95dff8a533e9a8c8e6286532075a"
+          "ui/alert-dialog/AlertDialog.gx": "5c34c1dab1ce8b73e70a900dc069a8adc5b95a9b5a2a0efab5075ad1a29e5d48",
+          "ui/alert-dialog/styles.go": "238c3d7dd3839d60c110b69a0d8226c370657242eec39943b52b30ba9cbddcc6"
         }
       },
       "app-shell": {
         "version": "0.1.0",
         "files": {
           "ui/app-shell/AppShell.fixtures.go": "017925e69d67480a2b49ebbdbf422a6b3cc3ef7b9d38b5062a026f6ab2188e56",
-          "ui/app-shell/AppShell.gx": "c78d761e96a696ce0e1501479421d772b86c4a144e0dd568ed9a1dcb6dfb00b4"
+          "ui/app-shell/AppShell.gx": "7dbe9060800fda146a857c5e77e93ba86a44b6b3d09501b5e2187a8f07673adc"
         }
       },
       "aspect-ratio": {
@@ -124,11 +124,11 @@
           "ui/breadcrumb/BreadcrumbItem.fixtures.go": "157718e16073c1227c72927728753f3e4d62c0ff38343f639d13b59b76bd42c7",
           "ui/breadcrumb/BreadcrumbItem.gx": "69ac0db1d2c9f73d58b0ce00aa7502b12ab48a8ec22466f129cb0c05da9ee1bb",
           "ui/breadcrumb/BreadcrumbLink.fixtures.go": "8f8dc13c19a6ce5f79b3a59ffd8386b201e7fdfb9c2a501b132e9e34392f0be5",
-          "ui/breadcrumb/BreadcrumbLink.gx": "984765628e19d38446889c1aff9d52cda0da209c2dc568d09b3bb549d2c8cd01",
+          "ui/breadcrumb/BreadcrumbLink.gx": "1e5216c95496e66b5bf8cc5b0bacd3b80100e85a209ec064cc370c89624e52c5",
           "ui/breadcrumb/BreadcrumbList.fixtures.go": "a8b0cb6ed0cd7ca6ca55da85576af67271bd2527965da78ddde9d81c86164f9f",
-          "ui/breadcrumb/BreadcrumbList.gx": "544d5e163f8476ee8f3f80682c72689286aa130c5bd64bae11fdaa82a218711f",
+          "ui/breadcrumb/BreadcrumbList.gx": "01ace372a0e078f3a16772811376586be012a177ca3997261f75ae5aa1ccc8ad",
           "ui/breadcrumb/BreadcrumbPage.fixtures.go": "ae4412b7a5aff395182048834f4bb1fdb412a5a29214bf8045c1e895bf73a5d1",
-          "ui/breadcrumb/BreadcrumbPage.gx": "2e908c212a59c41ee34da76e99791ad948076b0b02a70e18e734f74e11414121",
+          "ui/breadcrumb/BreadcrumbPage.gx": "813b4280b2ae1025a4ab911f12c7ce60623ff81e8bdf714af0c74b18812889ec",
           "ui/breadcrumb/BreadcrumbSeparator.fixtures.go": "00825f2e09466b1e0ba88a5f80d016329b7b2d1c888b0a6b7653ddfbe9c05a0b",
           "ui/breadcrumb/BreadcrumbSeparator.gx": "64fc3e944b4729724ce5d09b65c6fa4f616f4568ec7a941194b942403232b9e8"
         }
@@ -201,14 +201,14 @@
         "version": "0.1.0",
         "files": {
           "ui/collapsible/Collapsible.fixtures.go": "9c020f8b90e99acf39fc2e062f63c1b0ecc86bcf17e3c6c8c9c1937157e0f1bc",
-          "ui/collapsible/Collapsible.gx": "7e7db3b01adcbfd7b847ca39b17b13700053e2c565c06276c1eec75c2dbb76d2"
+          "ui/collapsible/Collapsible.gx": "fc0e03f229259c4bb0ae877df546ea6e74c84cd69b3175d17c2a691f8994a39a"
         }
       },
       "combobox": {
         "version": "0.1.0",
         "files": {
           "ui/combobox/Combobox.fixtures.go": "c1c36de7487d3cca670a9dc4cc3e9c89b8c75002f0164ee25fd9a6fd33e79fa2",
-          "ui/combobox/Combobox.gx": "3e8faffb0d4580f5ed7b1e9342cea6bcfdb92e966431a0c5d4736debbeae9c79",
+          "ui/combobox/Combobox.gx": "1dac2e513bdab0b0441a182f3df16d52b0068ade38993104f5f2ec0eef95eadd",
           "ui/combobox/ComboboxInput.ts": "bea04739d79970fc1833b49e2428b34927de6c4e73b445c2cd7c8040007584ee",
           "ui/combobox/styles.go": "c7eafa802958e819c012666a774b3fddb822011c5c94dc8e1247207ab7748f33"
         }
@@ -217,9 +217,9 @@
         "version": "0.1.0",
         "files": {
           "ui/command/Command.fixtures.go": "fee8944b785c3a33426c6aed24f34c47d1a1a4a76dd35b02e9834d4ff6df85fa",
-          "ui/command/Command.gx": "4f0fc083d300aa1162600ce8c1e9ad46429a9ea9120f19c8195c2ef6efff1479",
+          "ui/command/Command.gx": "e24b7a76f0346d5a594aeca65bce6d756beabb45af5d48b00ce6ef03f7394138",
           "ui/command/CommandInput.ts": "c745a23524439079b8d018b7b025df459f54c0feaf02920ead79b202c63a4e26",
-          "ui/command/styles.go": "d5e0371c1a7cb96e31c44b96da238dddd697991edd849a3b91a6da23b0773daa"
+          "ui/command/styles.go": "474e30970bb67405589da39b519745df2c65827c01b47246dd5ac4d36fe21ec4"
         }
       },
       "context-menu": {
@@ -228,29 +228,29 @@
           "ui/context-menu/ContextMenu.fixtures.go": "88bb720880dfd10bdf6e2db8d0ac2efb5b5b806470e5f8d150c578a92a02dd2d",
           "ui/context-menu/ContextMenu.gx": "d6ae22ca11080bfe51c9f030bdb3eb85df4d087920dc504afccb448bc3d745cc",
           "ui/context-menu/ContextMenuCheckboxItem.fixtures.go": "8ffb28e548c6ca24f54d92e6803e6eba2b3cc1a60a346a12116c8ae39bbfd931",
-          "ui/context-menu/ContextMenuCheckboxItem.gx": "c6f5290e86677a6f68ea2660866724fbd083bb4bc9d48a5a1d63b017ea0c76dc",
+          "ui/context-menu/ContextMenuCheckboxItem.gx": "cb9f0e1801b4ac2685761a0f8deffe3676c4ad30c64dd50303a9f30764930928",
           "ui/context-menu/ContextMenuGroup.fixtures.go": "fde2e982b9a0ecf28e97e3f720346d7f748f28d6e25a93d1b2c87d1ce4785b1b",
-          "ui/context-menu/ContextMenuGroup.gx": "ba3835676a397b56166fb5ffdeff5c5a488e4bd3c76bd1f183529eaf00be76ce",
+          "ui/context-menu/ContextMenuGroup.gx": "387d3273b9125c6b3e3661a4340460dd51c48410e6d25e37511288c842d15bca",
           "ui/context-menu/ContextMenuItem.fixtures.go": "8a62091722fc87ea424277ca7062af7c2abe401fe03e32498a416b46af4f203a",
-          "ui/context-menu/ContextMenuItem.gx": "47788674b24b1630c0cffbef441adbfe8734dafbf5e5817b1c5b13e0ff563d15",
+          "ui/context-menu/ContextMenuItem.gx": "1db71201b41b8b64f59deff8423ebcb324a05bbab0cdcae13f89719d64cedec0",
           "ui/context-menu/ContextMenuLabel.fixtures.go": "f592f7e52c7ac7f80c673cb195268c201dd3603d7161c994f3ecf259506438f1",
           "ui/context-menu/ContextMenuLabel.gx": "e779a3235044f6ed9a808c9e98ebf6fb232cf7dc90198db494acfb89e1fa6fcc",
           "ui/context-menu/ContextMenuLink.fixtures.go": "4885c1bfed5f5c0437f66a2bcf8a901e25f934c869375b787d29b8839f3df4f4",
-          "ui/context-menu/ContextMenuLink.gx": "b37b53f3d1ff62bf9c97100dd35bbb9c06a4682ef423a473d472203ce8abc806",
+          "ui/context-menu/ContextMenuLink.gx": "9a5e8095ed894c82224a64212d4adb23bea1b22d609768a5be50abaf03fd9f75",
           "ui/context-menu/ContextMenuRadioGroup.fixtures.go": "e18f87436e99ea512fc1a6ce23f7063cd809da9c44dbf781d8cdfb1653ceaf22",
-          "ui/context-menu/ContextMenuRadioGroup.gx": "9c306f41ca6afd59f63cd5833b4549c4242e047f6ebee1f02a4d4bdad8b75d44",
+          "ui/context-menu/ContextMenuRadioGroup.gx": "7aee3b060a0b3494c1b3017e1911fe8a3147232b3438f3c571ccdf741bb84edc",
           "ui/context-menu/ContextMenuRadioItem.fixtures.go": "5596581c824f667f55a6fdf82ca6650df14c51e296f8a1de90dc0382a2293876",
-          "ui/context-menu/ContextMenuRadioItem.gx": "95bd196e9ae92209ce0649084f78185fd1c6c5a0e4f9fe3f7c89baf34972854e",
+          "ui/context-menu/ContextMenuRadioItem.gx": "86cd907c850348e26f744fed824bce9b93b17ebda25e9f63b7268e737291429a",
           "ui/context-menu/ContextMenuSeparator.fixtures.go": "d762c5ddc74f826f5e01aa2793df1dfa8083c526e2e29b1d9293321ed2f20079",
           "ui/context-menu/ContextMenuSeparator.gx": "27a22ee367b349fc9a957ada4f53f844aca63cddf56676e35cd01dd87c82870b",
           "ui/context-menu/ContextMenuShortcut.fixtures.go": "f73f5a449447bbfedc45af2389cbfa1583ccc16b239261578f58957db710ac74",
           "ui/context-menu/ContextMenuShortcut.gx": "58e10a45bebd3480321e88aa84568da610548e8aeb04bfa4098cc49808c9c2b9",
           "ui/context-menu/ContextMenuSub.fixtures.go": "e8d73647967f2e875261c3251225376b17772cca619cf807b094863e41aab087",
-          "ui/context-menu/ContextMenuSub.gx": "62048ebde76304f2eeeea513895197e8d62c835e88ee3d7747ec2166db4f7ce9",
+          "ui/context-menu/ContextMenuSub.gx": "162018ae373e016875c03363327f8ae5c2212de925848875cfb27f5cf013309c",
           "ui/context-menu/ContextMenuSubContent.fixtures.go": "5a7ab7aac3e7af051244ef735b18aef68b5275f7aa05c9a561a35261226c4a45",
           "ui/context-menu/ContextMenuSubContent.gx": "e178c0289fdb60ebe75cc59e5ad62b4468b48e87c1a4838de5852014d2bc7858",
           "ui/context-menu/ContextMenuSubTrigger.fixtures.go": "228f9dad37be60744f215801ad8ef616473095f27bda33f087f31761552df7aa",
-          "ui/context-menu/ContextMenuSubTrigger.gx": "949aa40fbe1073d1b76bf1e439f246f76e259cb4e1806229f8df904110009e01",
+          "ui/context-menu/ContextMenuSubTrigger.gx": "a130c93102f6d363237063ef6c5a68356a4e21de53e3c38f5845d8997c8db669",
           "ui/context-menu/ContextMenuTrigger.fixtures.go": "f8e6feed6cdcfe028f14be8bd5038b9932dac96561b7aeeaf22081ba4daf4c32",
           "ui/context-menu/ContextMenuTrigger.gx": "930e3821a6e2d3dd22a130d515c593e3c42df1c09f711f44a80fe8f851b9e987",
           "ui/context-menu/styles.go": "5176748e0193166d67422ee65746a1381ba72fb658d6aa03d647630ce9c0702e"
@@ -267,7 +267,7 @@
         "version": "0.1.0",
         "files": {
           "ui/data-table-page/DataTablePage.fixtures.go": "29fbc9b3ef8b45aff8713556ce6c93afc3bed3045b025bb57c523da7e3f15abd",
-          "ui/data-table-page/DataTablePage.gx": "e92e37b03626197b2097fe227159499a279180a877ece51cffda756a98d35ee5"
+          "ui/data-table-page/DataTablePage.gx": "08a3d3ee75c3074832f7898384adefd925455ab609a2308ab0bd9c295a7c8895"
         }
       },
       "date-picker": {
@@ -289,7 +289,7 @@
         "version": "0.1.0",
         "files": {
           "ui/drawer/Drawer.fixtures.go": "737ce2f2c1d97043c03d8c5b4550e79ef01536e4afc85b717e64812fa471caca",
-          "ui/drawer/Drawer.gx": "99c7c771445f5a5329ab9eb177015d6c2c6983013cf0810b2665515dd656c75d",
+          "ui/drawer/Drawer.gx": "2067b9a67e51a97e50227558f7d2202398fda201250362ae38025305ebe8cb02",
           "ui/drawer/styles.go": "22b91f75976ca20a57e1bc4fbcb4292ca2c6d4f7be4739ac01837b7ce10aeb9c"
         }
       },
@@ -299,31 +299,31 @@
           "ui/dropdown-menu/DropdownMenu.fixtures.go": "b36cdc88ec8b72b33af30e4cf317a21d80a2c8364ddfafc40f4dcec88b5bae8a",
           "ui/dropdown-menu/DropdownMenu.gx": "7a389f00907c85d5cb2e647b9666f6ccc051aed77ee4aad244b865e9704dd027",
           "ui/dropdown-menu/DropdownMenuCheckboxItem.fixtures.go": "127a8187aea65a12fa4694c1957e04c230d849117853f70dac6bdca2d4cca566",
-          "ui/dropdown-menu/DropdownMenuCheckboxItem.gx": "e3f6cdad60ea886b313be064a5c3eb069f670947228d9db3cece73790b9b5029",
+          "ui/dropdown-menu/DropdownMenuCheckboxItem.gx": "b024d44f16ba8ea54801984bcceae9a5ab929e93d00dd377d67320f3ffa7d06c",
           "ui/dropdown-menu/DropdownMenuGroup.fixtures.go": "133a5dc1ea144dd158327cc7158516f576a5f4b3231e5c6277749a7426fde48f",
-          "ui/dropdown-menu/DropdownMenuGroup.gx": "922c461c4b6e0ea49858635f8abb126520e2643caaad9e81deddfb14e0699e15",
+          "ui/dropdown-menu/DropdownMenuGroup.gx": "c622067e765672bc0579174ba80a6d187604e365440e007949d7d1acabe19c15",
           "ui/dropdown-menu/DropdownMenuItem.fixtures.go": "00b2b3762cd5146626f157f62edfbc046ccca83129df0c0b3fddb36e99790e41",
-          "ui/dropdown-menu/DropdownMenuItem.gx": "c99fc3fc0c5d9ee39e4425ac3ec9ec15161ed64edc501c13d73dd4026dbc03e4",
+          "ui/dropdown-menu/DropdownMenuItem.gx": "a05e02f8b28267b7d9519523ff02a7e8b226367e859d38ee3795934e7469fcec",
           "ui/dropdown-menu/DropdownMenuLabel.fixtures.go": "73c285c97dcef391557a04fe8260f3a52efb2178ff6ea8d134eab8836750d763",
           "ui/dropdown-menu/DropdownMenuLabel.gx": "4d458e0bc7bee2327864c15a7af9c601a3bbbdbc015f0957aedf90b73e3fe396",
           "ui/dropdown-menu/DropdownMenuLink.fixtures.go": "d9d84c6aa20bfffa52252131abf65e2c859ebde5f8fd6b172543a90a7dd9fd90",
-          "ui/dropdown-menu/DropdownMenuLink.gx": "5de5ec0c160895833e19007770b340abd43baab09dc68d7c9c9e9cfeaa209a31",
+          "ui/dropdown-menu/DropdownMenuLink.gx": "04065e0ec6c910c06a43a64517858857576f713f65dd9ac01af19abf0bb7494a",
           "ui/dropdown-menu/DropdownMenuRadioGroup.fixtures.go": "118b36a9acfac745df721ac0cd00a380c003a931464a98f9a1ecc82e0146c53a",
-          "ui/dropdown-menu/DropdownMenuRadioGroup.gx": "614bcc82a4cc7699980c60bf3297f8e82cc73cd7ae45f2a63a57965282ce15ab",
+          "ui/dropdown-menu/DropdownMenuRadioGroup.gx": "f766224b8cafe0a8255b5852ee067793c23bf99eefba64b86fba72c08c09a36f",
           "ui/dropdown-menu/DropdownMenuRadioItem.fixtures.go": "b8413f59241cba2bb013cb08e548efe77b7b002a65d53c2147f2b0579017ccec",
-          "ui/dropdown-menu/DropdownMenuRadioItem.gx": "1e94ff3046366991ba305ea1f1cbf0137bf3c7611a0bccccf26b95103f9cedcb",
+          "ui/dropdown-menu/DropdownMenuRadioItem.gx": "087fb89c9750a73047a9dfb8937b0ef2db4525614ddb8bc5a7e006f3203e4f96",
           "ui/dropdown-menu/DropdownMenuSeparator.fixtures.go": "37638f767f9c0ef1750daee0859a2511a249a94497599bafda84180ce55ed5ec",
           "ui/dropdown-menu/DropdownMenuSeparator.gx": "e4423c55dc33c2b675e88ccae54eba66219167d327c279ff0981af1ef0312da6",
           "ui/dropdown-menu/DropdownMenuShortcut.fixtures.go": "19fec5a72be635903b88a901e6e4ea43f48d30c1813934b91cc7cb518aec61bc",
           "ui/dropdown-menu/DropdownMenuShortcut.gx": "eec25fe37b28fe51636c97b4ba96678ccff36c9bdc21576e211aecd5d799d129",
           "ui/dropdown-menu/DropdownMenuSub.fixtures.go": "458dafc45498a75c1eb509a6c230d4a18eca2c74b509ff43d2bb1d13702c1e15",
-          "ui/dropdown-menu/DropdownMenuSub.gx": "d775c154342f5bbe40bc295daf9d8c6eee30b113a441a541f9bdb77ee38ea2ee",
+          "ui/dropdown-menu/DropdownMenuSub.gx": "27dcdecdced70be4bfd7ea7e0d236668d8dc09bc7b684aa5e51b1edbb7d50d4d",
           "ui/dropdown-menu/DropdownMenuSubContent.fixtures.go": "5c221f5d305ae3d5250901e6457333850a931cec4f0333d869393d91fcb7a26a",
           "ui/dropdown-menu/DropdownMenuSubContent.gx": "77650166918aaeb2536baba8f81cf0be7427fefdccd2751d83c8164eb09e66aa",
           "ui/dropdown-menu/DropdownMenuSubTrigger.fixtures.go": "2bc3148b8bd80735dad02c68b62afd49f8c6291435c64a6ef04d69c21737d5d2",
-          "ui/dropdown-menu/DropdownMenuSubTrigger.gx": "121ec49944e8e62c8ada96b4b355b1b6444a4f89fe66bde348e03e42a0cb0518",
+          "ui/dropdown-menu/DropdownMenuSubTrigger.gx": "b7b312b28e908ffbadd753d4598ab6b748f49be468b762d05eb1709290f92133",
           "ui/dropdown-menu/DropdownMenuTrigger.fixtures.go": "e2f66ecbc3f86f0d54e440a97d8e8aed0d420225575159cdabda116fe26fafdc",
-          "ui/dropdown-menu/DropdownMenuTrigger.gx": "a12dce29004b84a9d231d275aa82202aad601913fbdb571cf8f46d0b9d7a2aa1",
+          "ui/dropdown-menu/DropdownMenuTrigger.gx": "e70855dbc51d853726405f296da081107a7b2c8158bfb7d0b5a2235d2b29db1d",
           "ui/dropdown-menu/styles.go": "67a04596681446568922315018fb19a6040d687b52375ee12570e6703caec6b2"
         }
       },
@@ -339,7 +339,7 @@
           "ui/email/Document.fixtures.go": "27f6bdeb463d59f21fb3e6f90abef070ce789ad38bba88a3e104a30f0177789b",
           "ui/email/Document.gx": "0f8510285799370bf09b90b512130a0b12669e89f284b379814d3a0b8dd1695d",
           "ui/email/Heading.fixtures.go": "73b6860e291762059736bd51b71c544874669d1d02d8ea87f301344499b0f1ab",
-          "ui/email/Heading.gx": "bdd51626c03595eeb8a64adef80a1b0c7d3b466b2ac170366d34a30439899399",
+          "ui/email/Heading.gx": "ba4770e3ae5fce7e20f60f90ec16d33c22f83bdad740132c8a99c8e1da6e51a3",
           "ui/email/Image.fixtures.go": "3ba71102edf0440e7c8cd93ecdbed3d395ddd39ad7f6242172a9975776c783d7",
           "ui/email/Image.gx": "5d207c54de91c5008da38ae9c6362e6ffeeeccce2afc79bd4864142cccea7896",
           "ui/email/Row.fixtures.go": "e71d25df187fa4aa309de9aba2349de2c225743a8e73ac9f06f04c5bb8f554ae",
@@ -452,7 +452,7 @@
           "ui/input-group/InputGroupAddon.fixtures.go": "064d395aaaabc33269472e5e4c58978dbe2617b9decd3058d1b88b15c01e9d6c",
           "ui/input-group/InputGroupAddon.gx": "f0ef3c86ab68fc7307b3afa0cf6b8b3c5fd89661a799bf7e86fd42572cdf0e75",
           "ui/input-group/InputGroupButton.fixtures.go": "5f4ebf6f23688e883755b01be43a02830e88993dbc5b6f4679af2324bfb84237",
-          "ui/input-group/InputGroupButton.gx": "68cc83cc3c69244664187739cb1daab3aab732358dc5f2aaba33f591ad19800e",
+          "ui/input-group/InputGroupButton.gx": "817c1c46b4c262b0136e7ef4e8e74665dbb73cc1ea9d5486c9bed073d2be0f95",
           "ui/input-group/InputGroupInput.fixtures.go": "815f7d1a5572ab043d5499df5ff154b847a3e6642556856cdff990c5e82c4006",
           "ui/input-group/InputGroupInput.gx": "d049d7e97dc00598c78224596cf33fdc0cde8d2a251e9cded0ac5bbc142811a3",
           "ui/input-group/InputGroupText.fixtures.go": "eab6f041ca03a7f9ff5ba7c1fe847efb3d9fbf5893e7eee4a9a4e4ba0062f791",
@@ -475,7 +475,7 @@
         "version": "0.1.0",
         "files": {
           "ui/item/Item.fixtures.go": "32f3bebc46997374883dda9eed37338bd52998f2bea2c84140aa630bafd31ea7",
-          "ui/item/Item.gx": "a28c20bfee3e68b90d1262afc9cc4bf97a5339d5948ff857bf885e5bf4da8de8",
+          "ui/item/Item.gx": "db5bbbfc3a98ddd5065dd313cb92e591e01358008504971fd6ae04ddbce2fabd",
           "ui/item/ItemActions.fixtures.go": "d0eb580d919e3d48532cda177513ebc102beb9756bcd4e54902dcdd247558011",
           "ui/item/ItemActions.gx": "bfe735bfee197f1424c0dde5026755f6b588195a3d4e91eb2b2a6e636e4f5c5f",
           "ui/item/ItemContent.fixtures.go": "6cc56f50dd7b0bb020db4cc35a616d00f32173c1d7b166ad3cf4c99e11504a75",
@@ -525,33 +525,33 @@
         "version": "0.1.0",
         "files": {
           "ui/menubar/Menubar.fixtures.go": "3f02a6567fe60df98a71e3e1b90b7eb332138bab7ea8e88ffeb52330badf5cd0",
-          "ui/menubar/Menubar.gx": "e77afd1ce307fb3684eedec75f1e1362df523a4dd01e41c2ae61d86a24472508",
+          "ui/menubar/Menubar.gx": "796e325dea4b6ca389f755831eadc519ad788145cca202250a5d06b8f44977c4",
           "ui/menubar/MenubarCheckboxItem.fixtures.go": "0e99996f8b7cbad6f8543ce9fc96cab90a4786307800ba0c34cc757372831bdd",
-          "ui/menubar/MenubarCheckboxItem.gx": "ebd9a2ea73dd08b3d32d0ff26960e9a1f19a8ebcb1968a79dc9e6322ae456be9",
+          "ui/menubar/MenubarCheckboxItem.gx": "d1066fea9f261c4e62038391af787a0e1e81a4c8f14f09c9e32a9017d1a3aa34",
           "ui/menubar/MenubarGroup.fixtures.go": "a11f68adba593d11562fb33961f715c51109634efe2a60c9e17c0d038669871a",
-          "ui/menubar/MenubarGroup.gx": "c7e4c40d610db2092245a75e8d7250ac74d9172518bcb83de0effaf7f0a69612",
+          "ui/menubar/MenubarGroup.gx": "b0c440ff144ac65e4a74f97d38fcfc1182f93a5ae5b44ca9e675bb91d72188c0",
           "ui/menubar/MenubarItem.fixtures.go": "3e779981fd8f1293e2426bde2c9d95dab0cab155204ad8a26cde2eca595d39c5",
-          "ui/menubar/MenubarItem.gx": "df165093142261195938ee6c57eb80ed9173875ba0f4d5e7212dd2fed1ec6057",
+          "ui/menubar/MenubarItem.gx": "f64757d52c9d4f3e1e25ceb85f9d92146e834578c2c23d50e11ba877c7185260",
           "ui/menubar/MenubarLabel.fixtures.go": "c7b40d6baf02036a15d2d9807c516360356aba391f934ab2bed6071b427dfcc6",
           "ui/menubar/MenubarLabel.gx": "bc111937709678b8dafccc47f24cbb65659b95f05333e3bbc4e7a28bf03d45d7",
           "ui/menubar/MenubarLink.fixtures.go": "d67178d236ca0d8da159c397633f65045b5867ed1124dd0dc6629168febfa84a",
-          "ui/menubar/MenubarLink.gx": "e7dfd9ba52ea27925e903cfccab0012f34e841eaf9ebaa377e2b1344db17d0fe",
+          "ui/menubar/MenubarLink.gx": "5a1989a172a0b6a57012370076d9d926202830f19ce270ba3c2cabc6d6ebe507",
           "ui/menubar/MenubarMenu.fixtures.go": "38127c680b021dc823694b7de195688427e093cdc908fc732fee69e1f1b571e3",
-          "ui/menubar/MenubarMenu.gx": "06ab6fdb4a17b8c4851be8ad862ba311af230bc7d87b21296f8021193aa56de2",
+          "ui/menubar/MenubarMenu.gx": "a37d17ab9d7900f2cba3827d5b52d741a666951e0b7415fb6064ebd44cb5eee5",
           "ui/menubar/MenubarRadioGroup.fixtures.go": "b8bbb47795f35b6cc51d3afc402298539bdd690140bf633bc21c43fa0c5388b4",
-          "ui/menubar/MenubarRadioGroup.gx": "74bbebfa25d6a610dbbf15bf7d36929bd38c1317b01daaea1f1f0aead99f3593",
+          "ui/menubar/MenubarRadioGroup.gx": "35704569f5b63d4a83890ecec32f553dbdce4133db2b5e755a82260926c108f4",
           "ui/menubar/MenubarRadioItem.fixtures.go": "b9402691a20d767bfc74efbf256182e559ff6978c5aee59327226a4f1e95913e",
-          "ui/menubar/MenubarRadioItem.gx": "f7ac1456f7315c85e96babc3e4862f53f70c36cf7304df4b9474643e5ab98125",
+          "ui/menubar/MenubarRadioItem.gx": "6453220fe5407afa1d91a6eddf70ffcae50cb879212321debb3585d7c606cd31",
           "ui/menubar/MenubarSeparator.fixtures.go": "203fa04533ddf214d48f1a375ce71a71609af0baef213a5607211567ab63d484",
           "ui/menubar/MenubarSeparator.gx": "f0b6f95825c0563555340fc3f2cbbfa6121e77cbf54d9b155ca4374c7476e1d0",
           "ui/menubar/MenubarShortcut.fixtures.go": "0191c66130b68a4742051c664a4f221d064e06c6c42bedefecf847a689f64684",
           "ui/menubar/MenubarShortcut.gx": "fb5da1f74ca74cf3dc9d79b9a8fb10a6ac344ccad1e45940eb208cddd52b8870",
           "ui/menubar/MenubarSub.fixtures.go": "9b0a51f7bf00e63a120790bc66e7f8643bca1a384fb36c392f673ade33179779",
-          "ui/menubar/MenubarSub.gx": "39b38f3b1742a6f18bde323181a82b6b4832675eb90a87b7bf48fd9368458c4c",
+          "ui/menubar/MenubarSub.gx": "c667b6a14febe61b60d03a17cb352b81134f9192ef6b20bff0215f6925362579",
           "ui/menubar/MenubarSubContent.fixtures.go": "63194aeaabf76eaa88db1d26d38b75c24537613f23274ee51fa3ba1a4576a92d",
           "ui/menubar/MenubarSubContent.gx": "29b302438eb27afda7bfa9b763537e4d09454c2dbdb13796afd3ee80e6201bee",
           "ui/menubar/MenubarSubTrigger.fixtures.go": "b2a94bad389edcba2917ae21fde78a3ee88f715d0ff31d57614adeb57f173e7b",
-          "ui/menubar/MenubarSubTrigger.gx": "2347db687152fc7cf1a524b8cc1e0a0cebf2eba073e047ff758a550d9ab0878c",
+          "ui/menubar/MenubarSubTrigger.gx": "a62e08a0b675e8d29abd6876dca2339321df5e9b60a6b2816057efc582ae23cd",
           "ui/menubar/styles.go": "16eb5a031da98ace203cc095b36caefbb357e0ee7b24159c11a30ea066f634b8"
         }
       },
@@ -559,15 +559,15 @@
         "version": "0.1.0",
         "files": {
           "ui/navigation-menu/NavigationMenu.fixtures.go": "7c7fd108b88aa7f808dcf68157fc649cf12dba7a808346e1ae59fe0ffa522b60",
-          "ui/navigation-menu/NavigationMenu.gx": "fd3c821b9bb6049345c8e8cb1c70aa26ab556924602423b58ded3d40dba72801",
+          "ui/navigation-menu/NavigationMenu.gx": "1ba47fba2e7777a5443a1783a005bf339a038baed88ca132ee12bcad1b598fb7",
           "ui/navigation-menu/NavigationMenuContent.fixtures.go": "9ad3aff22d2585472c514fce2d6318ac24a34757a3b79e6e735217f2fd9b772c",
           "ui/navigation-menu/NavigationMenuContent.gx": "43e1d0b94f71bb6c027f49eac311e5bb8e220f76258c1653ca8152ed24806717",
           "ui/navigation-menu/NavigationMenuItem.fixtures.go": "d0e14c2f5ddb0895ee92afe5c54beb74580e6dbed90deac31d977e00b1ad0910",
           "ui/navigation-menu/NavigationMenuItem.gx": "6a311340aad0748e51f51a16ce6b0255c8997cfc4d2cd95fa778b2731b556439",
           "ui/navigation-menu/NavigationMenuLink.fixtures.go": "43bfa54dca8d00e928bc5f3d86b0d556ca590c2481c6a64a9faec5ec00791876",
-          "ui/navigation-menu/NavigationMenuLink.gx": "e98f3eae550f952dacb89ea4811a4a08e19455467998f23e58336044856472fa",
+          "ui/navigation-menu/NavigationMenuLink.gx": "f1585f8b2dd6d9597c25109c9129c2a9282e8869c64995604ce774da290c97a2",
           "ui/navigation-menu/NavigationMenuTrigger.fixtures.go": "bfb3f2ce493728bb65d3e86203ab34cff0c4d23eeed128bed0e62d26a1343c74",
-          "ui/navigation-menu/NavigationMenuTrigger.gx": "206630feee752a1b4083f78d6e191aeee94c2ffabb5b502843bea08655a84405",
+          "ui/navigation-menu/NavigationMenuTrigger.gx": "45e696256adabae5b4d96014d83afa77eefccb3a783b58448da676db30058c07",
           "ui/navigation-menu/styles.go": "a2d36cbeba4c5cafb8e77f503205db53375681a4c42c1dfa7fd3ec072d33ffff"
         }
       },
@@ -577,13 +577,13 @@
           "ui/pagination/Pagination.fixtures.go": "5cd90e543ea18042fb09bc7c1fd32c188f2f64df5413f9c4b7f2bb877901ed2e",
           "ui/pagination/Pagination.gx": "2042a0a064676fdd0151a601d24f4e0fb5a9dad896b72c593887f04e9901c87a",
           "ui/pagination/PaginationContent.fixtures.go": "3be7c0f3f6adfad794dec29a7b84c5e631b25951cb5ca0bf95e6c5fdf0792144",
-          "ui/pagination/PaginationContent.gx": "12a3f96750f74acc176bbc79b319238f781fc4f1ea34eed5114fabdedc48daee",
+          "ui/pagination/PaginationContent.gx": "f9a283829e22178b8be70ffc39e02a8f6aceaea5d38fbd4774f9b707589149ad",
           "ui/pagination/PaginationEllipsis.fixtures.go": "33e9f893cea3d6d28e3a6bf6e61ebc4cb11dfa5df86aefd093137aa9272c4bb4",
           "ui/pagination/PaginationEllipsis.gx": "54513f65e41014935a9214d1ff178392b7885164087bf1f5a6b412993d2f9991",
           "ui/pagination/PaginationItem.fixtures.go": "752ef646b208feabd6aec4362b37fdf1c78fd080415869375874335b5745b375",
           "ui/pagination/PaginationItem.gx": "ea73b849f7b3ceb69fb79114646bfeef562a554aa2b1764933135b24bf420c82",
           "ui/pagination/PaginationLink.fixtures.go": "00d2759e2034138c2bcbad9e783ba3a4fede9c08a19239fbc15e00fad6adbed8",
-          "ui/pagination/PaginationLink.gx": "7dd3f2e345100ae63168398963b39042cf3e3ab7f36cad0a8789c58b1fbefade",
+          "ui/pagination/PaginationLink.gx": "773aa55e31ae3e93e97e30cd1eb6d10746647f188bfd8d8397042f24b0ba2d9c",
           "ui/pagination/PaginationNext.fixtures.go": "32e9a3b478936e49fd3e88a2be44233033779b0ecd4297a261ce1c44ec85b5c5",
           "ui/pagination/PaginationNext.gx": "7f272c253926734fde5b8d146a7c9056e9c234579732811e008d3059811310d7",
           "ui/pagination/PaginationPrevious.fixtures.go": "894a40adfecacbdfbfc950843ecd1de318803ee8f7a20f940c2143ca3afc15f7",
@@ -603,7 +603,7 @@
           "ui/popover/PopoverTitle.fixtures.go": "8e60af512b70f25e45693cb01afc2747af0468c0bc1ba5c518f8cf7c1c34738e",
           "ui/popover/PopoverTitle.gx": "7124316f296f3cb6d656a7c2af527d821a250e7ebd60ba65841c6050464dd124",
           "ui/popover/PopoverTrigger.fixtures.go": "d97dfbddbc13c6f36fabe4db1b1288f5d022a6c2f346f11ea3665d42252df64c",
-          "ui/popover/PopoverTrigger.gx": "103f38ee8c5f646202765e65b389346cda691741b143367472971cce599204b8",
+          "ui/popover/PopoverTrigger.gx": "bab504d467c7181e67b4caea79dc58cce749ff513cbf51aceb702d5629a9e9c1",
           "ui/popover/styles.go": "3afde49bff2ebc47352a3d313a5203fce14fa659960a5589567837ae66b393a4"
         }
       },
@@ -611,7 +611,7 @@
         "version": "0.1.0",
         "files": {
           "ui/progress/Progress.fixtures.go": "3a22ec4936118f3aef9dfb1a318da9bed0bcfd51c39c118a91dadc0fc944dad1",
-          "ui/progress/Progress.gx": "263c2f75c3dbf08f95f5ae1fc1006be8f793c3caa2eaadf550ca8d04c6ab588e",
+          "ui/progress/Progress.gx": "10e221035f5c5ec41971fab1f7a94f317a734ca37e9b35a7a224aeb9d54b7f30",
           "ui/progress/styles.go": "84a18e729042474c10a7ceb78fc91065f6f6569983e3a63e3361e960949e065c"
         }
       },
@@ -622,7 +622,7 @@
           "ui/radio-group/RadioGroup.gx": "2ef92365461e0d5473e01216c1946f4e6de1da93082f1ce2367470bc6b505350",
           "ui/radio-group/RadioGroupItem.fixtures.go": "b4d957dc1d2ec9975ea9d2349d69d1b4d9f02541580f9b356c63a343f1068f44",
           "ui/radio-group/RadioGroupItem.gx": "4368ae9f13cebaa4d525748bedafcceb288f23546461dff60df594e2049e04b2",
-          "ui/radio-group/styles.go": "d738bd3dd78db1799f3412aa2db57373e4a33a93dc64768fa1b9f5b0dd9d8260"
+          "ui/radio-group/styles.go": "bdab608d020303dfde8ad86e7484a5efcf36b8c06d59bf287a0adf2a2b9e356f"
         }
       },
       "resizable": {
@@ -678,7 +678,7 @@
         "version": "0.1.0",
         "files": {
           "ui/sheet/Sheet.fixtures.go": "380bc9251549f14ccad72dd3283b6031eb59849637c4e3ce850a3dcfda74a332",
-          "ui/sheet/Sheet.gx": "17654245b10a367db3538f55a23c4148a444bdc89b84fa7f5470534c2b30ac62",
+          "ui/sheet/Sheet.gx": "397f408dc19fa4ae40685c5fe6ba3f42d0366f29638d536e91976972693c1be8",
           "ui/sheet/styles.go": "aaddf684e48dc24c74f4aee02a6de54979beb0f3f67bf1316dd462482e7dd535"
         }
       },
@@ -694,7 +694,7 @@
           "ui/sidebar/SidebarGroup.fixtures.go": "b2606e0b84c23620ddee04fab74239e64f322b4d77dc4f6d91467596d8289e29",
           "ui/sidebar/SidebarGroup.gx": "ba59efdda171d057910118e7a402ceae3e31d62dac7c96fdeeab07276085c42d",
           "ui/sidebar/SidebarGroupAction.fixtures.go": "480fe82a3ee8cb08a020bd70a7327560a648723850ce0ecb5cee4cfe08f97435",
-          "ui/sidebar/SidebarGroupAction.gx": "f870d046dad8980545db48a344b0e86ab976b3870a49ac1442a30f95e0c4ebff",
+          "ui/sidebar/SidebarGroupAction.gx": "babfcf264824f705ba5e92eeaf6053469f84839c521ff26ab597d97ca11bdda7",
           "ui/sidebar/SidebarGroupContent.fixtures.go": "aceb37865165ed6bd81c54fd7c468528c8f4190c99e5a31354e465dd10f561b6",
           "ui/sidebar/SidebarGroupContent.gx": "6cade408084a47a955dbb85ad7f6153d133e63d718b9c24e96e10a7a12c06f8d",
           "ui/sidebar/SidebarGroupLabel.fixtures.go": "cc9fe6e68790c199b5781c39bea8d73e5e9cdaf98b9db4a18e858b5d0f4bdf60",
@@ -706,21 +706,21 @@
           "ui/sidebar/SidebarInset.fixtures.go": "b98d481a3bf1eb72df355fb7a2c93f2fb914982d670c767bc020bd1269ef5ac7",
           "ui/sidebar/SidebarInset.gx": "e7aa006a9e779ff3cdeb1b65ff4566d70a6c43d2a8788c8ea5a1699945eaa35b",
           "ui/sidebar/SidebarMenu.fixtures.go": "723a97789be5b27f1da68b7aec3135149a60eec1f5f3c22e0d276ab9f8a0f2d6",
-          "ui/sidebar/SidebarMenu.gx": "cdc9dfb2028f2888886cf80d8dafda97ccca4eac3fe3cd604d916a3bb5acdd54",
+          "ui/sidebar/SidebarMenu.gx": "15247cc86493c11b8c26b8c67a46d7d9a941b86c7ec8b6ca6cc3a683f0ac2778",
           "ui/sidebar/SidebarMenuAction.fixtures.go": "2ae31b3e61852a3f0b34fa549043a41ed961015acf39bd99935059301f9723fb",
-          "ui/sidebar/SidebarMenuAction.gx": "d86d7b16fc9b0b4085193115d45b393e2eb25c45c53e309fd551c9d18453f3b8",
+          "ui/sidebar/SidebarMenuAction.gx": "d07e7317c52ee10a60d5b3f6f7c42c115fa83194c58e3142aea4bfab3ab0c4ce",
           "ui/sidebar/SidebarMenuBadge.fixtures.go": "6986f7fa0198db0d523c029a5c500a70aa70b2dc8086c85e565c93ef8f8ab08e",
           "ui/sidebar/SidebarMenuBadge.gx": "fb22893a7deccca603e97a5ef8a2646e887953b32a3b9d2c7aa033092a6fd119",
           "ui/sidebar/SidebarMenuButton.fixtures.go": "ee0f835d47c5c47eb64cc4c07d6f0576781ebb9257738b30f1ae6f72d3bd905d",
-          "ui/sidebar/SidebarMenuButton.gx": "94163f210c4e5945f89ca72c5c2624ae8b073721ad256b91944e214f4d7da4f1",
+          "ui/sidebar/SidebarMenuButton.gx": "490c78c933db8e200c881b25eeec60864c587271979620455338100bc93044fc",
           "ui/sidebar/SidebarMenuItem.fixtures.go": "a09dbf53d03bde775e3cdd309c3b48ffdf349701b6944db9198c6c752a5f6184",
           "ui/sidebar/SidebarMenuItem.gx": "bbba0dc1efd95db8d5069e795ab7d8fe106a7be61e78c9bf45b8bae8cfffd973",
           "ui/sidebar/SidebarMenuSkeleton.fixtures.go": "162af8d18d8899edece1080a4d8d7e1cf98b9e769df5c370b4c89005a995f597",
           "ui/sidebar/SidebarMenuSkeleton.gx": "90cc577b3bc67fc81b93deda5050d49ee8ea8b1cb84f3fd446772790e1014c8f",
           "ui/sidebar/SidebarMenuSub.fixtures.go": "361ba94b57a43b7b201760b1fef35821cce54023a351c51d07f6560d2d48e88c",
-          "ui/sidebar/SidebarMenuSub.gx": "9c9abcd920fa5609b328d3972317a947c6677ea8c6c88b6122f44570f6f97810",
+          "ui/sidebar/SidebarMenuSub.gx": "dd5b5f890dbd72fe0eeda9707b9b03bf627001d8543edd56bec29c8ac60442a6",
           "ui/sidebar/SidebarMenuSubButton.fixtures.go": "7f92170c236f104482d7f78ecbe56afa0686e80d9c8f4878299bd5ec53d9a4eb",
-          "ui/sidebar/SidebarMenuSubButton.gx": "d2458e70555424ddb1410d7ec051dbfff52daa17fd9c54078ac6b854ea47b101",
+          "ui/sidebar/SidebarMenuSubButton.gx": "9d05201c05250c23847ef179cd739bab3de036b03130a7c9cc59bb10dcf96896",
           "ui/sidebar/SidebarMenuSubItem.fixtures.go": "16bcfcc730b2eee0af742ec7d5cae8bcd5b2f3a0248717fcf0d67635d7e64565",
           "ui/sidebar/SidebarMenuSubItem.gx": "0d004bdc44c55db666ecf209d952f6f2208a631ce4e53ef0fe501665970e03c1",
           "ui/sidebar/SidebarSeparator.fixtures.go": "cf5abe3bb50b66e694f241126dead5f6d2060fa9194a207f4971df5f81a34405",
@@ -797,9 +797,9 @@
           "ui/tabs/TabsContent.fixtures.go": "8185e0df8c3ef4ff4160569e2242b314876cde3526aa88377a6e0037ffda05cd",
           "ui/tabs/TabsContent.gx": "a7125f5ff1778b1d5fb84c8b4d35440b9a5b1d05e3c108566d3ed0299fa919b0",
           "ui/tabs/TabsList.fixtures.go": "5f37da22816ba3411ede635aeb91db2ebb0f2cd3af81795e5d2f0c4e40667ca4",
-          "ui/tabs/TabsList.gx": "8572e7a1c001021fc7772de5b1cbdd1e8b2cfd3967f43ddd67082627d3f17cfa",
+          "ui/tabs/TabsList.gx": "b8d170f600f7c388897ece6c5b1297dfd7b54c99416281163c13d193f6006580",
           "ui/tabs/TabsTrigger.fixtures.go": "51db620f92375082fe854662e5515af9d616096bc2e1a5dd24fd18eb9f102218",
-          "ui/tabs/TabsTrigger.gx": "fa3044b9f8e3afc98420810674282ddc64f82dc2a63479cb3269ff56370c7e07",
+          "ui/tabs/TabsTrigger.gx": "2a7a2c32346f56a0ae60dcbb89449e4603601b0ff422f246a8bcbbeb559be0da",
           "ui/tabs/styles.go": "2733b7b0c9eaa4c861807f7d85813a47298274355a4af2453c2cc46ed966d761"
         }
       },
@@ -815,9 +815,9 @@
         "version": "0.3.0",
         "files": {
           "ui/toast/Toast.fixtures.go": "f695058fffab35262551cfa86f6c724f1285bc464a8c4b71a4c2a02630e44a5c",
-          "ui/toast/Toast.gx": "a4b935cded354b3168af7c1370e5d1e43444a7644114c07cf34e06cc2aca62ac",
+          "ui/toast/Toast.gx": "f384c2c00196dea564dd47fc3322d86ed41657cb5ddcae8092f11f444b2b69ce",
           "ui/toast/Toaster.fixtures.go": "3c257115c921375a584cbcad76069c5cffeabb841825423954a21cb491f901ed",
-          "ui/toast/Toaster.gx": "c05a3994b8653a9b1f1eb153ee26c84ec0cdec4a8c3f7a2f14d0c78b1b2b7c2e",
+          "ui/toast/Toaster.gx": "5c2dfd674dbfa904646a52884f5760dbc190dc2369351e8283a2a32b2aef5132",
           "ui/toast/icons.go": "abf93b215f46b555ccb85d8281e41d21abea8f2554044a791eb26468e582dcdb"
         }
       },

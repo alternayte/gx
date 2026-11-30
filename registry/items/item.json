@@ -7,8 +7,8 @@
     {
       "path": "Item.gx",
       "target": "ui/item/Item.gx",
-      "content": "package item\n\nprops {\n  // Variant sets the surface: Default, Outline or Muted.\n  Variant  Variant = Default\n  // Size sets the padding and the gap: Md or Sm.\n  Size     Size = Md\n  // Href is the link target. With a value the root is an a element; empty gives a div.\n  Href     gx.URL = \"\"\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the content of the item.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\nif p.Href != \"\" {\n  \u003ca href={p.Href} data-slot=\"item\" data-variant={p.variant()} data-size={p.size()} class={p.class()} {...p.Attrs}\u003e{p.Children}\u003c/a\u003e\n} else {\n  \u003cdiv data-slot=\"item\" data-variant={p.variant()} data-size={p.size()} class={p.class()} {...p.Attrs}\u003e{p.Children}\u003c/div\u003e\n}\n",
-      "sha256": "a28c20bfee3e68b90d1262afc9cc4bf97a5339d5948ff857bf885e5bf4da8de8"
+      "content": "package item\n\nprops {\n  // gx:fuzz name-from-caller\n  // Variant sets the surface: Default, Outline or Muted.\n  Variant  Variant = Default\n  // Size sets the padding and the gap: Md or Sm.\n  Size     Size = Md\n  // Href is the link target. With a value the root is an a element; empty gives a div.\n  Href     gx.URL = \"\"\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the content of the item.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\nif p.Href != \"\" {\n  \u003ca href={p.Href} data-slot=\"item\" data-variant={p.variant()} data-size={p.size()} class={p.class()} {...p.Attrs}\u003e{p.Children}\u003c/a\u003e\n} else {\n  \u003cdiv data-slot=\"item\" data-variant={p.variant()} data-size={p.size()} class={p.class()} {...p.Attrs}\u003e{p.Children}\u003c/div\u003e\n}\n",
+      "sha256": "db5bbbfc3a98ddd5065dd313cb92e591e01358008504971fd6ae04ddbce2fabd"
     },
     {
       "path": "ItemMedia.gx",

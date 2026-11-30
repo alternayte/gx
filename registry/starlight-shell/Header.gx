@@ -1,6 +1,7 @@
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Site is the site-wide data: the title, the versions and the social links.
   Site Config
 }

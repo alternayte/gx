@@ -21,11 +21,11 @@ func MenubarSub(p MenubarSubProps) gx.Node {
 			return _n
 		}
 	}
-//line MenubarSub.gx:12:1
+//line MenubarSub.gx:13:1
 	return _tMenubarSub0.With(
-//line MenubarSub.gx:12:1
+//line MenubarSub.gx:13:1
 		gx.Open("div", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.Class, Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "role", Value: "none", Kind: gx.AttrText}, gx.Bool("data-gx-sub", true)}, p.Attrs)),
-//line MenubarSub.gx:12:59
+//line MenubarSub.gx:13:59
 		p.Children,
 	)
 }

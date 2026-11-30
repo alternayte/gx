@@ -20,7 +20,7 @@ props {
 <div id={p.Id} data-slot="command" class={gx.Cx(rootClass, p.Class)} {...p.Attrs}>
   <CommandInput list={p.listID()} empty={p.emptyID()} label={p.label()} placeholder={p.placeholder()} classes={inputClasses} load="eager" />
   <div id={p.listID()} role="listbox" aria-label={p.label()} class={listClass}>
-    for gi, g := range p.Groups {
+    for gi, g := range p.groups() {
       <div role="group" aria-labelledby={p.headingID(gi)} data-command-group class={groupClass}>
         <div id={p.headingID(gi)} role="presentation" class={headingClass}>{g.Heading}</div>
         for _, it := range g.Items {

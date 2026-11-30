@@ -1,6 +1,7 @@
 package sidebar
 
 props {
+  // gx:fuzz context-from-caller
   // Class adds classes to the root element.
   Class    string = ""
   // Children is the menu items.

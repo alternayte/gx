@@ -80,10 +80,27 @@ func (f Finding) String() string {
 	return s
 }
 
-// nameRules are the axe rules of an accessible name. They do not run on a
-// component whose props block has "// gx:fuzz name-from-caller": the
-// caller gives the name, and a prop set has no caller.
-var nameRules = []string{"button-name", "link-name", "label", "input-button-name", "select-name", "aria-input-field-name"}
+// nameRules are the axe rules of an accessible name, and empty-heading:
+// the text of a heading is its name. They do not run on a component whose
+// props block has "// gx:fuzz name-from-caller": the caller gives the
+// name, and a prop set has no caller.
+var nameRules = []string{
+	"button-name", "link-name", "label", "input-button-name", "select-name",
+	"aria-input-field-name", "summary-name", "aria-dialog-name",
+	"aria-progressbar-name", "aria-command-name", "aria-toggle-field-name",
+	"aria-tooltip-name", "aria-meter-name", "aria-tab-name",
+	"aria-treeitem-name", "svg-img-alt", "empty-heading",
+}
+
+// contextRules are the axe rules of structure context: an element that
+// needs a given parent or given children. They do not run on a component
+// whose props block has "// gx:fuzz context-from-caller": the component
+// is a part that is valid only inside the structure of its caller, and a
+// prop set renders it alone.
+var contextRules = []string{
+	"list", "listitem", "definition-list", "dlitem",
+	"aria-required-children", "aria-required-parent",
+}
 
 // Result is the outcome of one run.
 type Result struct {
@@ -166,7 +183,10 @@ func Run(ctx context.Context, opt Options) (*Result, error) {
 			// axe measures the final colours.
 			ao := chrome.AuditOptions{ReducedMotion: true}
 			if m.nameFromCaller {
-				ao.DisableRules = nameRules
+				ao.DisableRules = append(ao.DisableRules, nameRules...)
+			}
+			if m.contextFromCaller {
+				ao.DisableRules = append(ao.DisableRules, contextRules...)
 			}
 			audit, err := browser.Audit(ctx, app.Base+"/_gx/fuzz/render?"+rq.Encode(), "#gx-fixture", ao)
 			if err != nil {
@@ -202,6 +222,9 @@ type meta struct {
 	// nameFromCaller is true for a component whose props block has
 	// "// gx:fuzz name-from-caller".
 	nameFromCaller bool
+	// contextFromCaller is true for a component whose props block has
+	// "// gx:fuzz context-from-caller".
+	contextFromCaller bool
 }
 
 // componentMeta returns the meta of each component, by the import path and
@@ -222,7 +245,7 @@ func componentMeta(dir string) (map[string]meta, error) {
 				names[p.Name] = true
 			}
 		}
-		out[c.Package+"\x00"+c.Name] = meta{required: names, nameFromCaller: c.NameFromCaller}
+		out[c.Package+"\x00"+c.Name] = meta{required: names, nameFromCaller: c.NameFromCaller, contextFromCaller: c.ContextFromCaller}
 	}
 	return out, nil
 }

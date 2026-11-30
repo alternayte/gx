@@ -29,11 +29,11 @@ func PaginationLink(p PaginationLinkProps) gx.Node {
 			return _n
 		}
 	}
-//line PaginationLink.gx:21:1
+//line PaginationLink.gx:22:1
 	return _tPaginationLink0.With(
-//line PaginationLink.gx:21:1
+//line PaginationLink.gx:22:1
 		gx.Open("a", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.class(), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "href", Value: string(p.Href), Kind: gx.AttrURL, Active: "page"}, gx.Attr{Key: "data-slot", Value: "pagination-link", Kind: gx.AttrText}}, p.attrs())),
-//line PaginationLink.gx:21:79
+//line PaginationLink.gx:22:79
 		p.Children,
 	)
 }

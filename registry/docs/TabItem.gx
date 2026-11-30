@@ -1,6 +1,7 @@
 package docs
 
 props {
+  // gx:fuzz name-from-caller
   // Label is the text of the tab button. It must be unique inside one tab group.
   Label    string
   // Children is the content of the tab panel.

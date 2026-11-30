@@ -25,11 +25,11 @@ func Progress(p ProgressProps) gx.Node {
 			return _n
 		}
 	}
-//line Progress.gx:16:1
+//line Progress.gx:17:1
 	return _tProgress0.With(
-//line Progress.gx:16:1
+//line Progress.gx:17:1
 		gx.Open("div", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("relative h-2 w-full overflow-hidden rounded-full bg-primary/20", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "role", Value: "progressbar", Kind: gx.AttrText}, gx.Attr{Key: "aria-valuemin", Value: gx.TextValue(0), Kind: gx.AttrText}, gx.Attr{Key: "aria-valuemax", Value: gx.TextValue(p.max()), Kind: gx.AttrText}, gx.Attr{Key: "aria-valuenow", Value: gx.TextValue(p.Value), Kind: gx.AttrText}, gx.Attr{Key: "aria-label", Value: p.Label, Kind: gx.AttrText}}, p.Attrs)),
-//line Progress.gx:17:3
+//line Progress.gx:18:3
 		gx.Open("div", gx.Attrs{gx.Attr{Key: "class", Value: "h-full w-full flex-1 bg-primary transition-all motion-reduce:transition-none", Kind: gx.AttrText}, gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style(gx.Style("transform: translateX(-" + p.offset() + "%)")))), Kind: gx.AttrStyle}}),
 	)
 }

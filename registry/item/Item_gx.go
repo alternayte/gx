@@ -28,25 +28,25 @@ func Item(p ItemProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Item.gx:18:1
+//line Item.gx:19:1
 	if p.Href != "" {
-//line Item.gx:18:18
+//line Item.gx:19:18
 		_b.Add(_tItem0.With(
-//line Item.gx:19:3
+//line Item.gx:20:3
 			gx.Open("a", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.class(), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "href", Value: string(p.Href), Kind: gx.AttrURL, Active: "page"}, gx.Attr{Key: "data-slot", Value: "item", Kind: gx.AttrText}, gx.Attr{Key: "data-variant", Value: p.variant(), Kind: gx.AttrText}, gx.Attr{Key: "data-size", Value: p.size(), Kind: gx.AttrText}}, p.Attrs)),
-//line Item.gx:19:116
+//line Item.gx:20:116
 			p.Children,
 		))
 	} else {
-//line Item.gx:20:9
+//line Item.gx:21:9
 		_b.Add(_tItem1.With(
-//line Item.gx:21:3
+//line Item.gx:22:3
 			gx.Open("div", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.class(), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "data-slot", Value: "item", Kind: gx.AttrText}, gx.Attr{Key: "data-variant", Value: p.variant(), Kind: gx.AttrText}, gx.Attr{Key: "data-size", Value: p.size(), Kind: gx.AttrText}}, p.Attrs)),
-//line Item.gx:21:104
+//line Item.gx:22:104
 			p.Children,
 		))
 	}
-//line Item.gx:22:2
+//line Item.gx:23:2
 	_b.Add(_tItem2)
 	return _b.Node()
 }

@@ -21,13 +21,13 @@ func NotFound(p NotFoundProps) gx.Node {
 			return _n
 		}
 	}
-//line NotFound.gx:12:1
+//line NotFound.gx:13:1
 	return _tNotFound0.With(
-//line NotFound.gx:14:43
+//line NotFound.gx:15:43
 		gx.Text(p.Title),
-//line NotFound.gx:15:41
+//line NotFound.gx:16:41
 		gx.Text(p.Message),
-//line NotFound.gx:16:3
+//line NotFound.gx:17:3
 		gx.Open("a", gx.Attrs{gx.Attr{Key: "class", Value: "mt-6 inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: string(gx.URL(p.Home)), Kind: gx.AttrURL, Active: "page"}}),
 	)
 }

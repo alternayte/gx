@@ -97,25 +97,25 @@ func Sheet(p SheetProps) gx.Node {
 	if p.Children != nil {
 //line Sheet.gx:43:27
 		_b2.Add(_tSheet8.With(
-//line Sheet.gx:44:56
+//line Sheet.gx:45:134
 			p.Children,
 		))
 	}
-//line Sheet.gx:45:6
+//line Sheet.gx:46:6
 	_b2.Add(_tSheet2)
-//line Sheet.gx:46:5
+//line Sheet.gx:47:5
 	if p.Footer != nil {
-//line Sheet.gx:46:25
+//line Sheet.gx:47:25
 		_b2.Add(_tSheet9.With(
-//line Sheet.gx:47:52
+//line Sheet.gx:48:52
 			p.Footer,
 		))
 	}
-//line Sheet.gx:48:6
+//line Sheet.gx:49:6
 	_b2.Add(_tSheet10.With(
-//line Sheet.gx:49:5
+//line Sheet.gx:50:5
 		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-close", true)}),
-//line Sheet.gx:50:7
+//line Sheet.gx:51:7
 		icons.X(icons.XProps{Label: "", Class: "size-4"}),
 	))
 //line Sheet.gx:32:3
@@ -190,7 +190,7 @@ var _tSheet7 = gx.NewTemplate(
 )
 
 var _tSheet8 = gx.NewTemplate(
-	[]string{"\n      <div class=\"flex-1 overflow-y-auto px-4 text-sm\">", "</div>\n    "},
+	[]string{"\n      \n      <div class=\"flex-1 overflow-y-auto px-4 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50\" tabindex=\"0\">", "</div>\n    "},
 	[]int{1},
 	nil,
 	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "div"}},

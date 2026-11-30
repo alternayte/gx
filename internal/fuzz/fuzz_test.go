@@ -133,6 +133,36 @@ props {
 <div><button type="button">{p.Children}</button></div>
 `
 
+// partGx is a list item with a heading and a link, all valid only with a
+// caller: it has both markers. looseGx is the same item with the
+// name-from-caller marker only.
+const partGx = `package part
+
+props {
+  // gx:fuzz name-from-caller
+  // gx:fuzz context-from-caller
+  // Title is the heading of the item.
+  Title string = ""
+  // Children is the text of the link.
+  Children gx.Node
+}
+
+<li><h2>{p.Title}</h2><a href="/x">{p.Children}</a></li>
+`
+
+const looseGx = `package loose
+
+props {
+  // gx:fuzz name-from-caller
+  // Title is the heading of the item.
+  Title string = ""
+  // Children is the text of the link.
+  Children gx.Node
+}
+
+<li><h2>{p.Title}</h2><a href="/x">{p.Children}</a></li>
+`
+
 // faintGx has text with a low contrast, and text whose colour passes
 // only under prefers-reduced-motion: reduce.
 const faintGx = `package faint
@@ -147,11 +177,12 @@ func write(dir, rel, content string) error {
 	return os.WriteFile(filepath.Join(dir, filepath.FromSlash(rel)), []byte(content), 0o644)
 }
 
-// setup makes one app with eight components: Crash panics on an empty
+// setup makes one app with ten components: Crash panics on an empty
 // string, Row has props of several kinds, Bad has an image with no text
 // alternative, Cells has a slot that takes table cells only, Need has a
 // required prop of an interface type, Named and Unnamed are a button with
-// and with no marker, and Faint has text with a low contrast.
+// and with no marker, Faint has text with a low contrast, and Part and
+// Loose are a list item with both markers and with one.
 func setup() error {
 	parent, err := os.MkdirTemp("", "gx-fuzz-test-")
 	if err != nil {
@@ -164,7 +195,7 @@ func setup() error {
 	}); err != nil {
 		return err
 	}
-	for _, name := range []string{"ui/crash/Crash", "ui/row/Row", "ui/bad/Bad", "ui/cells/Cells", "ui/need/Need", "ui/named/Named", "ui/unnamed/Unnamed", "ui/faint/Faint"} {
+	for _, name := range []string{"ui/crash/Crash", "ui/row/Row", "ui/bad/Bad", "ui/cells/Cells", "ui/need/Need", "ui/named/Named", "ui/unnamed/Unnamed", "ui/faint/Faint", "ui/part/Part", "ui/loose/Loose"} {
 		if _, err := scaffold.New(dir, "component", name); err != nil {
 			return err
 		}
@@ -179,12 +210,14 @@ func setup() error {
 		"ui/named/Named.gx":          namedGx,
 		"ui/unnamed/Unnamed.gx":      unnamedGx,
 		"ui/faint/Faint.gx":          faintGx,
+		"ui/part/Part.gx":            partGx,
+		"ui/loose/Loose.gx":          looseGx,
 	} {
 		if err := write(dir, rel, content); err != nil {
 			return err
 		}
 	}
-	for _, rel := range []string{"ui/row/Row.fixtures.go", "ui/bad/Bad.fixtures.go", "ui/need/Need.fixtures.go", "ui/named/Named.fixtures.go", "ui/unnamed/Unnamed.fixtures.go", "ui/faint/Faint.fixtures.go"} {
+	for _, rel := range []string{"ui/row/Row.fixtures.go", "ui/bad/Bad.fixtures.go", "ui/need/Need.fixtures.go", "ui/named/Named.fixtures.go", "ui/unnamed/Unnamed.fixtures.go", "ui/faint/Faint.fixtures.go", "ui/part/Part.fixtures.go", "ui/loose/Loose.fixtures.go"} {
 		if err := os.Remove(filepath.Join(dir, filepath.FromSlash(rel))); err != nil {
 			return err
 		}
@@ -412,5 +445,23 @@ func TestREQ_AI_11_NameFromCaller(t *testing.T) {
 	}
 	if !strings.Contains(string(data), `"selector":".faint","foreground":"#999999","background":"#ffffff","ratio":2.84`) {
 		t.Errorf("Faint: --json does not hold the finding: %s", data)
+	}
+}
+
+// TestREQ_AI_11_ContextFromCaller covers the marker // gx:fuzz
+// context-from-caller and a component with both markers: a list item
+// rendered alone, with an empty heading and an empty link, passes with
+// both markers; with name-from-caller only it reports listitem and no
+// rule of a name.
+func TestREQ_AI_11_ContextFromCaller(t *testing.T) {
+	if res := run(t, fuzz.Options{Component: "Part", Seed: 1, Sets: 1}); res.Components != 1 || len(res.Failures) != 0 {
+		t.Fatalf("Part with both markers: %d components, failures %+v", res.Components, res.Failures)
+	}
+	res := run(t, fuzz.Options{Component: "Loose", Seed: 1, Sets: 1})
+	if len(res.Failures) != 1 || len(res.Failures[0].Findings) != 1 {
+		t.Fatalf("Loose: failures %+v", res.Failures)
+	}
+	if got := res.Failures[0].Findings[0]; got.Rule != "listitem" || got.Selector != "li" {
+		t.Errorf("Loose: finding %+v, want listitem at li", got)
 	}
 }

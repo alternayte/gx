@@ -1,6 +1,7 @@
 package shell
 
 props {
+  // gx:fuzz name-from-caller
   // Nav is the sidebar model: the groups and their items.
   Nav  Nav
   // Path is the site path of the current page.

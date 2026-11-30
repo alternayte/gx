@@ -14,6 +14,8 @@ The island adds the search input. It filters the items by their text and their `
 A button item sends the `command-select` event with its `Value` when the user runs it.
 With no script the page shows the list with no search input, and each link works.
 
+An item with an empty `Label` does not render, and a group with no item that renders does not render.
+
 ## Do
 
 - Give each group a `Heading`.

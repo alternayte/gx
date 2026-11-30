@@ -28,11 +28,11 @@ func NavigationMenuLink(p NavigationMenuLinkProps) gx.Node {
 			return _n
 		}
 	}
-//line NavigationMenuLink.gx:19:1
+//line NavigationMenuLink.gx:20:1
 	return _tNavigationMenuLink0.With(
-//line NavigationMenuLink.gx:19:1
+//line NavigationMenuLink.gx:20:1
 		gx.Open("a", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("flex flex-col gap-1 rounded-sm p-2 text-sm no-underline transition-all outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground", variantClass[p.variant()], activeClass[p.Active], p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "href", Value: string(p.Href), Kind: gx.AttrURL, Active: "page"}, gx.Attr{Key: "aria-current", Value: p.current(), Kind: gx.AttrText}}, p.Attrs)),
-//line NavigationMenuLink.gx:19:473
+//line NavigationMenuLink.gx:20:473
 		p.Children,
 	)
 }

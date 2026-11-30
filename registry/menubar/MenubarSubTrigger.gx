@@ -3,6 +3,7 @@ package menubar
 import "github.com/alternayte/gx/registry/icons"
 
 props {
+  // gx:fuzz name-from-caller
   // Inset adds left padding, so the trigger lines up with the checkbox and radio items.
   Inset    bool = false
   // Disabled turns the trigger off. The arrow keys pass it.

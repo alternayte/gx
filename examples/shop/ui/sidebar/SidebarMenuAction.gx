@@ -1,6 +1,7 @@
 package sidebar
 
 props {
+  // gx:fuzz name-from-caller
   // Label is the accessible name of the button.
   Label       string
   // ShowOnHover hides the action on a wide screen until its item has the pointer or the focus.

@@ -31,25 +31,25 @@ func SidebarMenuButton(p SidebarMenuButtonProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line SidebarMenuButton.gx:21:1
+//line SidebarMenuButton.gx:22:1
 	if p.Href != "" {
-//line SidebarMenuButton.gx:21:18
+//line SidebarMenuButton.gx:22:18
 		_b.Add(_tSidebarMenuButton0.With(
-//line SidebarMenuButton.gx:22:3
+//line SidebarMenuButton.gx:23:3
 			gx.Open("a", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.class(), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "href", Value: string(p.Href), Kind: gx.AttrURL, Active: "page"}, gx.Attr{Key: "data-slot", Value: "sidebar-menu-button", Kind: gx.AttrText}, gx.Attr{Key: "data-sidebar", Value: "menu-button", Kind: gx.AttrText}, gx.Attr{Key: "data-size", Value: p.size(), Kind: gx.AttrText}}, p.attrs())),
-//line SidebarMenuButton.gx:22:133
+//line SidebarMenuButton.gx:23:133
 			p.Children,
 		))
 	} else {
-//line SidebarMenuButton.gx:23:9
+//line SidebarMenuButton.gx:24:9
 		_b.Add(_tSidebarMenuButton1.With(
-//line SidebarMenuButton.gx:24:3
+//line SidebarMenuButton.gx:25:3
 			gx.Open("button", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.class(), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Attr{Key: "data-slot", Value: "sidebar-menu-button", Kind: gx.AttrText}, gx.Attr{Key: "data-sidebar", Value: "menu-button", Kind: gx.AttrText}, gx.Attr{Key: "data-size", Value: p.size(), Kind: gx.AttrText}}, p.buttonAttrs())),
-//line SidebarMenuButton.gx:24:144
+//line SidebarMenuButton.gx:25:144
 			p.Children,
 		))
 	}
-//line SidebarMenuButton.gx:25:2
+//line SidebarMenuButton.gx:26:2
 	_b.Add(_tSidebarMenuButton2)
 	return _b.Node()
 }

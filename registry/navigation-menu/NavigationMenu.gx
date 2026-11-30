@@ -1,6 +1,7 @@
 package navigationmenu
 
 props {
+  // gx:fuzz context-from-caller
   // Label is the accessible name of the nav element. It is not visible.
   Label    string = ""
   // Class adds classes to the root element.

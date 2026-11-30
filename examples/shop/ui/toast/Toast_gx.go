@@ -58,36 +58,40 @@ func Toast(p ToastProps) gx.Node {
 //line Toast.gx:16:3
 		_b2.Node(),
 	))
-//line Toast.gx:22:3
-	if p.Toast.Action.Method != "" {
-//line Toast.gx:22:35
-		_b1.Add(_tToast5.With(
-//line Toast.gx:23:5
-			gx.Open("button", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: "inline-flex h-6 shrink-0 items-center rounded-md bg-primary px-2 text-xs font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50", Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-close", true)}, p.invoke())),
-//line Toast.gx:23:259
-			gx.Text(p.Toast.Action.Label),
-		))
-	} else {
-//line Toast.gx:24:10
-		if p.Toast.Action.Label != "" {
-//line Toast.gx:24:41
+//line Toast.gx:23:3
+	if p.Toast.Action.Label != "" {
+//line Toast.gx:23:34
+		_b1.Add(_tToast5)
+//line Toast.gx:24:5
+		if p.Toast.Action.Method != "" {
+//line Toast.gx:24:37
 			_b1.Add(_tToast6.With(
-//line Toast.gx:25:5
+//line Toast.gx:25:7
+				gx.Open("button", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: "inline-flex h-6 shrink-0 items-center rounded-md bg-primary px-2 text-xs font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50", Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-close", true)}, p.invoke())),
+//line Toast.gx:25:261
+				gx.Text(p.Toast.Action.Label),
+			))
+		} else {
+//line Toast.gx:26:13
+			_b1.Add(_tToast7.With(
+//line Toast.gx:27:7
 				gx.Open("a", gx.Attrs{gx.Attr{Key: "class", Value: "inline-flex h-6 shrink-0 items-center rounded-md bg-primary px-2 text-xs font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: string(p.Toast.Action.URL), Kind: gx.AttrURL, Active: "page"}}),
-//line Toast.gx:25:236
+//line Toast.gx:27:238
 				gx.Text(p.Toast.Action.Label),
 			))
 		}
+//line Toast.gx:28:6
+		_b1.Add(_tToast0)
 	}
-//line Toast.gx:26:4
-	_b1.Add(_tToast7.With(
-//line Toast.gx:27:3
+//line Toast.gx:29:4
+	_b1.Add(_tToast8.With(
+//line Toast.gx:30:3
 		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "-my-0.5 -mr-1 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-close", true), gx.Attr{Key: "aria-label", Value: "Close", Kind: gx.AttrText}}),
-//line Toast.gx:28:5
+//line Toast.gx:31:5
 		gx.Icon(iconX, gx.IconProps{Class: "size-4"}),
 	))
 //line Toast.gx:12:1
-	_b.Add(_tToast8.With(
+	_b.Add(_tToast9.With(
 //line Toast.gx:12:1
 		gx.Open("div", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("flex w-full items-start gap-2 rounded-lg border border-border bg-popover p-4 text-sm text-popover-foreground shadow-lg transition-[opacity,translate] duration-200 ease-out starting:translate-y-2 starting:opacity-0 data-[closing]:pointer-events-none data-[closing]:translate-x-4 data-[closing]:opacity-0 motion-reduce:transition-none", p.Class), Kind: gx.AttrText}}, gx.ToastAttrs(p.Toast), p.Attrs)),
 //line Toast.gx:12:1
@@ -125,34 +129,41 @@ var _tToast3 = gx.NewTemplate(
 )
 
 var _tToast4 = gx.NewTemplate(
-	[]string{"<div class=\"grid min-w-0 flex-1 gap-0.5\">", "</div>\n  "},
+	[]string{"<div class=\"grid min-w-0 flex-1 gap-0.5\">", "</div>\n  \n  "},
 	[]int{1},
 	nil,
 	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "div"}},
 )
 
 var _tToast5 = gx.NewTemplate(
-	[]string{"\n    <button", ">", "</button>\n  "},
-	[]int{0, 1},
-	[]gx.TemplateEl{{Slot: 0, Start: 5, EndStatic: 2, End: 9}},
-	[]gx.TemplateRoot{{El: 0, Slot: -1}},
-)
+	[]string{"\n    "},
+	[]int{},
+	nil,
+	[]gx.TemplateRoot{},
+).With()
 
 var _tToast6 = gx.NewTemplate(
-	[]string{"\n    <a", ">", "</a>\n  "},
+	[]string{"\n      <button", ">", "</button>\n    "},
 	[]int{0, 1},
-	[]gx.TemplateEl{{Slot: 0, Start: 5, EndStatic: 2, End: 4}},
+	[]gx.TemplateEl{{Slot: 0, Start: 7, EndStatic: 2, End: 9}},
 	[]gx.TemplateRoot{{El: 0, Slot: -1}},
 )
 
 var _tToast7 = gx.NewTemplate(
+	[]string{"\n      <a", ">", "</a>\n    "},
+	[]int{0, 1},
+	[]gx.TemplateEl{{Slot: 0, Start: 7, EndStatic: 2, End: 4}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}},
+)
+
+var _tToast8 = gx.NewTemplate(
 	[]string{"\n  <button", ">\n    ", "\n  </button>\n"},
 	[]int{0, 1},
 	[]gx.TemplateEl{{Slot: 0, Start: 3, EndStatic: 2, End: 12}},
 	[]gx.TemplateRoot{{El: 0, Slot: -1}},
 )
 
-var _tToast8 = gx.NewTemplate(
+var _tToast9 = gx.NewTemplate(
 	[]string{"<div", ">", "</div>\n"},
 	[]int{0, 1},
 	[]gx.TemplateEl{{Slot: 0, Start: 0, EndStatic: 2, End: 6}},

@@ -1,6 +1,8 @@
 package shell
 
 props {
+  // gx:fuzz name-from-caller
+  // gx:fuzz context-from-caller
   // Item is the sidebar link. An item with nested items shows as a collapsible list.
   Item NavItem
   // Path is the site path of the current page.

@@ -13,8 +13,8 @@
     {
       "path": "PaginationContent.gx",
       "target": "ui/pagination/PaginationContent.gx",
-      "content": "package pagination\n\nprops {\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the pagination items.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003cul data-slot=\"pagination-content\" class={gx.Cx(\"flex flex-row items-center gap-1\", p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/ul\u003e\n",
-      "sha256": "12a3f96750f74acc176bbc79b319238f781fc4f1ea34eed5114fabdedc48daee"
+      "content": "package pagination\n\nprops {\n  // gx:fuzz context-from-caller\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the pagination items.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003cul data-slot=\"pagination-content\" class={gx.Cx(\"flex flex-row items-center gap-1\", p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/ul\u003e\n",
+      "sha256": "f9a283829e22178b8be70ffc39e02a8f6aceaea5d38fbd4774f9b707589149ad"
     },
     {
       "path": "PaginationItem.gx",
@@ -25,8 +25,8 @@
     {
       "path": "PaginationLink.gx",
       "target": "ui/pagination/PaginationLink.gx",
-      "content": "package pagination\n\nimport \"github.com/alternayte/gx/registry/button\"\n\nprops {\n  // Href is the URL of the page.\n  Href     gx.URL\n  // Active marks the link of the current page. It sets aria-current and the outline style.\n  Active   bool = false\n  // Size sets the height and padding with a button size. The default is button.Icon, a square\n  // link.\n  Size     button.Size = button.Icon\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the link label, for example the page number.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003ca href={p.Href} data-slot=\"pagination-link\" class={p.class()} {...p.attrs()}\u003e{p.Children}\u003c/a\u003e\n",
-      "sha256": "cfd2596cadc10020660623eb4eab46577b4cb9858c69754b4a14f2a751eb22fd"
+      "content": "package pagination\n\nimport \"github.com/alternayte/gx/registry/button\"\n\nprops {\n  // gx:fuzz name-from-caller\n  // Href is the URL of the page.\n  Href     gx.URL\n  // Active marks the link of the current page. It sets aria-current and the outline style.\n  Active   bool = false\n  // Size sets the height and padding with a button size. The default is button.Icon, a square\n  // link.\n  Size     button.Size = button.Icon\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the link label, for example the page number.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003ca href={p.Href} data-slot=\"pagination-link\" class={p.class()} {...p.attrs()}\u003e{p.Children}\u003c/a\u003e\n",
+      "sha256": "8083053a35f0010ca245f41b01a2ce631fb0de3d34de7f654643d688c634093e"
     },
     {
       "path": "PaginationPrevious.gx",

@@ -22,56 +22,56 @@ func SidebarGroup(p SidebarGroupProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line SidebarGroup.gx:12:1
+//line SidebarGroup.gx:13:1
 	var _b1 gx.Builder
-//line SidebarGroup.gx:12:62
+//line SidebarGroup.gx:13:62
 	_b1.Add(_tSidebarGroup0)
-//line SidebarGroup.gx:13:3
+//line SidebarGroup.gx:14:3
 	var _b2 gx.Builder
-//line SidebarGroup.gx:13:151
+//line SidebarGroup.gx:14:151
 	_b2.Add(_tSidebarGroup1.With(
-//line SidebarGroup.gx:14:5
+//line SidebarGroup.gx:15:5
 		gx.Text(p.Group.Label),
 	))
-//line SidebarGroup.gx:15:5
+//line SidebarGroup.gx:16:5
 	if p.Group.Badge != "" {
-//line SidebarGroup.gx:15:29
+//line SidebarGroup.gx:16:29
 		_b2.Add(_tSidebarGroup2.With(
-//line SidebarGroup.gx:16:87
+//line SidebarGroup.gx:17:87
 			gx.Text(p.Group.Badge),
 		))
 	}
-//line SidebarGroup.gx:17:6
+//line SidebarGroup.gx:18:6
 	_b2.Add(_tSidebarGroup0)
-//line SidebarGroup.gx:13:3
+//line SidebarGroup.gx:14:3
 	_b1.Add(_tSidebarGroup3.With(
-//line SidebarGroup.gx:13:3
+//line SidebarGroup.gx:14:3
 		_b2.Node(),
 	))
-//line SidebarGroup.gx:19:3
+//line SidebarGroup.gx:20:3
 	var _b3 gx.Builder
-//line SidebarGroup.gx:19:46
+//line SidebarGroup.gx:20:46
 	_b3.Add(_tSidebarGroup4)
-//line SidebarGroup.gx:20:5
+//line SidebarGroup.gx:21:5
 	for _, it := range p.Group.Items {
-//line SidebarGroup.gx:20:39
+//line SidebarGroup.gx:21:39
 		_b3.Add(_tSidebarGroup5.With(
-//line SidebarGroup.gx:21:7
+//line SidebarGroup.gx:22:7
 			SidebarItem(SidebarItemProps{Item: it, Path: p.Path}),
 		))
 	}
-//line SidebarGroup.gx:22:6
+//line SidebarGroup.gx:23:6
 	_b3.Add(_tSidebarGroup0)
-//line SidebarGroup.gx:19:3
+//line SidebarGroup.gx:20:3
 	_b1.Add(_tSidebarGroup6.With(
-//line SidebarGroup.gx:19:3
+//line SidebarGroup.gx:20:3
 		_b3.Node(),
 	))
-//line SidebarGroup.gx:12:1
+//line SidebarGroup.gx:13:1
 	_b.Add(_tSidebarGroup7.With(
-//line SidebarGroup.gx:12:1
+//line SidebarGroup.gx:13:1
 		gx.Open("details", gx.Attrs{gx.Attr{Key: "class", Value: "gx-nav-group mb-4", Kind: gx.AttrText}, gx.Bool("open", !p.Group.Collapsed)}),
-//line SidebarGroup.gx:12:1
+//line SidebarGroup.gx:13:1
 		_b1.Node(),
 	))
 	return _b.Node()

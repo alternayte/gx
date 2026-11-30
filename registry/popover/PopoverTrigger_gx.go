@@ -30,9 +30,9 @@ func PopoverTrigger(p PopoverTriggerProps) gx.Node {
 			return _n
 		}
 	}
-//line PopoverTrigger.gx:22:1
+//line PopoverTrigger.gx:23:1
 	return _tPopoverTrigger0.With(
-//line PopoverTrigger.gx:22:1
+//line PopoverTrigger.gx:23:1
 		button.Button(button.ButtonProps{Variant: p.variant(), Size: p.Size, Type: "button", Class: p.Class, Children: p.Children, Attrs: p.attrs()}),
 	)
 }

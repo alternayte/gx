@@ -23,11 +23,11 @@ func MenubarGroup(p MenubarGroupProps) gx.Node {
 			return _n
 		}
 	}
-//line MenubarGroup.gx:14:1
+//line MenubarGroup.gx:15:1
 	return _tMenubarGroup0.With(
-//line MenubarGroup.gx:14:1
+//line MenubarGroup.gx:15:1
 		gx.Open("div", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.Class, Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "role", Value: "group", Kind: gx.AttrText}, gx.Attr{Key: "aria-label", Value: p.Label, Kind: gx.AttrText}}, p.Attrs)),
-//line MenubarGroup.gx:14:69
+//line MenubarGroup.gx:15:69
 		p.Children,
 	)
 }

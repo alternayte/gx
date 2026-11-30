@@ -23,11 +23,11 @@ func DropdownMenuRadioGroup(p DropdownMenuRadioGroupProps) gx.Node {
 			return _n
 		}
 	}
-//line DropdownMenuRadioGroup.gx:14:1
+//line DropdownMenuRadioGroup.gx:15:1
 	return _tDropdownMenuRadioGroup0.With(
-//line DropdownMenuRadioGroup.gx:14:1
+//line DropdownMenuRadioGroup.gx:15:1
 		gx.Open("div", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.Class, Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "role", Value: "group", Kind: gx.AttrText}, gx.Attr{Key: "aria-label", Value: p.Label, Kind: gx.AttrText}}, p.Attrs)),
-//line DropdownMenuRadioGroup.gx:14:69
+//line DropdownMenuRadioGroup.gx:15:69
 		p.Children,
 	)
 }

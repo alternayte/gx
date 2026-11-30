@@ -37,8 +37,8 @@
     {
       "path": "Heading.gx",
       "target": "ui/email/Heading.gx",
-      "content": "package email\n\nprops {\n  // Level is the level of the heading: 1, 2 or 3.\n  Level    int = 1\n  // Align is the horizontal position of the heading: Left, Center or Right.\n  Align    Align = Left\n  // Children is the text of the heading.\n  Children gx.Node\n}\n\nswitch p.level() {\ncase 2:\n  \u003ch2 style={p.style()}\u003e{p.Children}\u003c/h2\u003e\ncase 3:\n  \u003ch3 style={p.style()}\u003e{p.Children}\u003c/h3\u003e\ndefault:\n  \u003ch1 style={p.style()}\u003e{p.Children}\u003c/h1\u003e\n}\n",
-      "sha256": "bdd51626c03595eeb8a64adef80a1b0c7d3b466b2ac170366d34a30439899399"
+      "content": "package email\n\nprops {\n  // gx:fuzz name-from-caller\n  // Level is the level of the heading: 1, 2 or 3.\n  Level    int = 1\n  // Align is the horizontal position of the heading: Left, Center or Right.\n  Align    Align = Left\n  // Children is the text of the heading.\n  Children gx.Node\n}\n\nswitch p.level() {\n  case 2:\n    \u003ch2 style={p.style()}\u003e{p.Children}\u003c/h2\u003e\n  case 3:\n    \u003ch3 style={p.style()}\u003e{p.Children}\u003c/h3\u003e\n  default:\n    \u003ch1 style={p.style()}\u003e{p.Children}\u003c/h1\u003e\n}\n",
+      "sha256": "ba4770e3ae5fce7e20f60f90ec16d33c22f83bdad740132c8a99c8e1da6e51a3"
     },
     {
       "path": "Button.gx",

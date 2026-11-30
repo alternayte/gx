@@ -22,34 +22,34 @@ func Heading(p HeadingProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Heading.gx:12:1
+//line Heading.gx:13:1
 	switch p.level() {
 	case 2:
-//line Heading.gx:13:8
+//line Heading.gx:14:8
 		_b.Add(_tHeading0.With(
-//line Heading.gx:14:3
+//line Heading.gx:15:3
 			gx.Open("h2", gx.Attrs{gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style(p.style()))), Kind: gx.AttrStyle}}),
-//line Heading.gx:14:25
+//line Heading.gx:15:25
 			p.Children,
 		))
 	case 3:
-//line Heading.gx:15:8
+//line Heading.gx:16:8
 		_b.Add(_tHeading1.With(
-//line Heading.gx:16:3
+//line Heading.gx:17:3
 			gx.Open("h3", gx.Attrs{gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style(p.style()))), Kind: gx.AttrStyle}}),
-//line Heading.gx:16:25
+//line Heading.gx:17:25
 			p.Children,
 		))
 	default:
-//line Heading.gx:17:9
+//line Heading.gx:18:9
 		_b.Add(_tHeading2.With(
-//line Heading.gx:18:3
+//line Heading.gx:19:3
 			gx.Open("h1", gx.Attrs{gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style(p.style()))), Kind: gx.AttrStyle}}),
-//line Heading.gx:18:25
+//line Heading.gx:19:25
 			p.Children,
 		))
 	}
-//line Heading.gx:19:2
+//line Heading.gx:20:2
 	_b.Add(_tHeading3)
 	return _b.Node()
 }

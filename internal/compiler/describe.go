@@ -44,6 +44,11 @@ type ComponentModel struct {
 	// comes from the caller, and gx fuzz does not run the axe rules of an
 	// accessible name on it.
 	NameFromCaller bool `json:"nameFromCaller,omitempty"`
+	// ContextFromCaller is true when the props block has the line
+	// "// gx:fuzz context-from-caller": the component is valid only inside
+	// the structure of its caller, and gx fuzz does not run the axe rules
+	// of structure context on it.
+	ContextFromCaller bool `json:"contextFromCaller,omitempty"`
 }
 
 // PropModel is one prop of a component.
@@ -362,7 +367,8 @@ func describeComponent(name, pkgPath, file string, f *File, scoped bool, fixture
 		Fragments: []FragmentModel{},
 		Fixtures:  append([]string{}, fixtureKeys...),
 
-		NameFromCaller: f.FuzzNameFromCaller,
+		NameFromCaller:    f.FuzzNameFromCaller,
+		ContextFromCaller: f.FuzzContextFromCaller,
 	}
 	for _, p := range f.Props {
 		c.Props = append(c.Props, PropModel{Name: p.Name, Type: p.Type, Required: !p.HasDefault, Default: p.Default, Doc: p.Doc})

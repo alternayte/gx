@@ -27,109 +27,109 @@ func Shell(p ShellProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Shell.gx:17:1
+//line Shell.gx:18:1
 	_b.Add(_tShell0.With(
-//line Shell.gx:17:1
+//line Shell.gx:18:1
 		gx.Head(gx.HeadProps{Title: "", Meta: nil, Links: nil, Lang: "", HtmlClass: RootClass(p.Page), BodyClass: ""}),
 	))
-//line Shell.gx:19:1
+//line Shell.gx:20:1
 	var _b1 gx.Builder
-//line Shell.gx:19:22
+//line Shell.gx:20:22
 	_b1.Add(_tShell1.With(
-//line Shell.gx:20:3
+//line Shell.gx:21:3
 		Header(HeaderProps{Site: p.Site}),
 	))
-//line Shell.gx:21:3
+//line Shell.gx:22:3
 	if !p.Page.Splash {
-//line Shell.gx:21:22
+//line Shell.gx:22:22
 		_b1.Add(_tShell2.With(
-//line Shell.gx:22:5
+//line Shell.gx:23:5
 			Sidebar(SidebarProps{Site: p.Site, Nav: p.Nav, Path: p.Page.Path}),
 		))
 	}
-//line Shell.gx:23:4
+//line Shell.gx:24:4
 	_b1.Add(_tShell3)
-//line Shell.gx:24:3
+//line Shell.gx:25:3
 	var _b2 gx.Builder
-//line Shell.gx:24:30
+//line Shell.gx:25:30
 	_b2.Add(_tShell4)
-//line Shell.gx:25:5
+//line Shell.gx:26:5
 	var _b3 gx.Builder
-//line Shell.gx:25:32
+//line Shell.gx:26:32
 	_b3.Add(_tShell5)
-//line Shell.gx:26:7
+//line Shell.gx:27:7
 	if len(p.Page.ShownTOC()) > 0 || !p.Page.Splash {
-//line Shell.gx:26:56
+//line Shell.gx:27:56
 		_b3.Add(_tShell6.With(
-//line Shell.gx:29:13
+//line Shell.gx:30:13
 			MobileToc(MobileTocProps{Headings: p.Page.ShownTOC()}),
-//line Shell.gx:32:17
+//line Shell.gx:33:17
 			Toc(TocProps{Headings: p.Page.ShownTOC()}),
 		))
 	}
-//line Shell.gx:37:8
+//line Shell.gx:38:8
 	_b3.Add(_tShell5)
-//line Shell.gx:38:7
+//line Shell.gx:39:7
 	var _b4 gx.Builder
-//line Shell.gx:38:33
+//line Shell.gx:39:33
 	_b4.Add(_tShell7)
-//line Shell.gx:39:9
+//line Shell.gx:40:9
 	var _b5 gx.Builder
-//line Shell.gx:39:50
+//line Shell.gx:40:50
 	_b5.Add(_tShell8)
-//line Shell.gx:40:11
+//line Shell.gx:41:11
 	if p.Hero != nil {
-//line Shell.gx:40:29
+//line Shell.gx:41:29
 		_b5.Add(_tShell9.With(
-//line Shell.gx:43:17
+//line Shell.gx:44:17
 			p.Hero,
-//line Shell.gx:44:61
+//line Shell.gx:45:61
 			p.Children,
-//line Shell.gx:45:17
+//line Shell.gx:46:17
 			PageFooter(PageFooterProps{Site: p.Site, Page: p.Page}),
 		))
 	} else {
-//line Shell.gx:48:19
+//line Shell.gx:49:19
 		_b5.Add(_tShell10.With(
-//line Shell.gx:51:17
+//line Shell.gx:52:17
 			gx.Open("h1", gx.Attrs{gx.Attr{Key: "class", Value: "sl-page-title", Kind: gx.AttrText}, gx.Attr{Key: "id", Value: "_top", Kind: gx.AttrText}}),
-//line Shell.gx:51:53
+//line Shell.gx:52:53
 			gx.Text(p.Page.Title),
-//line Shell.gx:56:61
+//line Shell.gx:57:61
 			p.Children,
-//line Shell.gx:57:17
+//line Shell.gx:58:17
 			PageFooter(PageFooterProps{Site: p.Site, Page: p.Page}),
 		))
 	}
-//line Shell.gx:60:12
+//line Shell.gx:61:12
 	_b5.Add(_tShell7)
-//line Shell.gx:39:9
+//line Shell.gx:40:9
 	_b4.Add(_tShell11.With(
-//line Shell.gx:39:9
+//line Shell.gx:40:9
 		gx.Open("main", gx.Attrs{gx.Attr{Key: "class", Value: "sl-main", Kind: gx.AttrText}, gx.Bool("data-pagefind-body", true)}),
-//line Shell.gx:39:9
+//line Shell.gx:40:9
 		_b5.Node(),
 	))
-//line Shell.gx:38:7
+//line Shell.gx:39:7
 	_b3.Add(_tShell12.With(
-//line Shell.gx:38:7
+//line Shell.gx:39:7
 		_b4.Node(),
 	))
-//line Shell.gx:25:5
+//line Shell.gx:26:5
 	_b2.Add(_tShell13.With(
-//line Shell.gx:25:5
+//line Shell.gx:26:5
 		_b3.Node(),
 	))
-//line Shell.gx:24:3
+//line Shell.gx:25:3
 	_b1.Add(_tShell14.With(
-//line Shell.gx:24:3
+//line Shell.gx:25:3
 		_b2.Node(),
 	))
-//line Shell.gx:19:1
+//line Shell.gx:20:1
 	_b.Add(_tShell15.With(
-//line Shell.gx:19:1
+//line Shell.gx:20:1
 		_b1.Node(),
-//line Shell.gx:66:1
+//line Shell.gx:67:1
 		SearchDialog(SearchDialogProps{}),
 	))
 	return _b.Node()

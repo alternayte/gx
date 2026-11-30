@@ -304,6 +304,7 @@ var FileTreeItemRowFixtures = gx.Fixtures[FileTreeItemRowProps]{
 package docs
 
 props {
+  // gx:fuzz context-from-caller
   // Item is the file or directory of the row. Its children show as a nested list.
   Item FileTreeItem
 }
@@ -344,6 +345,7 @@ var HeroFixtures = gx.Fixtures[HeroProps]{
 package docs
 
 props {
+  // gx:fuzz name-from-caller
   // Title is the heading of the hero.
   Title    string
   // Tagline is the text below the title. Empty omits it.
@@ -436,6 +438,7 @@ var LinkButtonFixtures = gx.Fixtures[LinkButtonProps]{
 package docs
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the link target.
   Href     gx.URL
   // Variant sets the visual style: ButtonPrimary, ButtonSecondary, ButtonOutline,
@@ -467,6 +470,7 @@ var LinkCardFixtures = gx.Fixtures[LinkCardProps]{
 package docs
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the link target.
   Href        gx.URL
   // Title is the heading of the card.
@@ -527,6 +531,7 @@ var TabItemFixtures = gx.Fixtures[TabItemProps]{
 package docs
 
 props {
+  // gx:fuzz name-from-caller
   // Label is the text of the tab button. It must be unique inside one tab group.
   Label    string
   // Children is the content of the tab panel.

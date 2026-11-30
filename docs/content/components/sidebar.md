@@ -273,6 +273,7 @@ props {
 package sidebar
 
 props {
+  // gx:fuzz name-from-caller
   // Label is the accessible name of the button.
   Label    string
   // Class adds classes to the root element.
@@ -305,6 +306,7 @@ props {
 package sidebar
 
 props {
+  // gx:fuzz context-from-caller
   // Class adds classes to the root element.
   Class    string = ""
   // Children is the menu items.
@@ -335,6 +337,7 @@ props {
 package sidebar
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the URL of the link. An empty value renders a button in place of a link.
   Href     gx.URL = ""
   // Active marks the button of the current page.
@@ -363,6 +366,7 @@ if p.Href != "" {
 package sidebar
 
 props {
+  // gx:fuzz name-from-caller
   // Label is the accessible name of the button.
   Label       string
   // ShowOnHover hides the action on a wide screen until its item has the pointer or the focus.
@@ -419,6 +423,7 @@ props {
 package sidebar
 
 props {
+  // gx:fuzz context-from-caller
   // Class adds classes to the root element.
   Class    string = ""
   // Children is the sub menu items.
@@ -449,6 +454,7 @@ props {
 package sidebar
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the URL of the link.
   Href     gx.URL
   // Active marks the link of the current page. It sets aria-current and the active style.

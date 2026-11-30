@@ -27,66 +27,66 @@ func DataTablePage(p DataTablePageProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line DataTablePage.gx:19:1
+//line DataTablePage.gx:20:1
 	var _b1 gx.Builder
-//line DataTablePage.gx:19:59
+//line DataTablePage.gx:20:59
 	_b1.Add(_tDataTablePage0)
-//line DataTablePage.gx:20:3
+//line DataTablePage.gx:21:3
 	var _b2 gx.Builder
-//line DataTablePage.gx:20:63
+//line DataTablePage.gx:21:63
 	_b2.Add(_tDataTablePage1)
-//line DataTablePage.gx:21:5
+//line DataTablePage.gx:22:5
 	var _b3 gx.Builder
-//line DataTablePage.gx:21:38
+//line DataTablePage.gx:22:38
 	_b3.Add(_tDataTablePage2.With(
-//line DataTablePage.gx:22:41
+//line DataTablePage.gx:23:41
 		gx.Text(p.Title),
 	))
-//line DataTablePage.gx:23:7
+//line DataTablePage.gx:24:7
 	if p.Description != "" {
-//line DataTablePage.gx:23:31
+//line DataTablePage.gx:24:31
 		_b3.Add(_tDataTablePage3.With(
-//line DataTablePage.gx:24:50
+//line DataTablePage.gx:25:50
 			gx.Text(p.Description),
 		))
 	}
-//line DataTablePage.gx:25:8
+//line DataTablePage.gx:26:8
 	_b3.Add(_tDataTablePage1)
-//line DataTablePage.gx:21:5
+//line DataTablePage.gx:22:5
 	_b2.Add(_tDataTablePage4.With(
-//line DataTablePage.gx:21:5
+//line DataTablePage.gx:22:5
 		_b3.Node(),
 	))
-//line DataTablePage.gx:27:5
+//line DataTablePage.gx:28:5
 	if p.Filter != nil {
-//line DataTablePage.gx:27:25
+//line DataTablePage.gx:28:25
 		_b2.Add(_tDataTablePage5.With(
-//line DataTablePage.gx:29:9
+//line DataTablePage.gx:30:9
 			p.Filter,
 		))
 	}
-//line DataTablePage.gx:31:6
+//line DataTablePage.gx:32:6
 	_b2.Add(_tDataTablePage0)
-//line DataTablePage.gx:20:3
+//line DataTablePage.gx:21:3
 	_b1.Add(_tDataTablePage6.With(
-//line DataTablePage.gx:20:3
+//line DataTablePage.gx:21:3
 		_b2.Node(),
-//line DataTablePage.gx:33:3
+//line DataTablePage.gx:34:3
 		card.Card(card.CardProps{Title: "", Description: "", Action: nil, Footer: nil, Class: "", Children: p.Table, Attrs: nil}),
 	))
-//line DataTablePage.gx:36:3
+//line DataTablePage.gx:37:3
 	if p.Pagination != nil {
-//line DataTablePage.gx:36:27
+//line DataTablePage.gx:37:27
 		_b1.Add(_tDataTablePage7.With(
-//line DataTablePage.gx:37:38
+//line DataTablePage.gx:38:38
 			p.Pagination,
 		))
 	}
-//line DataTablePage.gx:38:4
+//line DataTablePage.gx:39:4
 	_b1.Add(_tDataTablePage8)
-//line DataTablePage.gx:19:1
+//line DataTablePage.gx:20:1
 	_b.Add(_tDataTablePage9.With(
-//line DataTablePage.gx:19:1
+//line DataTablePage.gx:20:1
 		_b1.Node(),
 	))
 	return _b.Node()

@@ -21,11 +21,11 @@ func BreadcrumbPage(p BreadcrumbPageProps) gx.Node {
 			return _n
 		}
 	}
-//line BreadcrumbPage.gx:12:1
+//line BreadcrumbPage.gx:13:1
 	return _tBreadcrumbPage0.With(
-//line BreadcrumbPage.gx:12:1
+//line BreadcrumbPage.gx:13:1
 		gx.Open("span", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("font-normal text-foreground", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "data-slot", Value: "breadcrumb-page", Kind: gx.AttrText}, gx.Attr{Key: "role", Value: "link", Kind: gx.AttrText}, gx.Attr{Key: "aria-disabled", Value: "true", Kind: gx.AttrText}, gx.Attr{Key: "aria-current", Value: "page", Kind: gx.AttrText}}, p.Attrs)),
-//line BreadcrumbPage.gx:12:155
+//line BreadcrumbPage.gx:13:155
 		p.Children,
 	)
 }

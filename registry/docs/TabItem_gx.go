@@ -21,17 +21,17 @@ func TabItem(p TabItemProps) gx.Node {
 			return _n
 		}
 	}
-//line TabItem.gx:12:1
+//line TabItem.gx:13:1
 	return _tTabItem0.With(
-//line TabItem.gx:12:1
+//line TabItem.gx:13:1
 		gx.Open("div", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: "gx-tab", Kind: gx.AttrText}}, gx.Attrs{gx.Bool("data-gx-tab-item", true)}, p.Attrs)),
-//line TabItem.gx:13:3
-		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "gx-tab-button -mb-px border-b-2 border-transparent px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground data-[selected=true]:border-foreground data-[selected=true]:text-foreground", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Attr{Key: "data-gx-tab", Value: p.Label, Kind: gx.AttrText}, gx.Attr{Key: "aria-expanded", Value: "false", Kind: gx.AttrText}}),
-//line TabItem.gx:13:280
-		gx.Text(p.Label),
 //line TabItem.gx:14:3
+		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "gx-tab-button -mb-px border-b-2 border-transparent px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground data-[selected=true]:border-foreground data-[selected=true]:text-foreground", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Attr{Key: "data-gx-tab", Value: p.Label, Kind: gx.AttrText}, gx.Attr{Key: "aria-expanded", Value: "false", Kind: gx.AttrText}}),
+//line TabItem.gx:14:280
+		gx.Text(p.Label),
+//line TabItem.gx:15:3
 		gx.Open("div", gx.Attrs{gx.Attr{Key: "class", Value: "gx-tab-panel pt-4", Kind: gx.AttrText}, gx.Bool("data-gx-tab-panel", true)}),
-//line TabItem.gx:14:52
+//line TabItem.gx:15:52
 		p.Children,
 	)
 }

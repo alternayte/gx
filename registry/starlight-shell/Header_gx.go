@@ -17,19 +17,19 @@ func Header(p HeaderProps) gx.Node {
 			return _n
 		}
 	}
-//line Header.gx:8:1
+//line Header.gx:9:1
 	return _tHeader0.With(
-//line Header.gx:11:7
+//line Header.gx:12:7
 		SiteTitle(SiteTitleProps{Site: p.Site}),
-//line Header.gx:14:7
+//line Header.gx:15:7
 		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "sl-search-button", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-search-open", true), gx.Attr{Key: "aria-label", Value: "Search", Kind: gx.AttrText}, gx.Attr{Key: "aria-keyshortcuts", Value: "Control+K", Kind: gx.AttrText}, gx.Attr{Key: "aria-haspopup", Value: "dialog", Kind: gx.AttrText}}),
-//line Header.gx:15:9
+//line Header.gx:16:9
 		icon("magnifier", ""),
-//line Header.gx:17:14
+//line Header.gx:18:14
 		gx.Open("kbd", gx.Attrs{gx.Bool("data-gx-mod-key", true)}),
-//line Header.gx:21:7
-		SocialIcons(SocialIconsProps{Links: p.Site.Links}),
 //line Header.gx:22:7
+		SocialIcons(SocialIconsProps{Links: p.Site.Links}),
+//line Header.gx:23:7
 		ThemeSelect(ThemeSelectProps{}),
 	)
 }

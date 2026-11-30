@@ -13,8 +13,8 @@
     {
       "path": "BreadcrumbList.gx",
       "target": "ui/breadcrumb/BreadcrumbList.gx",
-      "content": "package breadcrumb\n\nprops {\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the content of the list: the items and the separators between them.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003col data-slot=\"breadcrumb-list\" class={gx.Cx(\"flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground sm:gap-2.5\", p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/ol\u003e\n",
-      "sha256": "544d5e163f8476ee8f3f80682c72689286aa130c5bd64bae11fdaa82a218711f"
+      "content": "package breadcrumb\n\nprops {\n  // gx:fuzz context-from-caller\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the content of the list: the items and the separators between them.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003col data-slot=\"breadcrumb-list\" class={gx.Cx(\"flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground sm:gap-2.5\", p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/ol\u003e\n",
+      "sha256": "01ace372a0e078f3a16772811376586be012a177ca3997261f75ae5aa1ccc8ad"
     },
     {
       "path": "BreadcrumbItem.gx",
@@ -25,14 +25,14 @@
     {
       "path": "BreadcrumbLink.gx",
       "target": "ui/breadcrumb/BreadcrumbLink.gx",
-      "content": "package breadcrumb\n\nprops {\n  // Href is the URL of the link.\n  Href     gx.URL\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the link label.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003ca href={p.Href} data-slot=\"breadcrumb-link\" class={gx.Cx(\"transition-colors hover:text-foreground\", p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/a\u003e\n",
-      "sha256": "984765628e19d38446889c1aff9d52cda0da209c2dc568d09b3bb549d2c8cd01"
+      "content": "package breadcrumb\n\nprops {\n  // gx:fuzz name-from-caller\n  // Href is the URL of the link.\n  Href     gx.URL\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the link label.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003ca href={p.Href} data-slot=\"breadcrumb-link\" class={gx.Cx(\"transition-colors hover:text-foreground\", p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/a\u003e\n",
+      "sha256": "1e5216c95496e66b5bf8cc5b0bacd3b80100e85a209ec064cc370c89624e52c5"
     },
     {
       "path": "BreadcrumbPage.gx",
       "target": "ui/breadcrumb/BreadcrumbPage.gx",
-      "content": "package breadcrumb\n\nprops {\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the label of the current page.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003cspan data-slot=\"breadcrumb-page\" role=\"link\" aria-disabled=\"true\" aria-current=\"page\" class={gx.Cx(\"font-normal text-foreground\", p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/span\u003e\n",
-      "sha256": "2e908c212a59c41ee34da76e99791ad948076b0b02a70e18e734f74e11414121"
+      "content": "package breadcrumb\n\nprops {\n  // gx:fuzz name-from-caller\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the label of the current page.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003cspan data-slot=\"breadcrumb-page\" role=\"link\" aria-disabled=\"true\" aria-current=\"page\" class={gx.Cx(\"font-normal text-foreground\", p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/span\u003e\n",
+      "sha256": "813b4280b2ae1025a4ab911f12c7ce60623ff81e8bdf714af0c74b18812889ec"
     },
     {
       "path": "BreadcrumbSeparator.gx",

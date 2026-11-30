@@ -18,55 +18,55 @@ func Toc(p TocProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Toc.gx:8:1
+//line Toc.gx:9:1
 	if len(p.Headings) > 0 {
-//line Toc.gx:8:25
+//line Toc.gx:9:25
 		_b.Add(_tToc0)
-//line Toc.gx:9:3
+//line Toc.gx:10:3
 		var _b1 gx.Builder
-//line Toc.gx:9:91
+//line Toc.gx:10:91
 		_b1.Add(_tToc1)
-//line Toc.gx:10:5
+//line Toc.gx:11:5
 		var _b2 gx.Builder
-//line Toc.gx:10:86
+//line Toc.gx:11:86
 		_b2.Add(_tToc2)
-//line Toc.gx:12:7
+//line Toc.gx:13:7
 		var _b3 gx.Builder
-//line Toc.gx:12:66
+//line Toc.gx:13:66
 		_b3.Add(_tToc3)
-//line Toc.gx:13:9
+//line Toc.gx:14:9
 		for _, h := range p.Headings {
-//line Toc.gx:13:39
+//line Toc.gx:14:39
 			_b3.Add(_tToc4.With(
-//line Toc.gx:14:11
+//line Toc.gx:15:11
 				gx.Open("li", gx.Attrs{gx.Attr{Key: "class", Value: "gx-toc-item", Kind: gx.AttrText}, gx.Attr{Key: "data-level", Value: gx.TextValue(h.Level), Kind: gx.AttrText}}),
-//line Toc.gx:15:13
+//line Toc.gx:16:13
 				gx.Open("a", gx.Attrs{gx.Attr{Key: "class", Value: "gx-toc-link block pl-3 text-muted-foreground hover:text-foreground [&[aria-current=location]]:text-foreground [&[data-level='3']]:pl-6", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: string(gx.URL("#" + h.ID)), Kind: gx.AttrURL, Active: "page"}, gx.Attr{Key: "data-gx-toc-target", Value: h.ID, Kind: gx.AttrText}, gx.Attr{Key: "data-level", Value: gx.TextValue(h.Level), Kind: gx.AttrText}}),
-//line Toc.gx:15:232
+//line Toc.gx:16:232
 				gx.Text(h.Text),
 			))
 		}
-//line Toc.gx:17:10
+//line Toc.gx:18:10
 		_b3.Add(_tToc5)
-//line Toc.gx:12:7
+//line Toc.gx:13:7
 		_b2.Add(_tToc6.With(
-//line Toc.gx:12:7
+//line Toc.gx:13:7
 			_b3.Node(),
 		))
-//line Toc.gx:10:5
+//line Toc.gx:11:5
 		_b1.Add(_tToc7.With(
-//line Toc.gx:10:5
+//line Toc.gx:11:5
 			_b2.Node(),
 		))
-//line Toc.gx:9:3
+//line Toc.gx:10:3
 		_b.Add(_tToc8.With(
-//line Toc.gx:9:3
+//line Toc.gx:10:3
 			gx.Open("nav", gx.Attrs{gx.Attr{Key: "class", Value: "gx-toc hidden w-56 shrink-0 xl:block", Kind: gx.AttrText}, gx.Bool("data-gx-toc", true), gx.Attr{Key: "aria-label", Value: "On this page", Kind: gx.AttrText}}),
-//line Toc.gx:9:3
+//line Toc.gx:10:3
 			_b1.Node(),
 		))
 	}
-//line Toc.gx:21:2
+//line Toc.gx:22:2
 	_b.Add(_tToc9)
 	return _b.Node()
 }

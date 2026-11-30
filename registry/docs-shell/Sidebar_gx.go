@@ -21,34 +21,34 @@ func Sidebar(p SidebarProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Sidebar.gx:11:1
+//line Sidebar.gx:12:1
 	var _b1 gx.Builder
-//line Sidebar.gx:11:96
+//line Sidebar.gx:12:96
 	_b1.Add(_tSidebar0)
-//line Sidebar.gx:12:3
+//line Sidebar.gx:13:3
 	var _b2 gx.Builder
-//line Sidebar.gx:12:99
+//line Sidebar.gx:13:99
 	_b2.Add(_tSidebar1)
-//line Sidebar.gx:13:5
+//line Sidebar.gx:14:5
 	for _, g := range p.Nav.Groups {
-//line Sidebar.gx:13:37
+//line Sidebar.gx:14:37
 		_b2.Add(_tSidebar2.With(
-//line Sidebar.gx:14:7
+//line Sidebar.gx:15:7
 			SidebarGroup(SidebarGroupProps{Group: g, Path: p.Path}),
 		))
 	}
-//line Sidebar.gx:15:6
+//line Sidebar.gx:16:6
 	_b2.Add(_tSidebar0)
-//line Sidebar.gx:12:3
+//line Sidebar.gx:13:3
 	_b1.Add(_tSidebar3.With(
-//line Sidebar.gx:12:3
+//line Sidebar.gx:13:3
 		_b2.Node(),
 	))
-//line Sidebar.gx:11:1
+//line Sidebar.gx:12:1
 	_b.Add(_tSidebar4.With(
-//line Sidebar.gx:11:1
+//line Sidebar.gx:12:1
 		gx.Open("aside", gx.Attrs{gx.Attr{Key: "class", Value: "gx-sidebar w-64 shrink-0 border-r border-border", Kind: gx.AttrText}, gx.Attr{Key: "id", Value: "gx-sidebar", Kind: gx.AttrText}, gx.Bool("data-gx-sidebar", true)}),
-//line Sidebar.gx:11:1
+//line Sidebar.gx:12:1
 		_b1.Node(),
 	))
 	return _b.Node()

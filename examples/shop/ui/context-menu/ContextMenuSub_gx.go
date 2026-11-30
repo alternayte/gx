@@ -21,11 +21,11 @@ func ContextMenuSub(p ContextMenuSubProps) gx.Node {
 			return _n
 		}
 	}
-//line ContextMenuSub.gx:12:1
+//line ContextMenuSub.gx:13:1
 	return _tContextMenuSub0.With(
-//line ContextMenuSub.gx:12:1
+//line ContextMenuSub.gx:13:1
 		gx.Open("div", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: p.Class, Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "role", Value: "none", Kind: gx.AttrText}, gx.Bool("data-gx-sub", true)}, p.Attrs)),
-//line ContextMenuSub.gx:12:59
+//line ContextMenuSub.gx:13:59
 		p.Children,
 	)
 }

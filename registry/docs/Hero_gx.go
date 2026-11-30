@@ -26,48 +26,48 @@ func Hero(p HeroProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Hero.gx:16:1
+//line Hero.gx:17:1
 	var _b1 gx.Builder
-//line Hero.gx:16:55
+//line Hero.gx:17:55
 	_b1.Add(_tHero0.With(
-//line Hero.gx:17:53
+//line Hero.gx:18:53
 		gx.Text(p.Title),
 	))
-//line Hero.gx:18:3
+//line Hero.gx:19:3
 	if p.Tagline != "" {
-//line Hero.gx:18:23
+//line Hero.gx:19:23
 		_b1.Add(_tHero1.With(
-//line Hero.gx:19:69
+//line Hero.gx:20:69
 			gx.Text(p.Tagline),
 		))
 	}
-//line Hero.gx:20:4
+//line Hero.gx:21:4
 	_b1.Add(_tHero2)
-//line Hero.gx:21:3
+//line Hero.gx:22:3
 	if p.Actions != nil {
-//line Hero.gx:21:24
+//line Hero.gx:22:24
 		_b1.Add(_tHero3.With(
-//line Hero.gx:22:72
+//line Hero.gx:23:72
 			p.Actions,
 		))
 	}
-//line Hero.gx:23:4
+//line Hero.gx:24:4
 	_b1.Add(_tHero2)
-//line Hero.gx:24:3
+//line Hero.gx:25:3
 	if p.Children != nil {
-//line Hero.gx:24:25
+//line Hero.gx:25:25
 		_b1.Add(_tHero4.With(
-//line Hero.gx:25:36
+//line Hero.gx:26:36
 			p.Children,
 		))
 	}
-//line Hero.gx:26:4
+//line Hero.gx:27:4
 	_b1.Add(_tHero5)
-//line Hero.gx:16:1
+//line Hero.gx:17:1
 	_b.Add(_tHero6.With(
-//line Hero.gx:16:1
+//line Hero.gx:17:1
 		gx.Open("header", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: "gx-hero my-8 text-center", Kind: gx.AttrText}}, p.Attrs)),
-//line Hero.gx:16:1
+//line Hero.gx:17:1
 		_b1.Node(),
 	))
 	return _b.Node()

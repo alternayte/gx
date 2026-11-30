@@ -1,6 +1,7 @@
 package sidebar
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the URL of the link. An empty value renders a button in place of a link.
   Href     gx.URL = ""
   // Active marks the button of the current page.

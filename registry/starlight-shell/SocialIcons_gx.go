@@ -18,27 +18,27 @@ func SocialIcons(p SocialIconsProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line SocialIcons.gx:8:1
+//line SocialIcons.gx:9:1
 	var _b1 gx.Builder
-//line SocialIcons.gx:8:30
-	_b1.Add(_tSocialIcons0)
-//line SocialIcons.gx:9:3
-	for _, l := range p.Links {
 //line SocialIcons.gx:9:30
+	_b1.Add(_tSocialIcons0)
+//line SocialIcons.gx:10:3
+	for _, l := range p.Links {
+//line SocialIcons.gx:10:30
 		_b1.Add(_tSocialIcons1.With(
-//line SocialIcons.gx:10:5
+//line SocialIcons.gx:11:5
 			gx.Open("a", gx.Attrs{gx.Attr{Key: "class", Value: "sl-social-link", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: string(l.Href), Kind: gx.AttrURL, Active: "page"}, gx.Attr{Key: "rel", Value: "me", Kind: gx.AttrText}}),
-//line SocialIcons.gx:11:29
+//line SocialIcons.gx:12:29
 			gx.Text(l.Label),
-//line SocialIcons.gx:12:7
+//line SocialIcons.gx:13:7
 			icon(l.Icon, ""),
 		))
 	}
-//line SocialIcons.gx:14:4
+//line SocialIcons.gx:15:4
 	_b1.Add(_tSocialIcons2)
-//line SocialIcons.gx:8:1
+//line SocialIcons.gx:9:1
 	_b.Add(_tSocialIcons3.With(
-//line SocialIcons.gx:8:1
+//line SocialIcons.gx:9:1
 		_b1.Node(),
 	))
 	return _b.Node()

@@ -18,6 +18,9 @@ type parser struct {
 	// fuzzNameFromCaller is true when the props block has the line
 	// "// gx:fuzz name-from-caller".
 	fuzzNameFromCaller bool
+	// fuzzContextFromCaller is true when the props block has the line
+	// "// gx:fuzz context-from-caller".
+	fuzzContextFromCaller bool
 }
 
 type bailout struct{}
@@ -140,6 +143,7 @@ func (p *parser) parseFile() *File {
 		f.HasProps = true
 		f.Props = p.parseFields()
 		f.FuzzNameFromCaller = p.fuzzNameFromCaller
+		f.FuzzContextFromCaller = p.fuzzContextFromCaller
 	}
 	p.skipSpaceNewlinesAndComments()
 	if p.atKeyword("signals") {
@@ -244,13 +248,18 @@ func (p *parser) parseFieldDoc() (string, bool) {
 		line := strings.TrimRight(strings.TrimPrefix(p.src[start:p.off], " "), " \t\r\n")
 		if value, ok := strings.CutPrefix(strings.TrimSpace(line), fuzzMarker); ok {
 			// The marker of gx fuzz is not a part of the field description.
-			switch {
-			case p.inSignals:
+			// One line holds one value.
+			if p.inSignals {
 				p.fail(at, CodeParse, "the "+fuzzMarker+" marker goes in the props block")
-			case strings.TrimSpace(value) != fuzzNameFromCaller || (value != "" && value[0] != ' '):
-				p.fail(at, CodeParse, "unknown marker "+Quoted(strings.TrimSpace(line))+"; the marker is // "+fuzzMarker+" "+fuzzNameFromCaller)
 			}
-			p.fuzzNameFromCaller = true
+			switch {
+			case value == " "+fuzzNameFromCaller:
+				p.fuzzNameFromCaller = true
+			case value == " "+fuzzContextFromCaller:
+				p.fuzzContextFromCaller = true
+			default:
+				p.fail(at, CodeParse, "unknown marker "+Quoted(strings.TrimSpace(line))+"; the marker is // "+fuzzMarker+" "+fuzzNameFromCaller+" or // "+fuzzMarker+" "+fuzzContextFromCaller+", one value on each line")
+			}
 			continue
 		}
 		lines = append(lines, line)
@@ -258,11 +267,14 @@ func (p *parser) parseFieldDoc() (string, bool) {
 }
 
 // fuzzMarker starts the comment line of a props block that sets a rule of
-// gx fuzz for the component. fuzzNameFromCaller is its one value: the
-// accessible name of the component comes from the caller.
+// gx fuzz for the component. It has one value: fuzzNameFromCaller says
+// that the accessible name of the component comes from the caller,
+// fuzzContextFromCaller that the component is valid only inside the
+// structure of its caller, for example an item inside a list.
 const (
-	fuzzMarker         = "gx:fuzz"
-	fuzzNameFromCaller = "name-from-caller"
+	fuzzMarker            = "gx:fuzz"
+	fuzzNameFromCaller    = "name-from-caller"
+	fuzzContextFromCaller = "context-from-caller"
 )
 
 // skipFieldPart advances past a field type or default. It stops at a line

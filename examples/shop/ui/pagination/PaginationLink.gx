@@ -3,6 +3,7 @@ package pagination
 import "github.com/alternayte/gx/examples/shop/ui/button"
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the URL of the page.
   Href     gx.URL
   // Active marks the link of the current page. It sets aria-current and the outline style.

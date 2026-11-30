@@ -21,11 +21,11 @@ func SidebarMenuSub(p SidebarMenuSubProps) gx.Node {
 			return _n
 		}
 	}
-//line SidebarMenuSub.gx:12:1
+//line SidebarMenuSub.gx:13:1
 	return _tSidebarMenuSub0.With(
-//line SidebarMenuSub.gx:12:1
+//line SidebarMenuSub.gx:13:1
 		gx.Open("ul", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "data-slot", Value: "sidebar-menu-sub", Kind: gx.AttrText}, gx.Attr{Key: "data-sidebar", Value: "menu-sub", Kind: gx.AttrText}}, p.Attrs)),
-//line SidebarMenuSub.gx:12:192
+//line SidebarMenuSub.gx:13:192
 		p.Children,
 	)
 }

@@ -23,11 +23,11 @@ func BreadcrumbLink(p BreadcrumbLinkProps) gx.Node {
 			return _n
 		}
 	}
-//line BreadcrumbLink.gx:14:1
+//line BreadcrumbLink.gx:15:1
 	return _tBreadcrumbLink0.With(
-//line BreadcrumbLink.gx:14:1
+//line BreadcrumbLink.gx:15:1
 		gx.Open("a", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("transition-colors hover:text-foreground", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "href", Value: string(p.Href), Kind: gx.AttrURL, Active: "page"}, gx.Attr{Key: "data-slot", Value: "breadcrumb-link", Kind: gx.AttrText}}, p.Attrs)),
-//line BreadcrumbLink.gx:14:125
+//line BreadcrumbLink.gx:15:125
 		p.Children,
 	)
 }

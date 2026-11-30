@@ -69,6 +69,7 @@ package accordion
 import "github.com/alternayte/gx/registry/icons"
 
 props {
+  // gx:fuzz name-from-caller
   // Name is the name attribute of the details element.
   // Items with the same name form one accordion, and only one of them is open at a time.
   Name     string

@@ -97,21 +97,21 @@ func Drawer(p DrawerProps) gx.Node {
 	if p.Children != nil {
 //line Drawer.gx:43:27
 		_b2.Add(_tDrawer9.With(
-//line Drawer.gx:44:53
+//line Drawer.gx:45:131
 			p.Children,
 		))
 	}
-//line Drawer.gx:45:6
+//line Drawer.gx:46:6
 	_b2.Add(_tDrawer8)
-//line Drawer.gx:46:5
+//line Drawer.gx:47:5
 	if p.Footer != nil {
-//line Drawer.gx:46:25
+//line Drawer.gx:47:25
 		_b2.Add(_tDrawer10.With(
-//line Drawer.gx:47:52
+//line Drawer.gx:48:52
 			p.Footer,
 		))
 	}
-//line Drawer.gx:48:6
+//line Drawer.gx:49:6
 	_b2.Add(_tDrawer0)
 //line Drawer.gx:31:3
 	_b1.Add(_tDrawer11.With(
@@ -192,7 +192,7 @@ var _tDrawer8 = gx.NewTemplate(
 ).With()
 
 var _tDrawer9 = gx.NewTemplate(
-	[]string{"\n      <div class=\"overflow-y-auto p-4 pt-0 text-sm\">", "</div>\n    "},
+	[]string{"\n      \n      <div class=\"overflow-y-auto p-4 pt-0 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50\" tabindex=\"0\">", "</div>\n    "},
 	[]int{1},
 	nil,
 	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "div"}},

@@ -21,11 +21,11 @@ func Menubar(p MenubarProps) gx.Node {
 			return _n
 		}
 	}
-//line Menubar.gx:12:1
+//line Menubar.gx:13:1
 	return _tMenubar0.With(
-//line Menubar.gx:12:1
+//line Menubar.gx:13:1
 		gx.Open("div", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("flex h-9 items-center gap-1 rounded-md border border-border bg-background p-1 shadow-xs", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "role", Value: "menubar", Kind: gx.AttrText}, gx.Attr{Key: "data-gx-roving", Value: "nowrap", Kind: gx.AttrText}}, p.Attrs)),
-//line Menubar.gx:12:172
+//line Menubar.gx:13:172
 		p.Children,
 	)
 }

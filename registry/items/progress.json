@@ -7,8 +7,8 @@
     {
       "path": "Progress.gx",
       "target": "ui/progress/Progress.gx",
-      "content": "package progress\n\nprops {\n  // Value is the current value. The bar clamps it to the range 0 to Max.\n  Value int = 0\n  // Max is the maximum value. A zero value is 100.\n  Max   int = 100\n  // Label is the accessible name of the progress bar.\n  Label string = \"\"\n  // Class adds classes to the root element.\n  Class string = \"\"\n  // Attrs adds HTML attributes to the root element.\n  Attrs gx.Attrs = nil\n}\n\n\u003cdiv role=\"progressbar\" aria-valuemin={0} aria-valuemax={p.max()} aria-valuenow={p.Value} aria-label={p.Label} class={gx.Cx(\"relative h-2 w-full overflow-hidden rounded-full bg-primary/20\", p.Class)} {...p.Attrs}\u003e\n  \u003cdiv class=\"h-full w-full flex-1 bg-primary transition-all motion-reduce:transition-none\" style={gx.Style(\"transform: translateX(-\" + p.offset() + \"%)\")}\u003e\u003c/div\u003e\n\u003c/div\u003e\n",
-      "sha256": "263c2f75c3dbf08f95f5ae1fc1006be8f793c3caa2eaadf550ca8d04c6ab588e"
+      "content": "package progress\n\nprops {\n  // gx:fuzz name-from-caller\n  // Value is the current value. The bar clamps it to the range 0 to Max.\n  Value int = 0\n  // Max is the maximum value. A zero value is 100.\n  Max   int = 100\n  // Label is the accessible name of the progress bar.\n  Label string = \"\"\n  // Class adds classes to the root element.\n  Class string = \"\"\n  // Attrs adds HTML attributes to the root element.\n  Attrs gx.Attrs = nil\n}\n\n\u003cdiv role=\"progressbar\" aria-valuemin={0} aria-valuemax={p.max()} aria-valuenow={p.Value} aria-label={p.Label} class={gx.Cx(\"relative h-2 w-full overflow-hidden rounded-full bg-primary/20\", p.Class)} {...p.Attrs}\u003e\n  \u003cdiv class=\"h-full w-full flex-1 bg-primary transition-all motion-reduce:transition-none\" style={gx.Style(\"transform: translateX(-\" + p.offset() + \"%)\")}\u003e\u003c/div\u003e\n\u003c/div\u003e\n",
+      "sha256": "10e221035f5c5ec41971fab1f7a94f317a734ca37e9b35a7a224aeb9d54b7f30"
     },
     {
       "path": "Progress.fixtures.go",

@@ -29,9 +29,9 @@ func InputGroupButton(p InputGroupButtonProps) gx.Node {
 			return _n
 		}
 	}
-//line InputGroupButton.gx:21:1
+//line InputGroupButton.gx:22:1
 	return _tInputGroupButton0.With(
-//line InputGroupButton.gx:21:1
+//line InputGroupButton.gx:22:1
 		button.Button(button.ButtonProps{Variant: p.variant(), Size: buttonSize[p.size()], Type: p.Type, Class: gx.Cx("flex items-center gap-2 text-sm shadow-none", sizeClass[p.size()], p.Class), Children: p.Children, Attrs: p.Attrs}),
 	)
 }

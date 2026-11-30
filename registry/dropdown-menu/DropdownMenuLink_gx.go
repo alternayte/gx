@@ -23,11 +23,11 @@ func DropdownMenuLink(p DropdownMenuLinkProps) gx.Node {
 			return _n
 		}
 	}
-//line DropdownMenuLink.gx:14:1
+//line DropdownMenuLink.gx:15:1
 	return _tDropdownMenuLink0.With(
-//line DropdownMenuLink.gx:14:1
+//line DropdownMenuLink.gx:15:1
 		gx.Open("a", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm no-underline outline-hidden select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "role", Value: "menuitem", Kind: gx.AttrText}, gx.Attr{Key: "tabindex", Value: "-1", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: string(p.Href), Kind: gx.AttrURL, Active: "page"}, gx.Bool("data-gx-roving-item", true), gx.Bool("data-gx-close", true)}, p.Attrs)),
-//line DropdownMenuLink.gx:14:471
+//line DropdownMenuLink.gx:15:471
 		p.Children,
 	)
 }

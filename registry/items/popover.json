@@ -31,8 +31,8 @@
     {
       "path": "PopoverTrigger.gx",
       "target": "ui/popover/PopoverTrigger.gx",
-      "content": "package popover\n\nimport \"github.com/alternayte/gx/registry/button\"\n\nprops {\n  // Id is the id of the popover that the trigger opens.\n  Id       string\n  // Variant sets the visual style of the button: button.Default, button.Secondary,\n  // button.Destructive, button.Outline, button.Ghost or button.Link.\n  Variant  button.Variant = button.Outline\n  // Size sets the height and padding of the button: button.Xs, button.Sm, button.Md, button.Lg,\n  // or an Icon size for a square button.\n  Size     button.Size = button.Md\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the button label.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003cbutton.Button variant={p.variant()} size={p.Size} class={p.Class} attrs={p.attrs()}\u003e{p.Children}\u003c/button.Button\u003e\n",
-      "sha256": "83ebd42a765123010a15ef9e00eeb05c4f115995db5d293f1ba2dd3fb9b0caaf"
+      "content": "package popover\n\nimport \"github.com/alternayte/gx/registry/button\"\n\nprops {\n  // gx:fuzz name-from-caller\n  // Id is the id of the popover that the trigger opens.\n  Id       string\n  // Variant sets the visual style of the button: button.Default, button.Secondary,\n  // button.Destructive, button.Outline, button.Ghost or button.Link.\n  Variant  button.Variant = button.Outline\n  // Size sets the height and padding of the button: button.Xs, button.Sm, button.Md, button.Lg,\n  // or an Icon size for a square button.\n  Size     button.Size = button.Md\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the button label.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003cbutton.Button variant={p.variant()} size={p.Size} class={p.Class} attrs={p.attrs()}\u003e{p.Children}\u003c/button.Button\u003e\n",
+      "sha256": "1283d6b93fce5ea22928c4fb85e166e9bb0764ce2b7d327658218b471b4718b8"
     },
     {
       "path": "Popover.fixtures.go",

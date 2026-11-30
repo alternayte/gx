@@ -71,6 +71,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package item
 
 props {
+  // gx:fuzz name-from-caller
   // Variant sets the surface: Default, Outline or Muted.
   Variant  Variant = Default
   // Size sets the padding and the gap: Md or Sm.

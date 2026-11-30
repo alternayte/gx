@@ -1,6 +1,7 @@
 package dropdownmenu
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the URL that the link opens.
   Href     gx.URL
   // Class adds classes to the root element.

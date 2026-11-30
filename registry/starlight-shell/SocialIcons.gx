@@ -1,6 +1,7 @@
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Links holds the social links. Each one shows the built-in icon that its Icon names.
   Links []Link
 }

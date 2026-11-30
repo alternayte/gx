@@ -1,6 +1,7 @@
 package item
 
 props {
+  // gx:fuzz name-from-caller
   // Variant sets the surface: Default, Outline or Muted.
   Variant  Variant = Default
   // Size sets the padding and the gap: Md or Sm.

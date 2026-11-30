@@ -1,6 +1,7 @@
 package menubar
 
 props {
+  // gx:fuzz context-from-caller
   // Class adds classes to the root element.
   Class    string = ""
   // Children is the sub-menu trigger, followed by the sub-menu content.

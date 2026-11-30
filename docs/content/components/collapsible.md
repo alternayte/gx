@@ -44,6 +44,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package collapsible
 
 props {
+  // gx:fuzz name-from-caller
   // Summary is the content of the summary, the part that opens and closes the panel. With no Summary, the browser shows its own summary text.
   Summary  gx.Node
   // Open renders the collapsible open. The default is closed.

@@ -42,8 +42,8 @@ func Command(p CommandProps) gx.Node {
 //line Command.gx:22:80
 	_b2.Add(_tCommand1)
 //line Command.gx:23:5
-	for gi, g := range p.Groups {
-//line Command.gx:23:34
+	for gi, g := range p.groups() {
+//line Command.gx:23:36
 		_b2.Add(_tCommand2)
 //line Command.gx:24:7
 		var _b3 gx.Builder

@@ -532,7 +532,8 @@
         "Closed",
         "Disabled",
         "Open"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Alert",
@@ -684,7 +685,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "AppShell",
@@ -721,7 +723,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "AspectRatio",
@@ -1107,7 +1110,8 @@
       "fragments": [],
       "fixtures": [
         "Link"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "BreadcrumbList",
@@ -1139,7 +1143,8 @@
       "fragments": [],
       "fixtures": [
         "Empty"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "BreadcrumbPage",
@@ -1171,7 +1176,8 @@
       "fragments": [],
       "fixtures": [
         "Page"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "BreadcrumbSeparator",
@@ -1820,7 +1826,8 @@
       "fixtures": [
         "Closed",
         "Open"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Combobox",
@@ -1902,7 +1909,8 @@
         "Chosen",
         "Disabled",
         "Empty"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Command",
@@ -2063,7 +2071,8 @@
         "Checked",
         "Disabled",
         "Unchecked"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "ContextMenuGroup",
@@ -2102,7 +2111,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "ContextMenuItem",
@@ -2158,7 +2168,8 @@
         "Disabled",
         "Inset",
         "Item"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "ContextMenuLabel",
@@ -2236,7 +2247,8 @@
       "fragments": [],
       "fixtures": [
         "Link"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "ContextMenuRadioGroup",
@@ -2275,7 +2287,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "ContextMenuRadioItem",
@@ -2336,7 +2349,8 @@
       "fixtures": [
         "Checked",
         "Unchecked"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "ContextMenuSeparator",
@@ -2426,7 +2440,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "ContextMenuSubContent",
@@ -2506,7 +2521,8 @@
         "Disabled",
         "Inset",
         "Trigger"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "ContextMenuTrigger",
@@ -2590,7 +2606,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "DatePicker",
@@ -2945,7 +2962,8 @@
         "Checked",
         "Disabled",
         "Unchecked"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "DropdownMenuGroup",
@@ -2984,7 +3002,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "DropdownMenuItem",
@@ -3040,7 +3059,8 @@
         "Disabled",
         "Inset",
         "Item"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "DropdownMenuLabel",
@@ -3118,7 +3138,8 @@
       "fragments": [],
       "fixtures": [
         "Link"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "DropdownMenuRadioGroup",
@@ -3157,7 +3178,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "DropdownMenuRadioItem",
@@ -3218,7 +3240,8 @@
       "fixtures": [
         "Checked",
         "Unchecked"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "DropdownMenuSeparator",
@@ -3308,7 +3331,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "DropdownMenuSubContent",
@@ -3388,7 +3412,8 @@
         "Disabled",
         "Inset",
         "Trigger"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "DropdownMenuTrigger",
@@ -3443,7 +3468,8 @@
         "Ghost",
         "Start",
         "Sub"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Button",
@@ -3588,7 +3614,8 @@
         "One",
         "Three",
         "Two"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Image",
@@ -4885,7 +4912,8 @@
         "IconSm",
         "IconXs",
         "Small"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "InputGroupInput",
@@ -5171,7 +5199,8 @@
         "Link",
         "Muted",
         "Small"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "ItemActions",
@@ -5632,7 +5661,8 @@
       "fixtures": [
         "Default",
         "Sub"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "MenubarCheckboxItem",
@@ -5694,7 +5724,8 @@
         "Checked",
         "Disabled",
         "Unchecked"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "MenubarGroup",
@@ -5733,7 +5764,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "MenubarItem",
@@ -5789,7 +5821,8 @@
         "Disabled",
         "Inset",
         "Item"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "MenubarLabel",
@@ -5867,7 +5900,8 @@
       "fragments": [],
       "fixtures": [
         "Link"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "MenubarMenu",
@@ -5911,7 +5945,8 @@
       "fragments": [],
       "fixtures": [
         "Menu"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "MenubarRadioGroup",
@@ -5950,7 +5985,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "MenubarRadioItem",
@@ -6011,7 +6047,8 @@
       "fixtures": [
         "Checked",
         "Unchecked"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "MenubarSeparator",
@@ -6101,7 +6138,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "MenubarSubContent",
@@ -6181,7 +6219,8 @@
         "Disabled",
         "Inset",
         "Trigger"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "NavigationMenu",
@@ -6220,7 +6259,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "NavigationMenuContent",
@@ -6339,7 +6379,8 @@
         "Link",
         "Trigger",
         "TriggerActive"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "NavigationMenuTrigger",
@@ -6371,7 +6412,8 @@
       "fragments": [],
       "fixtures": [
         "Default"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Pagination",
@@ -6435,7 +6477,8 @@
       "fragments": [],
       "fixtures": [
         "Empty"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "PaginationEllipsis",
@@ -6546,7 +6589,8 @@
       "fixtures": [
         "Active",
         "Inactive"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "PaginationNext",
@@ -6807,7 +6851,8 @@
         "Default",
         "End",
         "Start"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Progress",
@@ -6856,7 +6901,8 @@
         "Empty",
         "Full",
         "Half"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "RadioGroup",
@@ -7640,7 +7686,8 @@
       "fragments": [],
       "fixtures": [
         "Add"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "SidebarGroupContent",
@@ -7856,7 +7903,8 @@
       "fixtures": [
         "Loading",
         "Nested"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "SidebarMenuAction",
@@ -7902,7 +7950,8 @@
       "fixtures": [
         "Add",
         "Hover"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "SidebarMenuBadge",
@@ -7999,7 +8048,8 @@
         "Link",
         "Outline",
         "Small"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "SidebarMenuItem",
@@ -8104,7 +8154,8 @@
       "fragments": [],
       "fixtures": [
         "Two"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "SidebarMenuSubButton",
@@ -8158,7 +8209,8 @@
         "Active",
         "Link",
         "Small"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "SidebarMenuSubItem",
@@ -8908,7 +8960,8 @@
       "fixtures": [
         "Default",
         "Line"
-      ]
+      ],
+      "contextFromCaller": true
     },
     {
       "name": "TabsTrigger",
@@ -8955,7 +9008,8 @@
       "fixtures": [
         "Disabled",
         "Trigger"
-      ]
+      ],
+      "nameFromCaller": true
     },
     {
       "name": "Textarea",

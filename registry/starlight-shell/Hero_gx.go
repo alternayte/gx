@@ -24,66 +24,66 @@ func Hero(p HeroProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Hero.gx:14:1
+//line Hero.gx:15:1
 	var _b1 gx.Builder
-//line Hero.gx:14:22
-	_b1.Add(_tHero0)
-//line Hero.gx:15:3
-	if p.Image != nil {
 //line Hero.gx:15:22
+	_b1.Add(_tHero0)
+//line Hero.gx:16:3
+	if p.Image != nil {
+//line Hero.gx:16:22
 		_b1.Add(_tHero1.With(
-//line Hero.gx:16:32
+//line Hero.gx:17:32
 			p.Image,
 		))
 	}
-//line Hero.gx:17:4
+//line Hero.gx:18:4
 	_b1.Add(_tHero0)
-//line Hero.gx:18:3
+//line Hero.gx:19:3
 	var _b2 gx.Builder
-//line Hero.gx:18:25
+//line Hero.gx:19:25
 	_b2.Add(_tHero2)
-//line Hero.gx:19:5
+//line Hero.gx:20:5
 	var _b3 gx.Builder
-//line Hero.gx:19:26
+//line Hero.gx:20:26
 	_b3.Add(_tHero3.With(
-//line Hero.gx:20:7
+//line Hero.gx:21:7
 		gx.Open("h1", gx.Attrs{gx.Attr{Key: "id", Value: "_top", Kind: gx.AttrText}}),
-//line Hero.gx:20:21
+//line Hero.gx:21:21
 		gx.Text(p.Title),
 	))
-//line Hero.gx:21:7
+//line Hero.gx:22:7
 	if p.Tagline != "" {
-//line Hero.gx:21:27
+//line Hero.gx:22:27
 		_b3.Add(_tHero4.With(
-//line Hero.gx:22:33
+//line Hero.gx:23:33
 			gx.Text(p.Tagline),
 		))
 	}
-//line Hero.gx:23:8
+//line Hero.gx:24:8
 	_b3.Add(_tHero2)
-//line Hero.gx:19:5
+//line Hero.gx:20:5
 	_b2.Add(_tHero5.With(
-//line Hero.gx:19:5
+//line Hero.gx:20:5
 		_b3.Node(),
 	))
-//line Hero.gx:25:5
+//line Hero.gx:26:5
 	if p.Actions != nil {
-//line Hero.gx:25:26
+//line Hero.gx:26:26
 		_b2.Add(_tHero6.With(
-//line Hero.gx:26:31
+//line Hero.gx:27:31
 			p.Actions,
 		))
 	}
-//line Hero.gx:27:6
+//line Hero.gx:28:6
 	_b2.Add(_tHero0)
-//line Hero.gx:18:3
+//line Hero.gx:19:3
 	_b1.Add(_tHero7.With(
-//line Hero.gx:18:3
+//line Hero.gx:19:3
 		_b2.Node(),
 	))
-//line Hero.gx:14:1
+//line Hero.gx:15:1
 	_b.Add(_tHero8.With(
-//line Hero.gx:14:1
+//line Hero.gx:15:1
 		_b1.Node(),
 	))
 	return _b.Node()

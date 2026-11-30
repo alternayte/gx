@@ -24,46 +24,46 @@ func Splash(p SplashProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Splash.gx:14:1
+//line Splash.gx:15:1
 	var _b1 gx.Builder
-//line Splash.gx:14:45
+//line Splash.gx:15:45
 	_b1.Add(_tSplash0.With(
-//line Splash.gx:15:53
+//line Splash.gx:16:53
 		gx.Text(p.Title),
 	))
-//line Splash.gx:16:3
+//line Splash.gx:17:3
 	if p.Tagline != "" {
-//line Splash.gx:16:23
+//line Splash.gx:17:23
 		_b1.Add(_tSplash1.With(
-//line Splash.gx:17:69
+//line Splash.gx:18:69
 			gx.Text(p.Tagline),
 		))
 	}
-//line Splash.gx:18:4
+//line Splash.gx:19:4
 	_b1.Add(_tSplash2)
-//line Splash.gx:19:3
+//line Splash.gx:20:3
 	if p.Actions != nil {
-//line Splash.gx:19:24
+//line Splash.gx:20:24
 		_b1.Add(_tSplash3.With(
-//line Splash.gx:20:72
+//line Splash.gx:21:72
 			p.Actions,
 		))
 	}
-//line Splash.gx:21:4
+//line Splash.gx:22:4
 	_b1.Add(_tSplash2)
-//line Splash.gx:22:3
+//line Splash.gx:23:3
 	if p.Children != nil {
-//line Splash.gx:22:25
+//line Splash.gx:23:25
 		_b1.Add(_tSplash4.With(
-//line Splash.gx:23:39
+//line Splash.gx:24:39
 			p.Children,
 		))
 	}
-//line Splash.gx:24:4
+//line Splash.gx:25:4
 	_b1.Add(_tSplash5)
-//line Splash.gx:14:1
+//line Splash.gx:15:1
 	_b.Add(_tSplash6.With(
-//line Splash.gx:14:1
+//line Splash.gx:15:1
 		_b1.Node(),
 	))
 	return _b.Node()

@@ -272,9 +272,22 @@ Two inputs are not inputs of a caller, and the command does not report them:
 
 The audit is for the component and not for a page.
 
-A control can get its accessible name from the caller, for example a button with the label in `Children`. A prop set has no caller, so the name is empty. Put the line `// gx:fuzz name-from-caller` in the props block of such a component, above a prop or at the top of the block.
+A prop set has no caller. Two markers tell the command that a part of the component comes from the caller. Put a marker line in the props block, above a prop or at the top of the block. Each marker has its own line. A component can have the two markers:
 
-The command then does not run the axe rules of an accessible name on the component: `button-name`, `link-name`, `label`, `input-button-name`, `select-name` and `aria-input-field-name`. Each other rule runs. The marker is not a part of the description of a prop. `gx describe --json` shows it as `nameFromCaller` on the component. The registry controls have the marker.
+```text
+props {
+  // gx:fuzz name-from-caller
+  // gx:fuzz context-from-caller
+  // Children is the label of the item.
+  Children gx.Node
+}
+```
+
+`// gx:fuzz name-from-caller` is for a component that gets its accessible name from the caller. Examples are a button with the label in `Children` and a heading with the text in `Title`. The command then does not run these axe rules on the component: `button-name`, `link-name`, `label`, `input-button-name`, `select-name`, `aria-input-field-name`, `summary-name`, `aria-dialog-name`, `aria-progressbar-name`, `aria-command-name`, `aria-toggle-field-name`, `aria-tooltip-name`, `aria-meter-name`, `aria-tab-name`, `aria-treeitem-name`, `svg-img-alt` and `empty-heading`.
+
+`// gx:fuzz context-from-caller` is for a part that is valid only in the structure of its caller. Examples are a list item for a list, a group for a menu, and a tab list with the tabs in `Children`. The command then does not run these axe rules on the component: `list`, `listitem`, `definition-list`, `dlitem`, `aria-required-children` and `aria-required-parent`.
+
+Each other rule runs. A marker with another value is an error. A marker is not a part of the description of a prop. `gx describe --json` shows the markers as `nameFromCaller` and `contextFromCaller` on the component. The registry components have the markers.
 
 Each axe finding names its rule and the CSS selector of the element. A `color-contrast` finding also names the foreground colour, the background colour and their contrast ratio. With `--json`, the `findings` of a failure hold the same values.
 

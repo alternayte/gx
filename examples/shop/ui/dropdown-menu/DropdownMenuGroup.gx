@@ -1,6 +1,7 @@
 package dropdownmenu
 
 props {
+  // gx:fuzz context-from-caller
   // Label is the accessible name of the group. It is not visible.
   Label    string = ""
   // Class adds classes to the root element.

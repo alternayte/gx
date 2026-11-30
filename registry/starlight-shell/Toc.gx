@@ -1,6 +1,7 @@
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Headings holds the entries of the table of contents, below the entry "Overview" for the
   // top of the page.
   Headings []Heading

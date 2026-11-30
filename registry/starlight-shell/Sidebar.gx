@@ -1,6 +1,7 @@
 package starlight
 
 props {
+  // gx:fuzz name-from-caller
   // Site is the site-wide data. The mobile menu shows its social links.
   Site Config
   // Nav is the sidebar model: the groups and their items.

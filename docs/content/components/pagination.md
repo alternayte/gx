@@ -85,6 +85,7 @@ props {
 package pagination
 
 props {
+  // gx:fuzz context-from-caller
   // Class adds classes to the root element.
   Class    string = ""
   // Children is the pagination items.
@@ -117,6 +118,7 @@ package pagination
 import "github.com/alternayte/gx/registry/button"
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the URL of the page.
   Href     gx.URL
   // Active marks the link of the current page. It sets aria-current and the outline style.

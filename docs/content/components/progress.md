@@ -42,6 +42,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package progress
 
 props {
+  // gx:fuzz name-from-caller
   // Value is the current value. The bar clamps it to the range 0 to Max.
   Value int = 0
   // Max is the maximum value. A zero value is 100.

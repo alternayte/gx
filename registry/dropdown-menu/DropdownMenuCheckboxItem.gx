@@ -3,6 +3,7 @@ package dropdownmenu
 import "github.com/alternayte/gx/registry/icons"
 
 props {
+  // gx:fuzz name-from-caller
   // Name is the name attribute of the checkbox input. A form or a signal reads it.
   Name     string = ""
   // Value is the value that the form sends when the item is checked.

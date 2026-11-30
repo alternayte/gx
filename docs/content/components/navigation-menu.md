@@ -80,6 +80,7 @@ Copy each file to its path in the app. Change each import of a registry package 
 package navigationmenu
 
 props {
+  // gx:fuzz context-from-caller
   // Label is the accessible name of the nav element. It is not visible.
   Label    string = ""
   // Class adds classes to the root element.
@@ -131,6 +132,7 @@ props {
 package navigationmenu
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the URL that the link opens.
   Href     gx.URL
   // Variant sets the visual style: Default for a link in the content of a menu, or Trigger
@@ -155,6 +157,7 @@ package navigationmenu
 import "github.com/alternayte/gx/registry/icons"
 
 props {
+  // gx:fuzz name-from-caller
   // Class adds classes to the root element.
   Class    string = ""
   // Children is the label of the trigger. A chevron follows it.

@@ -23,132 +23,132 @@ func Sidebar(p SidebarProps) gx.Node {
 		}
 	}
 	var _b gx.Builder
-//line Sidebar.gx:13:1
+//line Sidebar.gx:14:1
 	var _b1 gx.Builder
-//line Sidebar.gx:13:43
+//line Sidebar.gx:14:43
 	_b1.Add(_tSidebar0.With(
-//line Sidebar.gx:14:3
+//line Sidebar.gx:15:3
 		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "sl-menu-button", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-menu", true), gx.Attr{Key: "aria-expanded", Value: "false", Kind: gx.AttrText}, gx.Attr{Key: "aria-controls", Value: "gx-sidebar", Kind: gx.AttrText}}),
-//line Sidebar.gx:15:5
-		icon("bars", "sl-open-menu"),
 //line Sidebar.gx:16:5
+		icon("bars", "sl-open-menu"),
+//line Sidebar.gx:17:5
 		icon("close", "sl-close-menu"),
 	))
-//line Sidebar.gx:19:3
+//line Sidebar.gx:20:3
 	var _b2 gx.Builder
-//line Sidebar.gx:19:72
+//line Sidebar.gx:20:72
 	_b2.Add(_tSidebar1)
-//line Sidebar.gx:20:5
+//line Sidebar.gx:21:5
 	var _b3 gx.Builder
-//line Sidebar.gx:20:37
+//line Sidebar.gx:21:37
 	_b3.Add(_tSidebar2)
-//line Sidebar.gx:21:7
+//line Sidebar.gx:22:7
 	var _b4 gx.Builder
-//line Sidebar.gx:21:32
+//line Sidebar.gx:22:32
 	_b4.Add(_tSidebar3)
-//line Sidebar.gx:22:9
+//line Sidebar.gx:23:9
 	for _, g := range p.Nav.Groups {
-//line Sidebar.gx:22:41
+//line Sidebar.gx:23:41
 		_b4.Add(_tSidebar4)
-//line Sidebar.gx:23:11
+//line Sidebar.gx:24:11
 		var _b5 gx.Builder
-//line Sidebar.gx:23:15
+//line Sidebar.gx:24:15
 		_b5.Add(_tSidebar5)
-//line Sidebar.gx:24:13
+//line Sidebar.gx:25:13
 		var _b6 gx.Builder
-//line Sidebar.gx:24:69
+//line Sidebar.gx:25:69
 		_b6.Add(_tSidebar6)
-//line Sidebar.gx:25:15
+//line Sidebar.gx:26:15
 		var _b7 gx.Builder
-//line Sidebar.gx:25:24
+//line Sidebar.gx:26:24
 		_b7.Add(_tSidebar7)
-//line Sidebar.gx:26:17
+//line Sidebar.gx:27:17
 		var _b8 gx.Builder
-//line Sidebar.gx:26:46
+//line Sidebar.gx:27:46
 		_b8.Add(_tSidebar8.With(
-//line Sidebar.gx:27:42
+//line Sidebar.gx:28:42
 			gx.Text(g.Label),
 		))
-//line Sidebar.gx:28:19
+//line Sidebar.gx:29:19
 		if g.Badge != "" {
-//line Sidebar.gx:28:37
+//line Sidebar.gx:29:37
 			_b8.Add(_tSidebar9.With(
-//line Sidebar.gx:29:44
+//line Sidebar.gx:30:44
 				gx.Text(g.Badge),
 			))
 		}
-//line Sidebar.gx:30:20
+//line Sidebar.gx:31:20
 		_b8.Add(_tSidebar7)
-//line Sidebar.gx:26:17
+//line Sidebar.gx:27:17
 		_b7.Add(_tSidebar10.With(
-//line Sidebar.gx:26:17
+//line Sidebar.gx:27:17
 			_b8.Node(),
-//line Sidebar.gx:32:17
+//line Sidebar.gx:33:17
 			icon("right-caret", "sl-caret"),
 		))
-//line Sidebar.gx:25:15
+//line Sidebar.gx:26:15
 		_b6.Add(_tSidebar11.With(
-//line Sidebar.gx:25:15
+//line Sidebar.gx:26:15
 			_b7.Node(),
 		))
-//line Sidebar.gx:34:15
+//line Sidebar.gx:35:15
 		var _b9 gx.Builder
-//line Sidebar.gx:34:19
+//line Sidebar.gx:35:19
 		_b9.Add(_tSidebar7)
-//line Sidebar.gx:35:17
+//line Sidebar.gx:36:17
 		for _, it := range g.Items {
-//line Sidebar.gx:35:45
+//line Sidebar.gx:36:45
 			_b9.Add(_tSidebar12.With(
-//line Sidebar.gx:36:19
+//line Sidebar.gx:37:19
 				SidebarItem(SidebarItemProps{Item: it, Path: p.Path}),
 			))
 		}
-//line Sidebar.gx:37:18
+//line Sidebar.gx:38:18
 		_b9.Add(_tSidebar6)
-//line Sidebar.gx:34:15
+//line Sidebar.gx:35:15
 		_b6.Add(_tSidebar13.With(
-//line Sidebar.gx:34:15
+//line Sidebar.gx:35:15
 			_b9.Node(),
 		))
-//line Sidebar.gx:24:13
+//line Sidebar.gx:25:13
 		_b5.Add(_tSidebar14.With(
-//line Sidebar.gx:24:13
+//line Sidebar.gx:25:13
 			gx.Open("details", gx.Attrs{gx.Bool("open", GroupOpen(p.Path, g.Collapsed, g.Items))}),
-//line Sidebar.gx:24:13
+//line Sidebar.gx:25:13
 			_b6.Node(),
 		))
-//line Sidebar.gx:23:11
+//line Sidebar.gx:24:11
 		_b4.Add(_tSidebar15.With(
-//line Sidebar.gx:23:11
+//line Sidebar.gx:24:11
 			_b5.Node(),
 		))
 	}
-//line Sidebar.gx:41:10
+//line Sidebar.gx:42:10
 	_b4.Add(_tSidebar2)
-//line Sidebar.gx:21:7
+//line Sidebar.gx:22:7
 	_b3.Add(_tSidebar16.With(
-//line Sidebar.gx:21:7
+//line Sidebar.gx:22:7
 		_b4.Node(),
-//line Sidebar.gx:44:9
-		SocialIcons(SocialIconsProps{Links: p.Site.Links}),
 //line Sidebar.gx:45:9
+		SocialIcons(SocialIconsProps{Links: p.Site.Links}),
+//line Sidebar.gx:46:9
 		ThemeSelect(ThemeSelectProps{}),
 	))
-//line Sidebar.gx:20:5
+//line Sidebar.gx:21:5
 	_b2.Add(_tSidebar17.With(
-//line Sidebar.gx:20:5
+//line Sidebar.gx:21:5
 		_b3.Node(),
 	))
-//line Sidebar.gx:19:3
+//line Sidebar.gx:20:3
 	_b1.Add(_tSidebar18.With(
-//line Sidebar.gx:19:3
+//line Sidebar.gx:20:3
 		gx.Open("div", gx.Attrs{gx.Attr{Key: "class", Value: "sl-sidebar-pane", Kind: gx.AttrText}, gx.Attr{Key: "id", Value: "gx-sidebar", Kind: gx.AttrText}, gx.Attr{Key: "data-gx-sidebar", Value: "50rem", Kind: gx.AttrText}}),
-//line Sidebar.gx:19:3
+//line Sidebar.gx:20:3
 		_b2.Node(),
 	))
-//line Sidebar.gx:13:1
+//line Sidebar.gx:14:1
 	_b.Add(_tSidebar19.With(
-//line Sidebar.gx:13:1
+//line Sidebar.gx:14:1
 		_b1.Node(),
 	))
 	return _b.Node()

@@ -30,15 +30,15 @@ func DropdownMenuCheckboxItem(p DropdownMenuCheckboxItemProps) gx.Node {
 			return _n
 		}
 	}
-//line DropdownMenuCheckboxItem.gx:22:1
+//line DropdownMenuCheckboxItem.gx:23:1
 	return _tDropdownMenuCheckboxItem0.With(
-//line DropdownMenuCheckboxItem.gx:22:1
+//line DropdownMenuCheckboxItem.gx:23:1
 		gx.Open("label", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-2 pl-8 text-sm select-none hover:bg-accent hover:text-accent-foreground has-[:focus]:bg-accent has-[:focus]:text-accent-foreground has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", p.Class), Kind: gx.AttrText}}, p.Attrs)),
-//line DropdownMenuCheckboxItem.gx:23:3
+//line DropdownMenuCheckboxItem.gx:24:3
 		gx.Open("input", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: "peer sr-only", Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "type", Value: "checkbox", Kind: gx.AttrText}, gx.Attr{Key: "role", Value: "menuitemcheckbox", Kind: gx.AttrText}, gx.Attr{Key: "tabindex", Value: "-1", Kind: gx.AttrText}, gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Attr{Key: "value", Value: p.Value, Kind: gx.AttrText}, gx.Bool("checked", p.Checked), gx.Bool("disabled", p.Disabled)}, rovingItem(p.Disabled))),
-//line DropdownMenuCheckboxItem.gx:24:126
+//line DropdownMenuCheckboxItem.gx:25:126
 		icons.Check(icons.CheckProps{Label: "", Class: "size-4"}),
-//line DropdownMenuCheckboxItem.gx:25:3
+//line DropdownMenuCheckboxItem.gx:26:3
 		p.Children,
 	)
 }

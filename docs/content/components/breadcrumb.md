@@ -86,6 +86,7 @@ props {
 package breadcrumb
 
 props {
+  // gx:fuzz context-from-caller
   // Class adds classes to the root element.
   Class    string = ""
   // Children is the content of the list: the items and the separators between them.
@@ -117,6 +118,7 @@ props {
 package breadcrumb
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the URL of the link.
   Href     gx.URL
   // Class adds classes to the root element.
@@ -134,6 +136,7 @@ props {
 package breadcrumb
 
 props {
+  // gx:fuzz name-from-caller
   // Class adds classes to the root element.
   Class    string = ""
   // Children is the label of the current page.

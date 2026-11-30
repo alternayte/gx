@@ -22,13 +22,13 @@ func NavigationMenuTrigger(p NavigationMenuTriggerProps) gx.Node {
 			return _n
 		}
 	}
-//line NavigationMenuTrigger.gx:14:1
+//line NavigationMenuTrigger.gx:15:1
 	return _tNavigationMenuTrigger0.With(
-//line NavigationMenuTrigger.gx:14:1
+//line NavigationMenuTrigger.gx:15:1
 		gx.Open("button", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx(triggerClass, "group-hover/navigation-menu-item:bg-accent/50 group-hover/navigation-menu-item:text-accent-foreground group-hover/navigation-menu-item:hover:bg-accent group-hover/navigation-menu-item:focus:bg-accent group-focus-within/navigation-menu-item:bg-accent/50 group-focus-within/navigation-menu-item:text-accent-foreground group-focus-within/navigation-menu-item:hover:bg-accent group-focus-within/navigation-menu-item:focus:bg-accent", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Attr{Key: "aria-haspopup", Value: "true", Kind: gx.AttrText}}, p.Attrs)),
-//line NavigationMenuTrigger.gx:15:3
-		p.Children,
 //line NavigationMenuTrigger.gx:16:3
+		p.Children,
+//line NavigationMenuTrigger.gx:17:3
 		icons.ChevronDown(icons.ChevronDownProps{Label: "", Class: "relative top-[1px] ml-1 size-3 transition duration-300 group-hover/navigation-menu-item:rotate-180 group-focus-within/navigation-menu-item:rotate-180 motion-reduce:transition-none"}),
 	)
 }

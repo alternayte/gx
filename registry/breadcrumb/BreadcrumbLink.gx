@@ -1,6 +1,7 @@
 package breadcrumb
 
 props {
+  // gx:fuzz name-from-caller
   // Href is the URL of the link.
   Href     gx.URL
   // Class adds classes to the root element.
