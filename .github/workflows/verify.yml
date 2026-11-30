@@ -35,14 +35,15 @@ jobs:
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: just build vet runtime test-rest checks
 
-  # The rest of the Go tests, on their own runners: the timed packages with
-  # nothing else beside them, and gxcli in two halves (see the justfile).
-  # Together with test-rest of the verify job they are `just test`.
+  # The other Go tests, on their own runners: the timed packages with
+  # nothing else beside them, gxcli, and the packages that build many apps
+  # (see the justfile). Together with test-rest of the verify job they are
+  # `just test`.
   go-test:
     strategy:
       fail-fast: false
       matrix:
-        recipe: ["test-timed", "test-gxcli a", "test-gxcli b"]
+        recipe: ["test-timed", "test-gxcli", "test-apps"]
     name: go-test (${{ matrix.recipe }})
     runs-on: ubuntu-latest
     steps:
@@ -91,10 +92,19 @@ jobs:
         include:
           - os: macos-latest
             go: "1.26"
+            recipe: test-fast
+          # Windows builds and links slowly, so its test-fast runs in two
+          # jobs.
           - os: windows-latest
             go: "1.26"
+            recipe: test-fast-timed
+          - os: windows-latest
+            go: "1.26"
+            recipe: test-fast-rest
           - os: ubuntu-latest
             go: "1.25"
+            recipe: test-fast
+    name: platform (${{ matrix.os }}, ${{ matrix.go }}, ${{ matrix.recipe }})
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -102,7 +112,7 @@ jobs:
         with:
           go-version: ${{ matrix.go }}
       - uses: extractions/setup-just@v2
-      - run: just build vet test-fast
+      - run: just build vet ${{ matrix.recipe }}
 
   # NFR-07: every default user workflow runs with no node tool on the PATH.
   # The golang image holds Go and git, and no node, npm or bun.

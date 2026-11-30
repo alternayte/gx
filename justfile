@@ -50,38 +50,54 @@ vet:
 # The time budgets (NFR-02, NFR-06, NFR-11, REQ-DEV-11) are timings on a quiet
 # machine, so their packages run one at a time with nothing else beside them.
 # The MCP tools start Chrome under deadlines, so their package is in this group.
+# -p 1 also builds one test binary at a time, so a run with no tests builds
+# them all in parallel first.
 timed := "./internal/devserver ./internal/lsp ./internal/exporter ./internal/mcpserver"
 timed_re := "/internal/(devserver|lsp|exporter|mcpserver)$"
 
-# The tests of gxcli change the process state (the environment, os.Stdout,
-# the plugin directives), so they run one at a time. CI splits them over two
-# processes: half a runs the tests that this pattern matches, half b the rest.
-gxcli_a := "^Test(NFR|REQ_AI|REQ_DEV|REQ_CNT)_"
+# The packages that build and start many apps.
+apps_re := "/internal/(fuzz|docscheck|docsgen)$|/internal/editors/highlight$|/tests/review/"
 
 # Every Go test. The timed packages run first; the full run then takes their
 # results from the cache. internal/build/slowtests writes the output of the
-# failed tests and lists the slowest tests; it fails when a test fails. CI
-# runs the same tests as test-timed, test-gxcli a, test-gxcli b and test-rest.
+# failed tests and lists the 25 slowest tests; it fails when a test fails.
+# CI runs the same tests in four jobs: test-timed, test-gxcli, test-apps and
+# test-rest.
 test:
+    go test -run '^$' {{timed}}
     { go test -json -timeout 40m -p 1 {{timed}} && go test -json -timeout 40m ./... && (cd docs && go test -json -timeout 40m ./...); } | go run ./internal/build/slowtests -n 25
 
 # The timed packages, one at a time.
 test-timed:
+    go test -run '^$' {{timed}}
     go test -json -timeout 40m -p 1 {{timed}} | go run ./internal/build/slowtests -n 25
 
-# One half of the gxcli tests: a or b.
-test-gxcli half:
-    case "{{half}}" in a) sel=(-run '{{gxcli_a}}');; b) sel=(-skip '{{gxcli_a}}');; *) echo "test-gxcli: half is a or b" >&2; exit 2;; esac; go test -json -timeout 40m "${sel[@]}" ./gxcli | go run ./internal/build/slowtests -n 100
+# The tests of gxcli. They change the state of the process (the environment,
+# os.Stdout, the plugin directives), so most of them run one at a time.
+test-gxcli:
+    go test -json -timeout 40m ./gxcli | go run ./internal/build/slowtests -n 25
 
-# Every Go test outside the timed packages and gxcli, and the docs module.
+# The packages that build and start many apps.
+test-apps:
+    go test -json -timeout 40m $(go list ./... | grep -E '{{apps_re}}') | go run ./internal/build/slowtests -n 25
+
+# Every other Go test, and the docs module.
 test-rest:
-    { go test -json -timeout 40m $(go list ./... | grep -v -E '{{timed_re}}|/gxcli$') && (cd docs && go test -json -timeout 40m ./...); } | go run ./internal/build/slowtests -n 25
+    { go test -json -timeout 40m $(go list ./... | grep -v -E '{{timed_re}}|/gxcli$|{{apps_re}}') && (cd docs && go test -json -timeout 40m ./...); } | go run ./internal/build/slowtests -n 25
 
 # The fast packages, for the platform jobs of CI. The packages left out build
-# many apps or start Chrome; the gate runs them.
-test-fast:
+# many apps or start Chrome; the gate runs them. CI runs the two halves on
+# windows in two jobs.
+test-fast: test-fast-timed test-fast-rest
+
+# The timed packages of test-fast, one at a time.
+test-fast-timed:
+    go test -run '^$' ./internal/devserver ./internal/lsp ./internal/exporter
     go test -timeout 40m -p 1 ./internal/devserver ./internal/lsp ./internal/exporter
-    go test -timeout 40m $(go list ./... | grep -v -E '/gxcli$|/internal/(compiler|docscheck|fuzz|mcpserver)$|/internal/editors/highlight$|/tests/review/')
+
+# The rest of test-fast.
+test-fast-rest:
+    go test -timeout 40m $(go list ./... | grep -v -E '/gxcli$|/internal/(compiler|docscheck|fuzz|mcpserver|devserver|lsp|exporter)$|/internal/editors/highlight$|/tests/review/')
 
 # Write the component pages of the docs site from registry/, then the
 # generated Go and the stylesheet of the docs app (REQ-DOC-02).
