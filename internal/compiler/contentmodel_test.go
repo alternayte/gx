@@ -62,10 +62,14 @@ func TestREQ_AUT_23_ContentModel(t *testing.T) {
 		{"a list item at the top of a component", `<li>One</li>`, nil},
 		{"a list item in a loop of a list", "<ul>\n  for _, it := range p.Items {\n    <li>{it}</li>\n  }\n</ul>", nil},
 	} {
-		got, _ := contentFindings(t, c.body)
-		if strings.Join(got, ", ") != strings.Join(c.want, ", ") {
-			t.Errorf("%s: findings [%s], want [%s]", c.name, strings.Join(got, ", "), strings.Join(c.want, ", "))
-		}
+		// Each case checks its own module, so the cases run in parallel.
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			got, _ := contentFindings(t, c.body)
+			if strings.Join(got, ", ") != strings.Join(c.want, ", ") {
+				t.Errorf("%s: findings [%s], want [%s]", c.name, strings.Join(got, ", "), strings.Join(c.want, ", "))
+			}
+		})
 	}
 }
 

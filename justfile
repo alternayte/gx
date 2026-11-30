@@ -51,7 +51,9 @@ vet:
 # machine, so their packages run one at a time with nothing else beside them.
 # The MCP tools start Chrome under deadlines, so their package is in this group.
 # -p 1 also builds one test binary at a time, so a run with no tests builds
-# them all in parallel first.
+# them all in parallel first. The CI recipes give -count=1: then go test does
+# not hash every file that a test opened to cache the result, which takes
+# about a minute per package on windows.
 timed := "./internal/devserver ./internal/lsp ./internal/exporter ./internal/mcpserver"
 timed_re := "/internal/(devserver|lsp|exporter|mcpserver)$"
 
@@ -70,7 +72,7 @@ test:
 # The timed packages, one at a time.
 test-timed:
     go test -run '^$' {{timed}}
-    go test -json -timeout 40m -p 1 {{timed}} | go run ./internal/build/slowtests -n 25
+    go test -json -count=1 -timeout 40m -p 1 {{timed}} | go run ./internal/build/slowtests -n 25
 
 # The tests of gxcli. They change the state of the process (the environment,
 # os.Stdout, the plugin directives), so most of them run one at a time.
@@ -93,7 +95,7 @@ test-fast: test-fast-timed test-fast-rest
 # The timed packages of test-fast, one at a time.
 test-fast-timed:
     go test -run '^$' ./internal/devserver ./internal/lsp ./internal/exporter
-    go test -timeout 40m -p 1 ./internal/devserver ./internal/lsp ./internal/exporter
+    go test -count=1 -timeout 40m -p 1 ./internal/devserver ./internal/lsp ./internal/exporter
 
 # The rest of test-fast.
 test-fast-rest:
