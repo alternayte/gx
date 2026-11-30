@@ -256,14 +256,26 @@ test('REQ-RTE-13 the active link moves after a partial navigation', async () => 
 })
 
 // A same-origin link that redirects to a different origin makes fetch throw
-// (CORS). The abort of the Gx-Nav request makes fetch throw the same way.
-test('REQ-RTE-12 a navigation whose fetch throws falls back to a full load', async () => {
-  await page.route('**/about', (route) =>
-    route.request().headers()['gx-nav'] ? route.abort() : route.continue(),
-  )
-  await page.click('a:text-is("About")')
-  await page.waitForFunction(() => document.title === 'Gx shop about', undefined, { timeout: 5000 })
-  expect(await page.evaluate(() => new URL(location.href).pathname)).toBe('/about')
+// (CORS), as a network failure does. A second request that does not follow
+// the redirect tells the two apart, and the browser loads the link.
+test('REQ-RTE-12 a navigation that redirects to a different origin loads the link in full', async () => {
+  const other = Bun.serve({
+    hostname: '127.0.0.1',
+    port: 0,
+    fetch: () => new Response('<title>Other origin</title><h1>Other</h1>', { headers: { 'Content-Type': 'text/html' } }),
+  })
+  try {
+    const to = `http://127.0.0.1:${other.port}/about`
+    await page.route(
+      (url) => url.origin === shop.url && url.pathname === '/about',
+      (route) => route.fulfill({ status: 302, headers: { Location: to } }),
+    )
+    await page.click('a:text-is("About")')
+    await page.waitForFunction(() => document.title === 'Other origin', undefined, { timeout: 5000 })
+    expect(await page.evaluate(() => location.href)).toBe(to)
+  } finally {
+    other.stop(true)
+  }
 })
 
 // A slow navigation marks the link and the document busy until the new page

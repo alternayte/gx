@@ -4,6 +4,8 @@ import "adapterapp/board/route"
 
 props {
   Children gx.Node
+  // Flag is the value of the layout loader (issue 36).
+  Flag string
 }
 
 <gx.Head title="Board" />
@@ -12,6 +14,7 @@ props {
   <a id="nav-about" href={route.About{}}>About</a>
   <a id="nav-join" href={route.JoinPage{}}>Join</a>
   <a id="nav-orders" href={route.Orders{Key: "orders:1"}}>Orders</a>
+  <span id="flag">{p.Flag}</span>
 </nav>
 <main>{p.Children}</main>
 {gx.Toaster()}

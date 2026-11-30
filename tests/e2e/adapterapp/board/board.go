@@ -46,10 +46,56 @@ func gone() gx.Node {
 	return gx.El("p", gx.Attrs{{Key: "id", Value: "gone"}}, gx.Text("here"))
 }
 
-// Layout wraps each page in the shell.
-var Layout = gx.Layout(nil, func(_ struct{}, children gx.Node) gx.Node {
-	return Shell(ShellProps{Children: children})
+// flag is the value that the layout loader reads (issue 36). The suite
+// changes it with a request outside the app.
+var flag = struct {
+	sync.Mutex
+	value string
+}{value: "on"}
+
+// SetFlag changes the value that the layout shows.
+func SetFlag(v string) {
+	flag.Lock()
+	flag.value = v
+	flag.Unlock()
+}
+
+// Layout wraps each page in the shell. Its loader reads the flag.
+var Layout = gx.Layout(func(c *gx.Ctx) (string, error) {
+	flag.Lock()
+	defer flag.Unlock()
+	return flag.value, nil
+}, func(f string, children gx.Node) gx.Node {
+	return Shell(ShellProps{Flag: f, Children: children})
 })
+
+// PlainLayout is a different root layout (issue 29).
+var PlainLayout = gx.Layout(nil, func(_ struct{}, children gx.Node) gx.Node {
+	return gx.El("div", gx.Attrs{{Key: "id", Value: "plain-layout"}}, children)
+})
+
+// NotFound is the 404 component of the app.
+func NotFound(*gx.Ctx) gx.Node {
+	return gx.El("h1", gx.Attrs{{Key: "id", Value: "not-found"}}, gx.Text("Not found"))
+}
+
+var noStorePage = gx.Page(func(c *gx.Ctx, in route.NoStore) (struct{}, error) {
+	c.W.Header().Set("Cache-Control", "no-store")
+	return struct{}{}, nil
+}, func(struct{}) gx.Node {
+	return gx.El("h1", gx.Attrs{{Key: "id", Value: "nostore"}}, gx.Text("No store"))
+})
+
+var gonePage = gx.Page(func(c *gx.Ctx, in route.Gone) (struct{}, error) {
+	return struct{}{}, gx.NotFound()
+}, func(struct{}) gx.Node { return gx.Text("never") })
+
+// PlainRoutes are the pages of the plain layout.
+var PlainRoutes = gx.Collect(gx.Page(func(c *gx.Ctx, in route.Plain) (struct{}, error) {
+	return struct{}{}, nil
+}, func(struct{}) gx.Node {
+	return gx.El("h1", gx.Attrs{{Key: "id", Value: "plain"}}, gx.Text("Plain"))
+}))
 
 var homePage = gx.Page(func(c *gx.Ctx, in route.Home) (HomeProps, error) {
 	state.Lock()
@@ -204,7 +250,8 @@ var shut = gx.Action(func(c *gx.Ctx, in route.Shut) error {
 // Routes lists every page, action and form of the slice.
 var Routes = gx.Collect(homePage, aboutPage, inc, addLast, addFirst, swap, drop, leave, notify, emit, fail, quiet,
 	fade, lazy, seen, tick, count, joinPage, join, signInPage, ordersPage, freshOrders, haltPage, halt, stop, shut,
-	sessionsPage, revoke, opPage, op, loginPage, login, boomPage, boom, panesPage, pollPage, poll, slowPoll)
+	sessionsPage, revoke, opPage, op, loginPage, login, boomPage, boom, panesPage, pollPage, poll, slowPoll,
+	noStorePage, gonePage)
 
 var sessionsPage = gx.Page(func(c *gx.Ctx, in route.Sessions) (SessionsViewProps, error) {
 	var props SessionsViewProps

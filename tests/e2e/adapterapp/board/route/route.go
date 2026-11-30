@@ -13,6 +13,22 @@ type About struct {
 	gx.Route `GET /about`
 }
 
+// NoStore is a page whose answer is Cache-Control: no-store: the runtime
+// keeps no copy of it for Back (issue 28).
+type NoStore struct {
+	gx.Route `GET /nostore`
+}
+
+// Gone is a page whose loader answers 404 (issue 29).
+type Gone struct {
+	gx.Route `GET /gone`
+}
+
+// Plain is a page in a different root layout (issue 29).
+type Plain struct {
+	gx.Route `GET /plain`
+}
+
 // Inc answers with a morph patch.
 type Inc struct {
 	gx.Route `POST /inc`

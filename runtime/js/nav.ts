@@ -2,14 +2,27 @@
 // builds this file to nav.js. A page with a layout slot loads it after
 // gx.js; it uses the core through __gx. It fetches the slot of a link and
 // applies it, and it owns the history entries, the scroll position, the
-// focus after a navigation and the prefetch of links.
+// focus after a navigation, the prefetch of links, the copies of the pages
+// for Back and Forward, and the submit of a GET form.
 
 type Core = {
   apply: (res: Response) => Promise<void>
   busy: (...els: (Element | null)[]) => () => void
   active: () => void
-  navigate?: typeof navigate
+  navigate?: (url: string, push: boolean, keep: boolean) => Promise<void>
 }
+
+// How is the kind of one navigation. push adds a history entry: a link or
+// a form. pop is Back or Forward. keep is the reload of the dev loop: the
+// page is the same, so the scroll position, the focus and the signal values
+// stay (REQ-DEV-03). shown is true when a kept copy of the page is in the
+// document already. A navigation with none of them is a refresh of the
+// page of now: a link to it.
+type How = { push?: boolean; pop?: boolean; keep?: boolean; shown?: boolean }
+
+// Copy is the kept copy of one page: the content of its outermost slot,
+// the id of that slot and the title.
+type Copy = { html: string; root: string; title: string }
 
 // Pos is the scroll position that a history entry keeps.
 type Pos = { x?: number; y?: number } | null
@@ -19,14 +32,36 @@ type Kept = { at: number; layouts: string; res: Promise<Response | undefined> }
 
 const core = (globalThis as { __gx?: Core }).__gx as Core
 
+// shown is the page in the document now. The browser sends popstate for a
+// link to a fragment of the same page too; only a change of the path or of
+// the query is a navigation.
+let shown = location.pathname + location.search
+
 // life is how long the runtime keeps the answer of a prefetch: the Turbo
 // cache life.
 const life = 10000
 const cache = new Map<string, Kept>()
 
+// copies holds the kept copies of the pages that a navigation replaced,
+// keyed by path and query, the last 10 only. The page of the first load
+// has no patch of its own, so the copy is of the document.
+const copies = new Map<string, Copy>()
+const copiesMax = 10
+
+// noStore is true when the answer of the page of now has Cache-Control:
+// no-store: the runtime keeps no copy of it. The server marks the page of
+// a full load with a meta element.
+let noStore = document.querySelector('meta[name="gx-no-store"]') !== null
+
 const slots = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('[data-gx-slot]')]
 
-const layoutChain = (): string => slots().map((el) => el.getAttribute('data-gx-slot') ?? '').join(',')
+// layoutChain lists each layout slot of the page with the hash of its
+// layout, "id=hash", from the root layout inwards. The server answers one
+// morph of the body when a hash differs (REQ-RTE-12).
+const layoutChain = (): string =>
+  slots()
+    .map((el) => `${el.getAttribute('data-gx-slot') ?? ''}=${el.getAttribute('data-gx-layout-hash') ?? ''}`)
+    .join(',')
 
 // pageOf returns the path and the query of a URL: the key of a page.
 const pageOf = (url: string): string => {
@@ -70,6 +105,8 @@ const take = (url: string): Promise<Response | undefined> | undefined => {
 const prefetch = (url: string): void => {
   if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
   const key = pageOf(url)
+  // A link to the page of now is a refresh: it needs a new answer.
+  if (key === shown) return
   const kept = cache.get(key)
   if (kept && Date.now() - kept.at <= life) return
   cache.set(key, { at: Date.now(), layouts: layoutChain(), res: request(key, { 'Gx-Prefetch': '1' }) })
@@ -85,7 +122,9 @@ const target = (a: HTMLAnchorElement): string => {
   if ((a.getAttribute('href') ?? '').startsWith('#')) return ''
   const url = new URL(a.href, document.baseURI)
   if (url.origin !== location.origin) return ''
-  if (url.pathname === location.pathname && url.search === location.search) return ''
+  // A link to a fragment of the page of now keeps the browser default. A
+  // link to the page of now with no fragment refreshes it.
+  if (url.pathname === location.pathname && url.search === location.search && url.hash !== '') return ''
   return url.pathname + url.search + url.hash
 }
 
@@ -166,41 +205,88 @@ const moveFocus = (): void => {
   announce()
 }
 
-// shown is the page in the document now. The browser sends popstate for a
-// link to a fragment of the same page too; only a change of the path or of
-// the query is a navigation.
-let shown = location.pathname + location.search
+// keepCopy keeps a copy of the page of now under key, before a navigation
+// replaces it. A page with Cache-Control: no-store gets no copy.
+const keepCopy = (key: string): void => {
+  copies.delete(key)
+  const slot = slots()[0]
+  if (noStore || !slot) return
+  copies.set(key, { html: slot.innerHTML, root: slot.getAttribute('data-gx-slot') ?? '', title: document.title })
+  if (copies.size > copiesMax) copies.delete(copies.keys().next().value as string)
+}
+
+// showCopy puts the kept copy of a page into the outermost slot, when the
+// page of now has the same root layout. The answer of the server then
+// morphs the page: the Turbo preview rule.
+const showCopy = (key: string): boolean => {
+  const copy = copies.get(key)
+  const slot = slots()[0]
+  if (!copy || !slot || slot.getAttribute('data-gx-slot') !== copy.root) return false
+  slot.innerHTML = copy.html
+  document.title = copy.title
+  noStore = false
+  // htmx wires the elements that it did not swap only through process.
+  ;(globalThis as { htmx?: { process: (el: Element) => void } }).htmx?.process(slot)
+  return true
+}
+
+// failed handles a navigation that got no answer. A link to a different
+// origin through a redirect makes fetch throw too: a second request that
+// does not follow the redirect tells the two apart. The browser loads such
+// a link. A network failure keeps the page and shows the error toast; a
+// page with no toaster loads the URL, so the browser shows its error. So
+// does Back with no kept copy: the page in view is not the page of the
+// address.
+const failed = async (url: string, how: How, signal: AbortSignal): Promise<void> => {
+  const answer = await fetch(pageOf(url), { headers: { 'Gx-Nav': '1' }, credentials: 'same-origin', redirect: 'manual', signal }).catch(
+    () => undefined,
+  )
+  if (signal.aborted) return
+  const toast = document.querySelector<HTMLTemplateElement>('template[data-gx-toast-nav]')
+  const toaster = document.querySelector('[data-gx-toaster]')
+  if (answer || !toast || !toaster || how.keep || (how.pop && !how.shown)) {
+    location.href = url
+    return
+  }
+  toaster.append(toast.content.cloneNode(true))
+}
 
 // pending is the controller of the navigation in flight. A new navigation
 // aborts it, so a slow earlier answer never replaces a newer page.
 let pending: AbortController | undefined
 
-// navigate fetches the patch of a page and applies it. keep is for the
-// reload of the dev loop: the page is the same, so the scroll position, the
-// focus and the signal values stay (REQ-DEV-03).
-const navigate = async (url: string, push: boolean, keep = false): Promise<void> => {
+// navigate fetches the patch of a page and applies it.
+const navigate = async (url: string, how: How): Promise<void> => {
   clearTimeout(saveTimer)
   pending?.abort()
   const ctrl = new AbortController()
   pending = ctrl
   try {
-    await run(url, push, keep, ctrl.signal)
+    await run(url, how, ctrl.signal)
   } finally {
     if (pending === ctrl) pending = undefined
   }
 }
 
-const run = async (url: string, push: boolean, keep: boolean, signal: AbortSignal): Promise<void> => {
+const run = async (url: string, how: How, signal: AbortSignal): Promise<void> => {
+  const { push = false, pop = false, keep = false, shown: previewed = false } = how
   // A back or forward navigation restores the position that its entry
   // keeps.
-  const back = push ? null : (history.state as Pos)
+  const back = pop ? (history.state as Pos) : null
   const kept = keep ? undefined : take(url)
   const res = await (kept ?? request(url, keep ? { 'Gx-Dev-Reload': '1' } : {}, signal))
   if (signal.aborted) return
-  // A page with no layout slot answers HTML, not patches: load it in full.
-  if (!res || !res.ok || !res.body || !patches(res) || res.headers.get('Gx-Nav') === 'full') {
+  if (!res) {
+    await failed(url, how, signal)
+    return
+  }
+  // A page with no shared layout, a redirect and an answer that is not
+  // patches, such as a page with no layout slot, load in full: the page
+  // can have a different layout. An answer of patches with an error
+  // status, such as the 404 component in the slot, is applied.
+  if (res.headers.get('Gx-Nav') === 'full' || res.redirected || !patches(res)) {
     if (keep) location.reload()
-    else location.href = url
+    else location.href = res.redirected ? pageOf(res.url) + new URL(url, location.href).hash : url
     return
   }
   // The new page can have a stylesheet of its own (REQ-STY-13). It loads
@@ -227,16 +313,20 @@ const run = async (url: string, push: boolean, keep: boolean, signal: AbortSigna
     return
   }
   // A morph can make the page short for a moment, and the browser then
-  // moves the scroll position to the top. keep puts it back.
+  // moves the scroll position to the top. still puts it back.
   const left = window.scrollX
   const top = window.scrollY
-  await withViewTransition(async () => {
+  const still = keep || previewed
+  const update = async (): Promise<void> => {
     if (signal.aborted) return
-    // Back can restore the position of the page of now.
-    if (push) history.replaceState({ ...history.state, x: left, y: top }, '')
+    if (push) {
+      // Back can restore the position and the copy of the page of now.
+      history.replaceState({ ...history.state, x: left, y: top }, '')
+      keepCopy(shown)
+    }
     // Gx owns scroll: scroll before the morph so an on:visible element of
     // the new page never sees the old scroll position.
-    if (!keep) window.scrollTo(0, 0)
+    if (!still) window.scrollTo(0, 0)
     try {
       await core.apply(res)
     } catch (err) {
@@ -247,31 +337,32 @@ const run = async (url: string, push: boolean, keep: boolean, signal: AbortSigna
       for (const old of sheets) old.remove()
     }
     if (signal.aborted) return
-    if (keep) window.scrollTo(left, top)
+    noStore = /no-store/.test(res.headers.get('Cache-Control') ?? '')
+    if (still) window.scrollTo(left, top)
     if (push) {
-      // After a redirect the address is the page that answered, with the
-      // fragment of the link.
-      const to = res.redirected ? pageOf(res.url) + new URL(url, location.href).hash : url
-      history.pushState({ gx: true }, '', to)
-      shown = pageOf(to)
+      history.pushState({ gx: true }, '', url)
+      shown = pageOf(url)
     }
     core.active()
-    if (keep) return
+    if (still) return
     const id = decodeURIComponent(location.hash.slice(1))
     const at = id === '' ? null : document.getElementById(id)
     if (typeof back?.y === 'number') window.scrollTo(back.x ?? 0, back.y)
     else at?.scrollIntoView()
     moveFocus()
-  })
+  }
+  // The answer to a kept copy morphs the same page: no transition.
+  if (previewed) await update()
+  else await withViewTransition(update)
 }
 
 // go navigates and marks the link and the document as busy. A new
 // navigation takes the mark of the pending one.
 let unmark: (() => void) | undefined
-const go = (url: string, push: boolean, link: Element | null): void => {
+const go = (url: string, how: How, link: Element | null): void => {
   unmark?.()
   const done = (unmark = core.busy(link, document.documentElement))
-  void navigate(url, push).finally(() => {
+  void navigate(url, how).finally(() => {
     if (unmark === done) {
       done()
       unmark = undefined
@@ -335,18 +426,55 @@ const watchLinks = (): void => {
   })
 }
 
-// clearOnWrite forgets every kept answer when a write request goes out:
+// A write request forgets every kept answer and every kept copy of a page:
 // the write can change any page.
 const native = globalThis.fetch.bind(globalThis)
 globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
   const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
-  if (method !== 'GET' && method !== 'HEAD') cache.clear()
+  if (method !== 'GET' && method !== 'HEAD') forget()
   return native(input, init)
+}
+
+// forget drops the kept answers and the kept copies of the pages.
+const forget = (): void => {
+  cache.clear()
+  copies.clear()
+}
+
+// formData holds the fields of a form and the name and value of the button
+// that submitted it, as the submit of the browser does. A browser that does
+// not take the submitter throws, and gets them appended.
+const formData = (form: HTMLFormElement, submitter: HTMLElement | null): FormData => {
+  try {
+    return new FormData(form, submitter)
+  } catch {
+    const data = new FormData(form)
+    const name = submitter?.getAttribute('name')
+    if (name) data.append(name, (submitter as HTMLButtonElement).value ?? '')
+    return data
+  }
+}
+
+// formTarget returns the URL that a morph navigation loads for the submit
+// of a form, or "" when the browser submits it: a GET form of this origin
+// with no data-gx-form (the form module owns those) in a page with a slot.
+const formTarget = (form: HTMLFormElement, submitter: HTMLElement | null): string => {
+  if (!document.querySelector('[data-gx-slot]')) return ''
+  if (form.hasAttribute('data-gx-form') || form.dataset.gxNav === 'off') return ''
+  const method = submitter?.getAttribute('formmethod') ?? form.getAttribute('method') ?? 'get'
+  if (method.toLowerCase() !== 'get') return ''
+  const into = submitter?.getAttribute('formtarget') ?? form.target
+  if (into && into !== '_self') return ''
+  const action = new URL(submitter?.getAttribute('formaction') ?? form.action, document.baseURI)
+  if (action.origin !== location.origin) return ''
+  const query = new URLSearchParams()
+  formData(form, submitter).forEach((value, key) => query.append(key, typeof value === 'string' ? value : value.name))
+  return action.pathname + '?' + query.toString() + action.hash
 }
 
 // The dev client morphs the page through navigate after a rebuild
 // (REQ-DEV-03).
-core.navigate = navigate
+core.navigate = (url, push, keep) => navigate(url, { push, keep })
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 document.addEventListener('click', (e) => {
@@ -359,13 +487,35 @@ document.addEventListener('click', (e) => {
   // A click before the hover delay ends needs no prefetch.
   clearTimeout(hoverTimer)
   hoverURL = ''
-  go(url, true, a)
+  // A link to the page of now refreshes it: no new history entry.
+  go(url, { push: pageOf(url) !== shown }, a)
 })
+// A GET form, such as a search, submits as a morph navigation. A handler
+// of the page that takes the submit runs first.
+document.addEventListener('submit', (e) => {
+  const form = e.target
+  if (e.defaultPrevented || !(form instanceof HTMLFormElement)) return
+  const submitter = (e as SubmitEvent).submitter as HTMLElement | null
+  const url = formTarget(form, submitter)
+  if (url === '') return
+  e.preventDefault()
+  go(url, { push: true }, form)
+})
+// Back and Forward show the kept copy of the page at once, at its scroll
+// position, and the answer of the server then morphs it.
 window.addEventListener('popstate', () => {
   const next = location.pathname + location.search
   if (next === shown) return
+  keepCopy(shown)
   shown = next
-  go(next, false, null)
+  const preview = showCopy(next)
+  if (preview) {
+    const back = history.state as Pos
+    window.scrollTo(back?.x ?? 0, typeof back?.y === 'number' ? back.y : 0)
+    core.active()
+    moveFocus()
+  }
+  go(next, { pop: true, shown: preview }, null)
 })
 window.addEventListener('scroll', savePosition, { passive: true })
 document.addEventListener('mouseenter', hoverStart, true)
@@ -375,7 +525,7 @@ document.addEventListener('mouseleave', hoverEnd, true)
 document.addEventListener('focusout', hoverEnd)
 // A write of the htmx adapter goes through XMLHttpRequest, not fetch.
 document.addEventListener('htmx:configRequest', (e) => {
-  if ((e as CustomEvent<{ verb?: string }>).detail.verb !== 'get') cache.clear()
+  if ((e as CustomEvent<{ verb?: string }>).detail.verb !== 'get') forget()
 })
 new MutationObserver(watchLinks).observe(document.documentElement, { subtree: true, childList: true })
 watchLinks()

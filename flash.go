@@ -165,13 +165,20 @@ func FlashToasts() Node { return flashNode{} }
 // failure or a CSRF 403 (REQ-FRM-05). A page with a toaster and the adapter
 // holds it in its head, rendered by the toast component of the app, and the
 // runtime puts a copy into the toaster. The text is the message of the key
-// "gx.form_failed" (REQ-FRM-10).
-func failedToastTemplate(r *http.Request) string {
+// "gx.form_failed" (REQ-FRM-10). With nav, for a page with a layout slot,
+// the head holds the toast of a morph navigation with no answer too, with
+// the key "gx.nav_failed" (REQ-RTE-12).
+func failedToastTemplate(r *http.Request, nav bool) string {
 	b := getBuffer()
 	defer putBuffer(b)
 	b.WriteString(`<template data-gx-toast-failed>`)
 	renderNode(b, RenderToast(r, formFailedToast()), newRenderState(r))
 	b.WriteString(`</template>`)
+	if nav {
+		b.WriteString(`<template data-gx-toast-nav>`)
+		renderNode(b, RenderToast(r, navFailedToast()), newRenderState(r))
+		b.WriteString(`</template>`)
+	}
 	return b.String()
 }
 
@@ -185,13 +192,23 @@ func formFailedToast() ToastPatch {
 	}
 }
 
+// navFailedToast returns the toast that the runtime shows when a morph
+// navigation gets no answer: the network failed (REQ-RTE-12).
+func navFailedToast() ToastPatch {
+	return ToastPatch{
+		Text: Translate("gx.nav_failed", "The page did not load. Try again."),
+		Kind: ToastError,
+		ID:   "nav-failed",
+	}
+}
+
 // flashNode renders the toasts of the flash of the request.
 type flashNode struct{}
 
 func (flashNode) node() {}
 
 func (flashNode) render(b *bytes.Buffer, st *renderState) {
-	if st == nil {
+	if st == nil || st.stable {
 		return
 	}
 	f := flashOf(st.request)

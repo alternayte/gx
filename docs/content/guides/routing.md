@@ -211,7 +211,9 @@ data-active
 
 With `gx.Nav(gx.MorphNavigation)`, a click between two pages with a shared layout fetches only the part inside that layout. The layout elements stay in the page. The title and the address change, and the back button works.
 
-With no JavaScript, or between two different layouts, a link is a full load.
+With no JavaScript, a link is a full load. Between two pages with no shared layout, the server answers with the header `Gx-Nav: full` and no body. The runtime then loads the page one time.
+
+Each layout slot carries a hash of its layout, with the slot left out. The runtime sends the hashes back with the request. When the data of a kept layout changed, for example a badge in the header, the server answers with one morph of the whole body. The morph keeps the elements that did not change, with their focus and their state. When each kept layout has the same hash, the answer is the patch of the slot only. The hash leaves out the CSP nonce and the active link marks, so equal data gives an equal hash.
 
 A navigation that takes more than 100 ms sets `aria-busy="true"` on the clicked link and on the `html` element. The mark goes when the new page is in, or when the navigation fails. A new click takes the mark of the earlier one. Use the mark to show progress with CSS, for example `html[aria-busy="true"] { cursor: progress; }`.
 
@@ -221,7 +223,21 @@ A page with a layout slot loads the module `nav.js` after `gx.js`. Its `Link` he
 
 A new click cancels the navigation in flight. Only the newest navigation changes the page and the address.
 
-When the server redirects a morph navigation to a page of the same site, the address shows the page that answered. The fragment of the link stays.
+When the server redirects a morph navigation, the runtime loads the page that answered in full. That page can have a different layout. The fragment of the link stays.
+
+An error of a loader, such as `gx.NotFound()`, puts the error component of the status into the slot. The layout stays, and the address changes to the link. The answer has the status of the error. A status with no error component loads the page in full.
+
+When the network fails, the page stays and an error toast shows. The text is the message of the key `gx.nav_failed`. A page with no toaster loads the link in full, so the browser shows its error page.
+
+A link to the page of now, with no hash, refreshes the page with one morph navigation. It adds no history entry. A link that differs from the page of now only in its hash keeps the default of the browser.
+
+A `GET` form of the same site submits as a morph navigation, for example a search form. The address becomes the action of the form with the fields as the query, such as `/journal?q=tea`. The name and the value of the submit button go into the query too. A form with `data-gx-nav="off"` submits with a full load. A Gx form, with `data-gx-form`, submits through the adapter.
+
+### Back and Forward
+
+Before a navigation replaces a page, the runtime keeps a copy of it in memory. It keeps the last 10 pages. Back and Forward show the copy at once, at its scroll position. The runtime then loads the page from the server and morphs the answer into the copy.
+
+The runtime keeps no copy of a page whose answer has `Cache-Control: no-store`. Set the header in the loader, for example `c.W.Header().Set("Cache-Control", "no-store")`, for a page that must not show old data. Back then waits for the server. A write request, for example a form submit or a `POST` action, clears all kept copies.
 
 ### Scroll and focus
 

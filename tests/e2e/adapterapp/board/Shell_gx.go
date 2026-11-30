@@ -10,6 +10,8 @@ import (
 
 type ShellProps struct {
 	Children gx.Node
+	// Flag is the value of the layout loader (issue 36).
+	Flag string
 }
 
 func Shell(p ShellProps) gx.Node {
@@ -18,28 +20,32 @@ func Shell(p ShellProps) gx.Node {
 			return _n
 		}
 	}
-//line Shell.gx:9:1
+//line Shell.gx:11:1
 	return _tShell0.With(
-//line Shell.gx:9:1
+//line Shell.gx:11:1
 		gx.Head(gx.HeadProps{Title: "Board", Meta: nil, Links: nil, Lang: "", HtmlClass: "", BodyClass: ""}),
-//line Shell.gx:11:3
-		gx.Open("a", gx.Attrs{gx.Attr{Key: "id", Value: "nav-home", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: route.Home{}.URL(), Kind: gx.AttrURL, Active: "page"}}),
-//line Shell.gx:12:3
-		gx.Open("a", gx.Attrs{gx.Attr{Key: "id", Value: "nav-about", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: route.About{}.URL(), Kind: gx.AttrURL, Active: "page"}}),
 //line Shell.gx:13:3
-		gx.Open("a", gx.Attrs{gx.Attr{Key: "id", Value: "nav-join", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: route.JoinPage{}.URL(), Kind: gx.AttrURL, Active: "page"}}),
+		gx.Open("a", gx.Attrs{gx.Attr{Key: "id", Value: "nav-home", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: route.Home{}.URL(), Kind: gx.AttrURL, Active: "page"}}),
 //line Shell.gx:14:3
+		gx.Open("a", gx.Attrs{gx.Attr{Key: "id", Value: "nav-about", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: route.About{}.URL(), Kind: gx.AttrURL, Active: "page"}}),
+//line Shell.gx:15:3
+		gx.Open("a", gx.Attrs{gx.Attr{Key: "id", Value: "nav-join", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: route.JoinPage{}.URL(), Kind: gx.AttrURL, Active: "page"}}),
+//line Shell.gx:16:3
 		gx.Open("a", gx.Attrs{gx.Attr{Key: "id", Value: "nav-orders", Kind: gx.AttrText}, gx.Attr{Key: "href", Value: route.Orders{Key: "orders:1"}.URL(), Kind: gx.AttrURL, Active: "page"}}),
-//line Shell.gx:16:7
+//line Shell.gx:17:3
+		gx.Open("span", gx.Attrs{gx.Attr{Key: "id", Value: "flag", Kind: gx.AttrText}}),
+//line Shell.gx:17:19
+		gx.Text(p.Flag),
+//line Shell.gx:19:7
 		p.Children,
-//line Shell.gx:17:1
+//line Shell.gx:20:1
 		gx.Toaster(),
 	)
 }
 
 var _tShell0 = gx.NewTemplate(
-	[]string{"", "\n<nav>\n  <a", ">Home</a>\n  <a", ">About</a>\n  <a", ">Join</a>\n  <a", ">Orders</a>\n</nav>\n<main>", "</main>\n", "\n"},
-	[]int{0, 1, 1, 1, 1, 1, 0},
-	[]gx.TemplateEl{{Slot: 1, Start: 9, EndStatic: 2, End: 9}, {Slot: 2, Start: 12, EndStatic: 3, End: 10}, {Slot: 3, Start: 13, EndStatic: 4, End: 9}, {Slot: 4, Start: 12, EndStatic: 5, End: 11}},
-	[]gx.TemplateRoot{{El: -1, Slot: 0}, {El: -1, Slot: -1, Name: "nav"}, {El: -1, Slot: -1, Name: "main"}, {El: -1, Slot: 6}},
+	[]string{"", "\n<nav>\n  <a", ">Home</a>\n  <a", ">About</a>\n  <a", ">Join</a>\n  <a", ">Orders</a>\n  <span", ">", "</span>\n</nav>\n<main>", "</main>\n", "\n"},
+	[]int{0, 1, 1, 1, 1, 1, 2, 1, 0},
+	[]gx.TemplateEl{{Slot: 1, Start: 9, EndStatic: 2, End: 9}, {Slot: 2, Start: 12, EndStatic: 3, End: 10}, {Slot: 3, Start: 13, EndStatic: 4, End: 9}, {Slot: 4, Start: 12, EndStatic: 5, End: 11}, {Slot: 5, Start: 14, EndStatic: 7, End: 7}},
+	[]gx.TemplateRoot{{El: -1, Slot: 0}, {El: -1, Slot: -1, Name: "nav"}, {El: -1, Slot: -1, Name: "main"}, {El: -1, Slot: 8}},
 )

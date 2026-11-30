@@ -139,7 +139,15 @@ func (adapter) Respond(w http.ResponseWriter, r *http.Request, res *gx.Response)
 	}
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
-	h.Set("Cache-Control", "no-store")
+	// The answer of a morph navigation is no-cache, as the event stream
+	// of Datastar is: the runtime keeps a copy of the page for Back only
+	// when the answer is not no-store (REQ-RTE-12). The server sends it
+	// with Vary: Gx-Nav, so a document request never gets it.
+	if res.Navigate {
+		h.Set("Cache-Control", "no-cache")
+	} else {
+		h.Set("Cache-Control", "no-store")
+	}
 	h.Set("Gx-Answer", "patches")
 	reswap := "none"
 	if transition {

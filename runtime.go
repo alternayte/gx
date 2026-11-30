@@ -131,8 +131,14 @@ type runtimeNeeds struct {
 	// validation: it loads the form module (REQ-FRM-05).
 	form bool
 	// failed is the template of the error toast of a failed form submit,
-	// for a page with a toaster and the adapter (REQ-FRM-05).
+	// for a page with a toaster and the adapter (REQ-FRM-05), and of a
+	// failed morph navigation for a page with a layout slot too
+	// (REQ-RTE-12).
 	failed string
+	// noStore is true for a page with a layout slot whose answer is
+	// Cache-Control: no-store: the navigation module keeps no copy of it
+	// (REQ-RTE-12).
+	noStore bool
 	// theme is true when the page has a theme control; the stored theme
 	// then applies before the first paint.
 	theme bool

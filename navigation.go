@@ -1,6 +1,7 @@
 package gx
 
 import (
+	"errors"
 	"net/http"
 	"strings"
 )
@@ -74,12 +75,16 @@ type navOption struct {
 
 // slotNode is the layout slot a partial navigation patches. The
 // display:contents keeps the layout's own box model. The slot carries the
-// options of the navigation, so the runtime reads them from the page
+// options of the navigation, so the runtime reads them from the page, and
+// the hash of its layout, which the runtime sends back with Gx-Layouts
 // (REQ-RTE-12).
-func slotNode(id string, nav navOption, children Node) Node {
+func slotNode(id, hash string, nav navOption, children Node) Node {
 	attrs := Attrs{
 		{Key: "data-gx-slot", Value: id},
 		{Key: "style", Value: "display:contents"},
+	}
+	if hash != "" {
+		attrs = append(attrs, Attr{Key: layoutHashAttr, Value: hash})
 	}
 	if nav.keepFocus {
 		attrs = append(attrs, Attr{Key: "data-gx-keep-focus", Value: ""})
@@ -93,12 +98,17 @@ func slotNode(id string, nav navOption, children Node) Node {
 	return El("div", attrs, children)
 }
 
+// layoutHashAttr is the attribute of a slot that holds the hash of its
+// layout (REQ-RTE-12).
+const layoutHashAttr = "data-gx-layout-hash"
+
 // chainLoader is a handler that can load its layout chain for a partial
 // navigation.
 type chainLoader interface {
 	loadChain(*Ctx) (Node, []any, error)
 	layoutIDs() []string
-	wrapFrom(Node, []any, int) Node
+	layoutHashes(*http.Request, []any) []string
+	wrapFrom(Node, []any, int, []string) Node
 }
 
 // navHandler answers a click between two pages that share a layout with a
@@ -130,63 +140,156 @@ func (h *navHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.inner.ServeHTTP(w, r)
 		return
 	}
-	ctx := &Ctx{W: w, R: r}
-	page, props, err := chain.loadChain(ctx)
-	if err != nil {
-		renderError(w, r, err)
-		return
-	}
+	// A document request of the same URL gets the page, not the patches
+	// of this answer, from the HTTP cache.
+	w.Header().Add("Vary", "Gx-Nav")
 	serverIDs := chain.layoutIDs()
-	clientIDs := splitLayouts(r.Header.Get("Gx-Layouts"))
+	clientIDs, clientHashes := splitLayouts(r.Header.Get("Gx-Layouts"))
 	common := commonPrefix(serverIDs, clientIDs)
-	if hasRouteSheets() {
-		// The runtime links the stylesheet of this page before it
-		// applies the patch, in the place of the stylesheet of the page
-		// of now (REQ-STY-13).
-		w.Header().Set("Gx-Sheet", stylesheetURL(r.Pattern))
-	}
 	if len(serverIDs) > 0 && common == 0 {
-		// No shared layout: fall back to a full load (REQ-RTE-12).
+		// No shared layout: the runtime loads the page in full, so the
+		// answer has no body and no loader runs (REQ-RTE-12).
 		w.Header().Set("Gx-Nav", "full")
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = RenderRequest(w, r, chain.wrapFrom(page, props, 0))
+		w.WriteHeader(http.StatusOK)
 		return
-	}
-	full := chain.wrapFrom(page, props, 0)
-	head := HeadOf(full)
-	subtree := chain.wrapFrom(page, props, common)
-	res := &Response{Navigate: true, Head: &head}
-	if common > 0 {
-		res.Patches = append(res.Patches, ElementPatch{
-			Mode:   ModeInner,
-			Target: `[data-gx-slot="` + serverIDs[common-1] + `"]`,
-			Node:   subtree,
-		})
-	} else {
-		res.Patches = append(res.Patches, ElementPatch{Mode: ModeInner, Target: "body", Node: subtree})
 	}
 	adapter := AdapterOf(r)
 	if adapter == nil {
 		http.Error(w, "gx: navigation needs an adapter", http.StatusInternalServerError)
 		return
 	}
+	ctx := &Ctx{W: w, R: r}
+	page, props, err := chain.loadChain(ctx)
+	if err != nil {
+		navError(w, r, adapter, err, serverIDs, common)
+		return
+	}
+	if hasRouteSheets() {
+		// The runtime links the stylesheet of this page before it
+		// applies the patch, in the place of the stylesheet of now
+		// (REQ-STY-13).
+		w.Header().Set("Gx-Sheet", stylesheetURL(r.Pattern))
+	}
+	hashes := chain.layoutHashes(r, props)
+	full := chain.wrapFrom(page, props, 0, hashes)
+	head := HeadOf(full)
+	res := &Response{Navigate: true, Head: &head}
+	if common > 0 && sameHashes(hashes, clientHashes, common) {
+		res.Patches = append(res.Patches, ElementPatch{
+			Mode:   ModeInner,
+			Target: `[data-gx-slot="` + serverIDs[common-1] + `"]`,
+			Node:   chain.wrapFrom(page, props, common, hashes),
+		})
+	} else {
+		// A kept layout shows data that changed, or the page has no
+		// layout: one morph of the body with the full tree. The morph
+		// keeps the nodes that did not change (REQ-RTE-12).
+		res.Patches = append(res.Patches, ElementPatch{Mode: ModeInner, Target: "body", Node: full})
+	}
+	respondNav(w, r, adapter, res)
+}
+
+// navError answers the error of a loader of a partial navigation. A
+// redirect, and a status with no error component, get the answer of a page.
+// An error component goes into the slot of the deepest shared layout with
+// the status of the error: the layouts around it stay (REQ-RTE-10,
+// REQ-RTE-12).
+func navError(w http.ResponseWriter, r *http.Request, adapter Adapter, err error, serverIDs []string, common int) {
+	var re *redirectError
+	status := statusFor(err)
+	views, _ := r.Context().Value(errorViewsKey{}).(map[int]func(*Ctx) Node)
+	view := views[status]
+	if errors.As(err, &re) || view == nil {
+		renderError(w, r, err)
+		return
+	}
+	node := view(&Ctx{W: w, R: r})
+	head := HeadOf(node)
+	target := "body"
+	if common > 0 {
+		target = `[data-gx-slot="` + serverIDs[common-1] + `"]`
+	}
+	respondNav(w, r, adapter, &Response{
+		Navigate: true,
+		Head:     &head,
+		Status:   status,
+		Patches:  []Patch{ElementPatch{Mode: ModeInner, Target: target, Node: node}},
+	})
+}
+
+// respondNav writes the answer of a partial navigation through the adapter.
+// The Cache-Control of a loader with no-store stays on the answer, so the
+// runtime keeps no copy of the page (REQ-RTE-12): the adapter sets a header
+// of its own.
+func respondNav(w http.ResponseWriter, r *http.Request, adapter Adapter, res *Response) {
+	if cc := w.Header().Get("Cache-Control"); strings.Contains(cc, "no-store") {
+		w = &cacheControlWriter{ResponseWriter: w, value: cc}
+	}
 	if err := adapter.Respond(w, r, res); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
 
-// splitLayouts parses the comma list a client sends back.
-func splitLayouts(header string) []string {
-	if header == "" {
-		return nil
+// cacheControlWriter puts its Cache-Control value back before the header
+// goes out.
+type cacheControlWriter struct {
+	http.ResponseWriter
+	value string
+}
+
+func (c *cacheControlWriter) WriteHeader(status int) {
+	c.Header().Set("Cache-Control", c.value)
+	c.ResponseWriter.WriteHeader(status)
+}
+
+func (c *cacheControlWriter) Write(p []byte) (int, error) {
+	c.Header().Set("Cache-Control", c.value)
+	return c.ResponseWriter.Write(p)
+}
+
+func (c *cacheControlWriter) Flush() {
+	c.Header().Set("Cache-Control", c.value)
+	if f, ok := c.ResponseWriter.(http.Flusher); ok {
+		f.Flush()
 	}
-	var out []string
-	for _, part := range strings.Split(header, ",") {
-		if part = strings.TrimSpace(part); part != "" {
-			out = append(out, part)
+}
+
+func (c *cacheControlWriter) Unwrap() http.ResponseWriter { return c.ResponseWriter }
+
+// sameHashes reports whether the browser holds each of the first n layouts
+// with the hash of the server. A layout with no hash, from a page of an
+// earlier build, differs.
+func sameHashes(server, client []string, n int) bool {
+	if len(server) < n || len(client) < n {
+		return false
+	}
+	for i := 0; i < n; i++ {
+		if server[i] == "" || server[i] != client[i] {
+			return false
 		}
 	}
-	return out
+	return true
+}
+
+// splitLayouts parses the list that the runtime sends back: "id=hash" for
+// each layout slot of the page, from the root layout inwards. The id of an
+// entry with no hash has an empty hash.
+func splitLayouts(header string) (ids, hashes []string) {
+	if header == "" {
+		return nil, nil
+	}
+	for _, part := range strings.Split(header, ",") {
+		if part = strings.TrimSpace(part); part == "" {
+			continue
+		}
+		id, hash := part, ""
+		if i := strings.LastIndexByte(part, '='); i >= 0 {
+			id, hash = part[:i], part[i+1:]
+		}
+		ids = append(ids, id)
+		hashes = append(hashes, hash)
+	}
+	return ids, hashes
 }
 
 // commonPrefix returns the number of equal leading entries.

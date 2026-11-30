@@ -135,6 +135,43 @@ async function waitFor(what: string, check: () => Promise<boolean>, timeout = 50
 
 const number = async (selector: string): Promise<number> => Number(((await page.textContent(selector)) ?? '').trim())
 
+// stay marks the document, and stayed reads the mark: a full load drops it.
+const stay = (): Promise<void> => page.evaluate(() => void ((window as unknown as { stay: boolean }).stay = true))
+const stayed = (): Promise<boolean | undefined> => page.evaluate(() => (window as unknown as { stay?: boolean }).stay)
+
+// documents lists the path of each document request of the page from now.
+function documents(): string[] {
+  const out: string[] = []
+  page.on('request', (r) => {
+    if (r.resourceType() === 'document') out.push(new URL(r.url()).pathname)
+  })
+  return out
+}
+
+// navAnswers lists the answers of the Gx-Nav requests of one path from now.
+function navAnswers(path: string): { nav: string; length: string }[] {
+  const out: { nav: string; length: string }[] = []
+  page.on('response', (r) => {
+    if (new URL(r.url()).pathname !== path || !r.request().headers()['gx-nav']) return
+    // The page can be gone before the body is read: the length tells.
+    out.push({ nav: r.headers()['gx-nav'] ?? '', length: r.headers()['content-length'] ?? '' })
+  })
+  return out
+}
+
+// link adds a link of the layout to the page.
+const link = (id: string, href: string): Promise<void> =>
+  page.evaluate(
+    ([id, href]) => {
+      const a = document.createElement('a')
+      a.id = id
+      a.href = href
+      a.textContent = id
+      document.querySelector('#nav-about')!.after(a)
+    },
+    [id, href],
+  )
+
 for (const adapter of adapters) {
   test(`REQ-ACT-09 ${adapter}: the page loads the scripts of its adapter only`, async () => {
     await open(adapter, '/')
@@ -586,8 +623,9 @@ for (const adapter of adapters) {
     expect(problems.filter((p) => !p.includes('/_gx/topics'))).toEqual([])
   })
 
-  test(`REQ-RTE-12 ${adapter}: a morph navigation that the server redirects shows the address of the page that answered`, async () => {
+  test(`REQ-RTE-12 ${adapter}: a morph navigation that the server redirects loads the page that answered in full, one time`, async () => {
     await open(adapter, '/')
+    const docs = documents()
     await page.route('**/moved', (route) => route.fulfill({ status: 302, headers: { Location: '/about' } }))
     await page.evaluate(() => {
       const a = document.createElement('a')
@@ -601,7 +639,153 @@ for (const adapter of adapters) {
     await page.waitForSelector('#about')
     const url = new URL(page.url())
     expect(url.pathname + url.hash).toBe('/about#team')
-    expect(await page.evaluate(() => (window as unknown as { stay?: boolean }).stay)).toBe(true)
+    // The target can have a different layout: the page loads in full.
+    expect(await page.evaluate(() => (window as unknown as { stay?: boolean }).stay)).toBeUndefined()
+    expect(docs).toEqual(['/about'])
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-RTE-12 ${adapter}: Back shows the kept copy of the page at once, then the answer of the server morphs it`, async () => {
+    await open(adapter, '/')
+    await stay()
+    await page.click('#nav-about')
+    await page.waitForSelector('#about')
+    const answers = navAnswers('/')
+    await page.route(
+      (url) => url.pathname === '/',
+      async (route) => {
+        if (route.request().headers()['gx-nav']) await Bun.sleep(1500)
+        await route.continue().catch(() => {})
+      },
+    )
+    await page.goBack()
+    await page.waitForSelector('#home', { timeout: 1000 })
+    expect(answers.length).toBe(0)
+    expect(await page.title()).toBe('Board')
+    expect(await page.$('#about')).toBeNull()
+    await waitFor('the answer of /', async () => answers.length === 1)
+    await Bun.sleep(200)
+    expect(await page.$('#home')).not.toBeNull()
+    expect(new URL(page.url()).pathname).toBe('/')
+    expect(await stayed()).toBe(true)
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-RTE-12 ${adapter}: Back to a page whose answer is no-store waits for the network`, async () => {
+    await open(adapter, '/')
+    await stay()
+    await link('to-nostore', '/nostore')
+    await page.click('#to-nostore')
+    await page.waitForSelector('#nostore')
+    await page.click('#nav-about')
+    await page.waitForSelector('#about')
+    const answers = navAnswers('/nostore')
+    await page.route('**/nostore', async (route) => {
+      if (route.request().headers()['gx-nav']) await Bun.sleep(800)
+      await route.continue().catch(() => {})
+    })
+    await page.goBack()
+    await Bun.sleep(300)
+    expect(await page.$('#about')).not.toBeNull()
+    expect(await page.$('#nostore')).toBeNull()
+    await page.waitForSelector('#nostore')
+    expect(answers.length).toBe(1)
+    expect(await stayed()).toBe(true)
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-RTE-12 ${adapter}: a link to a page with a different root layout loads it with one document request`, async () => {
+    await open(adapter, '/')
+    await stay()
+    const docs = documents()
+    const answers = navAnswers('/plain')
+    await link('to-plain', '/plain')
+    await page.click('#to-plain')
+    await page.waitForSelector('#plain-layout #plain')
+    expect(docs).toEqual(['/plain'])
+    expect(answers).toEqual([{ nav: 'full', length: '0' }])
+    expect(await stayed()).toBeUndefined()
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-RTE-12 ${adapter}: a link to a missing page shows the 404 component in the slot, and the layout stays`, async () => {
+    await open(adapter, '/')
+    await stay()
+    const docs = documents()
+    await link('to-gone', '/gone')
+    await page.click('#to-gone')
+    await page.waitForSelector('main #not-found')
+    expect(new URL(page.url()).pathname).toBe('/gone')
+    expect(await page.$('#nav-home')).not.toBeNull()
+    expect(await page.$('#home')).toBeNull()
+    expect(docs).toEqual([])
+    expect(await stayed()).toBe(true)
+    expect(problems).toEqual([`404 ${urls[adapter]}/gone`])
+  })
+
+  test(`REQ-RTE-12 ${adapter}: a navigation with no network keeps the page and shows an error toast`, async () => {
+    await open(adapter, '/')
+    await stay()
+    await page.route('**/about', (route) => (route.request().headers()['gx-nav'] ? route.abort() : route.continue()))
+    await page.click('#nav-about')
+    await page.waitForSelector('[data-gx-toaster] #gx-toast-nav-failed')
+    expect(new URL(page.url()).pathname).toBe('/')
+    expect(await page.$('#home')).not.toBeNull()
+    expect(await stayed()).toBe(true)
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-RTE-12 ${adapter}: a link to the page of now refreshes it with one morph navigation`, async () => {
+    await open(adapter, '/')
+    await stay()
+    const docs = documents()
+    const answers = navAnswers('/')
+    const length = await page.evaluate(() => history.length)
+    await page.click('#nav-home')
+    await waitFor('the answer of /', async () => answers.length === 1)
+    await Bun.sleep(200)
+    expect(answers.length).toBe(1)
+    expect(docs).toEqual([])
+    expect(await page.evaluate(() => history.length)).toBe(length)
+    expect(await stayed()).toBe(true)
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-RTE-12 ${adapter}: a GET form submits as a morph navigation`, async () => {
+    await open(adapter, '/')
+    await stay()
+    const docs = documents()
+    await page.evaluate(() => {
+      const form = document.createElement('form')
+      form.method = 'get'
+      form.action = '/about'
+      form.innerHTML = '<input name="q" value="gx nav"><button id="search-go" name="by" value="go">Go</button>'
+      document.querySelector('#home')!.after(form)
+    })
+    await page.click('#search-go')
+    await page.waitForSelector('#about')
+    const url = new URL(page.url())
+    expect(url.pathname + url.search).toBe('/about?q=gx+nav&by=go')
+    expect(docs).toEqual([])
+    expect(await stayed()).toBe(true)
+    await page.goBack()
+    await page.waitForSelector('#home')
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-RTE-12 ${adapter}: the layout shows the new value of its loader after a navigation`, async () => {
+    await open(adapter, '/')
+    await stay()
+    expect(((await page.textContent('#flag')) ?? '').trim()).toBe('on')
+    await fetch(urls[adapter] + '/flag/off', { method: 'POST' })
+    try {
+      await page.click('#nav-about')
+      await page.waitForSelector('#about')
+      await waitForText('#flag', 'off')
+      expect(await stayed()).toBe(true)
+    } finally {
+      await fetch(urls[adapter] + '/flag/on', { method: 'POST' })
+    }
     expect(problems).toEqual([])
   })
 

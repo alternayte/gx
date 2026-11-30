@@ -994,7 +994,7 @@ func (h *layoutHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := RenderRequest(w, r, h.wrapFrom(page, props, 0)); err != nil {
+	if err := RenderRequest(w, r, h.wrapFrom(page, props, 0, h.layoutHashes(r, props))); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
@@ -1060,15 +1060,49 @@ func (h *layoutHandler) layoutIDs() []string {
 	return out
 }
 
+// layoutHashes returns the hash of each layout with its loaded props, from
+// the root layout inwards, or nil with morph navigation off (REQ-RTE-12).
+// The hash is of the render of the layout with the slot left out: a change
+// of the page does not change it, and a change of the layout data does.
+func (h *layoutHandler) layoutHashes(r *http.Request, props []any) []string {
+	if !h.morph {
+		return nil
+	}
+	out := make([]string, len(h.layouts))
+	for i, l := range h.layouts {
+		out[i] = layoutHash(r, l.gxView(props[i], nil))
+	}
+	return out
+}
+
+// layoutHash returns the hash of the render of one layout with no slot. The
+// render has no nonce, no request URI and no flash toast, so equal data
+// gives an equal hash on each request: the active link marks follow the
+// address in the runtime (REQ-RTE-13).
+func layoutHash(r *http.Request, view Node) string {
+	b := getBuffer()
+	defer putBuffer(b)
+	st := &renderState{request: r, headWritten: true, hashes: r != nil, stable: true}
+	renderNode(b, view, st)
+	sum := fnv.New64a()
+	sum.Write(b.Bytes())
+	return strconv.FormatUint(sum.Sum64(), 36)
+}
+
 // wrapFrom wraps the page in the layouts from index from outwards. With
 // morph navigation on, each layout's children sit in a named slot so a
-// partial navigation can patch the deepest shared layout (REQ-RTE-12).
-func (h *layoutHandler) wrapFrom(page Node, props []any, from int) Node {
+// partial navigation can patch the deepest shared layout (REQ-RTE-12). The
+// slot carries the hash of its layout from hashes.
+func (h *layoutHandler) wrapFrom(page Node, props []any, from int, hashes []string) Node {
 	n := page
 	for i := len(h.layouts) - 1; i >= from; i-- {
 		children := n
 		if h.morph {
-			children = slotNode(h.layouts[i].gxID(), h.nav, n)
+			hash := ""
+			if i < len(hashes) {
+				hash = hashes[i]
+			}
+			children = slotNode(h.layouts[i].gxID(), hash, h.nav, n)
 		}
 		n = h.layouts[i].gxView(props[i], children)
 	}

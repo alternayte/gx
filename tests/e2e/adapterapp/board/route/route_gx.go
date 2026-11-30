@@ -251,6 +251,22 @@ func (in FreshOrders) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of Gone.
+func (Gone) Pattern() string { return "GET /gone" }
+
+// Bind fills Gone from the request.
+func (in *Gone) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of Gone.
+func (in Gone) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("gone")
+	return gx.BasePath() + b.String()
+}
+
 // Pattern returns the method and pattern of Halt.
 func (Halt) Pattern() string { return "POST /halt" }
 
@@ -566,6 +582,22 @@ func (in LoginPage) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of NoStore.
+func (NoStore) Pattern() string { return "GET /nostore" }
+
+// Bind fills NoStore from the request.
+func (in *NoStore) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of NoStore.
+func (in NoStore) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("nostore")
+	return gx.BasePath() + b.String()
+}
+
 // Pattern returns the method and pattern of Notify.
 func (Notify) Pattern() string { return "POST /notify" }
 
@@ -708,6 +740,22 @@ func (in Panes) URL() string {
 	var b strings.Builder
 	b.WriteString("/")
 	b.WriteString("panes")
+	return gx.BasePath() + b.String()
+}
+
+// Pattern returns the method and pattern of Plain.
+func (Plain) Pattern() string { return "GET /plain" }
+
+// Bind fills Plain from the request.
+func (in *Plain) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of Plain.
+func (in Plain) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("plain")
 	return gx.BasePath() + b.String()
 }
 

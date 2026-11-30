@@ -167,7 +167,10 @@ func (a *App) flush(w http.ResponseWriter, r *http.Request, b *bufferedWriter, n
 	var links []string
 	page := false
 	if needs != nil && needs.toast && needs.adapter && strings.Contains(ct, "text/html") {
-		needs.failed = failedToastTemplate(r)
+		needs.failed = failedToastTemplate(r, needs.nav)
+	}
+	if needs != nil && needs.nav && strings.Contains(b.header.Get("Cache-Control"), "no-store") {
+		needs.noStore = true
 	}
 	switch {
 	case needs != nil && needs.shell != nil && strings.Contains(ct, "text/html"):
@@ -296,6 +299,11 @@ func (a *App) headAssets(needs *runtimeNeeds) []byte {
 		b.WriteString(stringNonce(n, needs.nonce))
 	}
 	b.WriteString(needs.failed)
+	if needs.noStore {
+		// The navigation module keeps no copy of this page for Back
+		// (REQ-RTE-12).
+		b.WriteString(`<meta name="gx-no-store">`)
+	}
 	return b.Bytes()
 }
 

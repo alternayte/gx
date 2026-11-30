@@ -80,6 +80,10 @@ type renderState struct {
 	frags []*openFragmentState
 	// record, when set, gets each fragment of the render (c.Update).
 	record *[]fragmentRecord
+	// stable is true for the render of the hash of a layout
+	// (REQ-RTE-12): it writes no flash toast, and the state holds no
+	// nonce and no request URI, so equal data gives equal bytes.
+	stable bool
 }
 
 // HeadOf returns the merged head of a node tree (REQ-RTE-11, REQ-RTE-12).

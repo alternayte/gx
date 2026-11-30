@@ -25,7 +25,9 @@ func main() {
 		adapter, policy = htmx.Adapter(), gx.CSPOptions{}
 	}
 	app := gx.New(gx.Config{Adapter: adapter})
+	app.Errors(board.NotFound, nil, nil)
 	app.Group("/", board.Layout, gx.Nav(gx.MorphNavigation), board.Routes)
+	app.Group("/", board.PlainLayout, gx.Nav(gx.MorphNavigation), board.PlainRoutes)
 	mux := http.NewServeMux()
 	mux.Handle("/", refuse(signedOut(gx.CSP(policy)(app))))
 	// The suite changes the value of a topic key and publishes the key
@@ -42,6 +44,11 @@ func main() {
 				}
 			}
 		}()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	// The suite changes the value of the layout loader (issue 36).
+	mux.HandleFunc("POST /flag/{value}", func(w http.ResponseWriter, r *http.Request) {
+		board.SetFlag(r.PathValue("value"))
 		w.WriteHeader(http.StatusNoContent)
 	})
 	// The number of calls of the form whose handler panics (issue 30).

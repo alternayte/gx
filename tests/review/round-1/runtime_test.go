@@ -226,12 +226,16 @@ func TestREQ_RTE_12_LayoutsWithTheSameFileNameAndLine(t *testing.T) {
 	rec = httptest.NewRecorder()
 	app.ServeHTTP(rec, req)
 
+	// The layouts differ, so the answer tells the runtime to load the
+	// admin page in full, with its own layout (issue 29: no body).
 	body := rec.Body.String()
-	if !strings.Contains(body, "admin page") {
-		t.Fatalf("the answer does not hold the admin page: %d %q", rec.Code, body)
+	if rec.Header().Get("Gx-Nav") != "full" || body != "" {
+		t.Fatalf("a navigation to a page with a different layout is not a full load, so the page shows inside the shop layout: Gx-Nav %q\n%s", rec.Header().Get("Gx-Nav"), body)
 	}
-	if !strings.Contains(body, `id="admin-layout"`) {
-		t.Fatalf("a navigation to a page with a different layout sent the page without its layout, so it shows inside the shop layout:\n%s", body)
+	rec = httptest.NewRecorder()
+	app.ServeHTTP(rec, httptest.NewRequest("GET", "/admin", nil))
+	if body := rec.Body.String(); !strings.Contains(body, "admin page") || !strings.Contains(body, `id="admin-layout"`) {
+		t.Fatalf("the full load of the admin page lacks its layout:\n%s", body)
 	}
 }
 
