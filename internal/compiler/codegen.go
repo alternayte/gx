@@ -918,7 +918,12 @@ func (g *gen) attrsExpr(el *Element) string {
 		}
 		idAttr := fmt.Sprintf("gx.Attr{Key: \"id\", Value: %s, Kind: gx.AttrText}", g.fragmentID(el, el.Attrs[i].Name))
 		if spread {
+			// The id comes first and again after the spread: the last
+			// attribute of a name wins at the position of the first, and
+			// a patch finds the fragment by this id.
+			flush()
 			parts = append([]string{"gx.Attrs{" + idAttr + "}"}, parts...)
+			parts = append(parts, "gx.Attrs{"+idAttr+"}")
 		} else {
 			static = append([]string{idAttr}, static...)
 		}
@@ -1034,7 +1039,7 @@ func visitExprs(ns []Node, fn func(string)) {
 			}
 		case *Element:
 			for i := range t.Attrs {
-				if t.Attrs[i].Kind == AttrExpr {
+				if t.Attrs[i].Kind == AttrExpr || t.Attrs[i].Kind == AttrSpread {
 					fn(t.Attrs[i].Value)
 				}
 			}
