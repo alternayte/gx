@@ -1717,7 +1717,7 @@ type FormProps interface {
 }
 ```
 
-FormProps is implemented by a generated view props struct that holds a form value. The generated GxSetForm fills that field.
+FormProps is implemented by a generated view props struct that holds a form value. The generated GxSetForm fills the field whose type is the type of the value.
 
 ### type FormValue
 

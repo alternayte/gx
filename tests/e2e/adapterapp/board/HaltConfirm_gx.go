@@ -14,9 +14,14 @@ type HaltConfirmProps struct {
 	F route.HaltForm
 }
 
-// GxSetForm fills the form value prop F (REQ-FRM-03).
+// GxSetForm fills the form value prop of the type of v (REQ-FRM-03).
 func (p *HaltConfirmProps) GxSetForm(v gx.FormValue) {
-	p.F = v.(route.HaltForm)
+	switch v := v.(type) {
+	case route.HaltForm:
+		p.F = v
+	default:
+		panic("gx: HaltConfirmProps has no prop of the type of this form value")
+	}
 }
 
 func HaltConfirm(p HaltConfirmProps) gx.Node {

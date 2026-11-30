@@ -12,9 +12,14 @@ type RatingProps struct {
 	GxKey gx.Key
 }
 
-// GxSetForm fills the form value prop F (REQ-FRM-03).
+// GxSetForm fills the form value prop of the type of v (REQ-FRM-03).
 func (p *RatingProps) GxSetForm(v gx.FormValue) {
-	p.F = v.(route.RateForm)
+	switch v := v.(type) {
+	case route.RateForm:
+		p.F = v
+	default:
+		panic("gx: RatingProps has no prop of the type of this form value")
+	}
 }
 
 type RatingSignals struct {

@@ -14,9 +14,14 @@ type BasketViewProps struct {
 	GxKey gx.Key
 }
 
-// GxSetForm fills the form value prop Rate (REQ-FRM-03).
+// GxSetForm fills the form value prop of the type of v (REQ-FRM-03).
 func (p *BasketViewProps) GxSetForm(v gx.FormValue) {
-	p.Rate = v.(route.RateForm)
+	switch v := v.(type) {
+	case route.RateForm:
+		p.Rate = v
+	default:
+		panic("gx: BasketViewProps has no prop of the type of this form value")
+	}
 }
 
 func BasketView(p BasketViewProps) gx.Node {

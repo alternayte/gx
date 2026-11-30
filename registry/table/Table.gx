@@ -3,12 +3,14 @@ package table
 props {
   // Class adds classes to the table element.
   Class    string = ""
+  // Label names the scroll region around the table. A screen reader reads it when the region takes keyboard focus.
+  Label    string = ""
   // Children is the content of the table: the caption, header, body and footer.
   Children gx.Node
   // Attrs adds HTML attributes to the table element.
   Attrs    gx.Attrs = nil
 }
 
-<div data-slot="table-container" class="relative w-full overflow-x-auto">
+<div data-slot="table-container" tabindex="0" {...p.containerAttrs()} class="relative w-full overflow-x-auto rounded-sm outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px]">
   <table data-slot="table" class={gx.Cx("w-full caption-bottom text-sm", p.Class)} {...p.Attrs}>{p.Children}</table>
 </div>

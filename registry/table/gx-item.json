@@ -37,6 +37,10 @@
       "target": "ui/table/TableCaption.gx"
     },
     {
+      "path": "styles.go",
+      "target": "ui/table/styles.go"
+    },
+    {
       "path": "Table.fixtures.go",
       "target": "ui/table/Table.fixtures.go"
     },

@@ -3,6 +3,7 @@ package gx
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"mime"
 	"mime/multipart"
@@ -130,7 +131,8 @@ type FormValue interface {
 }
 
 // FormProps is implemented by a generated view props struct that holds a
-// form value (REQ-FRM-03). The generated GxSetForm fills that field.
+// form value (REQ-FRM-03). The generated GxSetForm fills the field whose type
+// is the type of the value.
 type FormProps interface {
 	GxSetForm(FormValue)
 }
@@ -420,6 +422,18 @@ func Form[In any, P any](fn func(*Ctx, In) error, view func(P) Node) *form[In, P
 		panic("gx: form view props need a generated GxSetForm; the view props struct must hold the generated form type")
 	}
 	fresh := in.GxNewForm()
+	// The view must hold a prop of the form value type: a view with several
+	// form props fills the one of this type. Fill it once here, so a wrong
+	// view fails at start, not at the first request (REQ-FRM-03).
+	func() {
+		fv := fresh.GxFormValue(nil)
+		defer func() {
+			if recover() != nil {
+				panic(fmt.Sprintf("gx: Form: the view props %T have no prop of the form type %T", p, fv))
+			}
+		}()
+		any(&p).(FormProps).GxSetForm(fv)
+	}()
 	return &form[In, P]{pattern: fresh.Pattern(), fn: fn, view: view, newIn: in.GxNewForm}
 }
 

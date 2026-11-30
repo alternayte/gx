@@ -12,9 +12,14 @@ type JoinViewProps struct {
 	F route.JoinForm
 }
 
-// GxSetForm fills the form value prop F (REQ-FRM-03).
+// GxSetForm fills the form value prop of the type of v (REQ-FRM-03).
 func (p *JoinViewProps) GxSetForm(v gx.FormValue) {
-	p.F = v.(route.JoinForm)
+	switch v := v.(type) {
+	case route.JoinForm:
+		p.F = v
+	default:
+		panic("gx: JoinViewProps has no prop of the type of this form value")
+	}
 }
 
 func JoinView(p JoinViewProps) gx.Node {

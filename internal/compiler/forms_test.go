@@ -582,3 +582,59 @@ func TestREQ_FRM_09_FileBinding(t *testing.T) {
 		t.Fatalf("file binding test: %v\n%s", err, out)
 	}
 }
+
+// TestREQ_FRM_03_TwoFormProps covers a view with two form props: the props of
+// the second form fill its own prop, and a failed submit of the second form
+// renders its error, with no panic (REQ-FRM-03, issue 38).
+func TestREQ_FRM_03_TwoFormProps(t *testing.T) {
+	t.Parallel()
+	routes := formRoutesGo + `
+type SaveToken struct {
+	gx.Route ` + "`POST /token`" + `
+	Token string
+}
+
+func (in *SaveToken) Rules() gx.Rules {
+	return gx.Rules{gx.Field(&in.Token, gx.Required)}
+}
+
+var saveToken = gx.Form(func(c *gx.Ctx, in *SaveToken) error {
+	return c.Redirect(gx.URL("/done"))
+}, SignupView)
+`
+	view := strings.Replace(formViewGx, "  F SignupForm\n", "  F SignupForm\n  Tok SaveTokenForm\n", 1)
+	view = strings.Replace(view, "</main>", `  <form {...p.Tok.Attrs()}>
+    <input {...p.Tok.Token.Attrs()} />
+    if p.Tok.Token.Error != "" {
+      <p role="alert">token: {p.Tok.Token.Error}</p>
+    }
+  </form>
+</main>`, 1)
+	test := formPageTestGo + `
+func TestTwoForms(t *testing.T) {
+	p := saveToken.Props(&SaveToken{Token: "abc"})
+	if p.Tok.Token.Value != "abc" {
+		t.Fatalf("Tok = %+v", p.Tok.Token)
+	}
+	req := httptest.NewRequest("POST", "/token", strings.NewReader("token="))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	rec := httptest.NewRecorder()
+	saveToken.ServeHTTP(rec, req)
+	if rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "token: ") {
+		t.Fatalf("invalid token = %d %q", rec.Code, rec.Body.String())
+	}
+}
+`
+	dir := writeTree(t, map[string]string{
+		"go.mod":               moduleWithGx(t),
+		"signup/routes.go":     routes,
+		"signup/SignupView.gx": view,
+		"signup/form_test.go":  test,
+	})
+	writeGenerated(t, dir)
+	cmd := exec.Command("go", "test", "-run", "TestTwoForms", "./...")
+	cmd.Dir = dir
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("two forms: %v\n%s", err, out)
+	}
+}

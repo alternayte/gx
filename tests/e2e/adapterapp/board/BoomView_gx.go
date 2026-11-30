@@ -12,9 +12,14 @@ type BoomViewProps struct {
 	F route.BoomForm
 }
 
-// GxSetForm fills the form value prop F (REQ-FRM-03).
+// GxSetForm fills the form value prop of the type of v (REQ-FRM-03).
 func (p *BoomViewProps) GxSetForm(v gx.FormValue) {
-	p.F = v.(route.BoomForm)
+	switch v := v.(type) {
+	case route.BoomForm:
+		p.F = v
+	default:
+		panic("gx: BoomViewProps has no prop of the type of this form value")
+	}
 }
 
 func BoomView(p BoomViewProps) gx.Node {

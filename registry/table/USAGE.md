@@ -30,6 +30,7 @@ Pass `class="text-right"` to a `TableHead` and its cells for a number column.
 ## Do
 
 - Put a `TableCaption` on every table.
+- Set `Label` on a table that can be wider than the screen. The scroll region around the table then has a name.
 - Use `TableHead` for header cells.
 
 ## Don't
@@ -41,4 +42,5 @@ Pass `class="text-right"` to a `TableHead` and its cells for a number column.
 
 | Key | Action |
 | --- | --- |
-| None | The component is static. |
+| Tab | Moves focus to the scroll region around the table. |
+| Left and Right arrows | Scroll a wide table when the region has focus. |

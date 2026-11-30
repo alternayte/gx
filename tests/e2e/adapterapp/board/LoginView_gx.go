@@ -12,9 +12,14 @@ type LoginViewProps struct {
 	F route.LoginForm
 }
 
-// GxSetForm fills the form value prop F (REQ-FRM-03).
+// GxSetForm fills the form value prop of the type of v (REQ-FRM-03).
 func (p *LoginViewProps) GxSetForm(v gx.FormValue) {
-	p.F = v.(route.LoginForm)
+	switch v := v.(type) {
+	case route.LoginForm:
+		p.F = v
+	default:
+		panic("gx: LoginViewProps has no prop of the type of this form value")
+	}
 }
 
 func LoginView(p LoginViewProps) gx.Node {

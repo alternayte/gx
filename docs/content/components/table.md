@@ -9,7 +9,7 @@ item: "table"
 <Example item="table" name="table-simple" label="Table: Table: Simple">
 
 ```gx
-<table.Table>
+<table.Table label="Invoices">
   <table.TableCaption>A list of invoices.</table.TableCaption>
   <table.TableHeader>
     <table.TableRow>
@@ -58,6 +58,7 @@ The command writes these files.
 | `TableHead.gx` | `ui/table/TableHead.gx` |
 | `TableCell.gx` | `ui/table/TableCell.gx` |
 | `TableCaption.gx` | `ui/table/TableCaption.gx` |
+| `styles.go` | `ui/table/styles.go` |
 | `Table.fixtures.go` | `ui/table/Table.fixtures.go` |
 | `TableBody.fixtures.go` | `ui/table/TableBody.fixtures.go` |
 | `TableCaption.fixtures.go` | `ui/table/TableCaption.fixtures.go` |
@@ -78,13 +79,15 @@ package table
 props {
   // Class adds classes to the table element.
   Class    string = ""
+  // Label names the scroll region around the table. A screen reader reads it when the region takes keyboard focus.
+  Label    string = ""
   // Children is the content of the table: the caption, header, body and footer.
   Children gx.Node
   // Attrs adds HTML attributes to the table element.
   Attrs    gx.Attrs = nil
 }
 
-<div data-slot="table-container" class="relative w-full overflow-x-auto">
+<div data-slot="table-container" tabindex="0" {...p.containerAttrs()} class="relative w-full overflow-x-auto rounded-sm outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px]">
   <table data-slot="table" class={gx.Cx("w-full caption-bottom text-sm", p.Class)} {...p.Attrs}>{p.Children}</table>
 </div>
 ```
@@ -194,6 +197,25 @@ props {
 <caption data-slot="table-caption" class={gx.Cx("mt-4 text-sm text-muted-foreground", p.Class)} {...p.Attrs}>{p.Children}</caption>
 ```
 
+```go title="ui/table/styles.go"
+package table
+
+import "github.com/alternayte/gx"
+
+// containerAttrs returns the region role and its name when the table has a
+// label. The container always takes keyboard focus, so a keyboard user can
+// scroll a wide table.
+func (p TableProps) containerAttrs() gx.Attrs {
+	if p.Label == "" {
+		return nil
+	}
+	return gx.Attrs{
+		{Key: "role", Value: "region"},
+		{Key: "aria-label", Value: p.Label},
+	}
+}
+```
+
 ```go title="ui/table/Table.fixtures.go"
 package table
 
@@ -225,7 +247,7 @@ func invoiceHead() gx.Node {
 }
 
 var TableFixtures = gx.Fixtures[TableProps]{
-	"Simple": {Children: gx.Frag(
+	"Simple": {Label: "Invoices", Children: gx.Frag(
 		TableCaption(TableCaptionProps{Children: gx.Text("A list of invoices.")}),
 		invoiceHead(),
 		TableBody(TableBodyProps{Children: invoiceRows()}),
@@ -349,7 +371,7 @@ Pass `class="text-right"` to a `TableHead` and its cells for a number column.
 <Example item="table" name="table-simple" label="Table: Table: Simple">
 
 ```gx
-<table.Table>
+<table.Table label="Invoices">
   <table.TableCaption>A list of invoices.</table.TableCaption>
   <table.TableHeader>
     <table.TableRow>
@@ -520,6 +542,7 @@ A tag sets a prop by its name with a lower-case first letter: `Class` is `class`
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `Class` | `string` | `""` | Class adds classes to the table element. |
+| `Label` | `string` | `""` | Label names the scroll region around the table. A screen reader reads it when the region takes keyboard focus. |
 | `Children` | `gx.Node` | Required | Children is the content of the table: the caption, header, body and footer. |
 | `Attrs` | `gx.Attrs` | `nil` | Attrs adds HTML attributes to the table element. |
 
@@ -585,6 +608,7 @@ A tag sets a prop by its name with a lower-case first letter: `Class` is `class`
 <docs.Card title="Do">
 
 - Put a `TableCaption` on every table.
+- Set `Label` on a table that can be wider than the screen. The scroll region around the table then has a name.
 - Use `TableHead` for header cells.
 
 </docs.Card>
@@ -600,4 +624,5 @@ A tag sets a prop by its name with a lower-case first letter: `Class` is `class`
 
 | Key | Action |
 | --- | --- |
-| None | The component is static. |
+| Tab | Moves focus to the scroll region around the table. |
+| Left and Right arrows | Scroll a wide table when the region has focus. |

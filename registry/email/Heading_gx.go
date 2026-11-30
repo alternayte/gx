@@ -25,27 +25,27 @@ func Heading(p HeadingProps) gx.Node {
 //line Heading.gx:13:1
 	switch p.level() {
 	case 2:
-//line Heading.gx:14:8
+//line Heading.gx:14:10
 		_b.Add(_tHeading0.With(
-//line Heading.gx:15:3
+//line Heading.gx:15:5
 			gx.Open("h2", gx.Attrs{gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style(p.style()))), Kind: gx.AttrStyle}}),
-//line Heading.gx:15:25
+//line Heading.gx:15:27
 			p.Children,
 		))
 	case 3:
-//line Heading.gx:16:8
+//line Heading.gx:16:10
 		_b.Add(_tHeading1.With(
-//line Heading.gx:17:3
+//line Heading.gx:17:5
 			gx.Open("h3", gx.Attrs{gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style(p.style()))), Kind: gx.AttrStyle}}),
-//line Heading.gx:17:25
+//line Heading.gx:17:27
 			p.Children,
 		))
 	default:
-//line Heading.gx:18:9
+//line Heading.gx:18:11
 		_b.Add(_tHeading2.With(
-//line Heading.gx:19:3
+//line Heading.gx:19:5
 			gx.Open("h1", gx.Attrs{gx.Attr{Key: "style", Value: string(gx.StyleJoin(gx.Style(p.style()))), Kind: gx.AttrStyle}}),
-//line Heading.gx:19:25
+//line Heading.gx:19:27
 			p.Children,
 		))
 	}
@@ -55,23 +55,23 @@ func Heading(p HeadingProps) gx.Node {
 }
 
 var _tHeading0 = gx.NewTemplate(
-	[]string{"\n  <h2", ">", "</h2>\n"},
+	[]string{"\n    <h2", ">", "</h2>\n  "},
 	[]int{0, 1},
-	[]gx.TemplateEl{{Slot: 0, Start: 3, EndStatic: 2, End: 5}},
+	[]gx.TemplateEl{{Slot: 0, Start: 5, EndStatic: 2, End: 5}},
 	[]gx.TemplateRoot{{El: 0, Slot: -1}},
 )
 
 var _tHeading1 = gx.NewTemplate(
-	[]string{"\n  <h3", ">", "</h3>\n"},
+	[]string{"\n    <h3", ">", "</h3>\n  "},
 	[]int{0, 1},
-	[]gx.TemplateEl{{Slot: 0, Start: 3, EndStatic: 2, End: 5}},
+	[]gx.TemplateEl{{Slot: 0, Start: 5, EndStatic: 2, End: 5}},
 	[]gx.TemplateRoot{{El: 0, Slot: -1}},
 )
 
 var _tHeading2 = gx.NewTemplate(
-	[]string{"\n  <h1", ">", "</h1>\n"},
+	[]string{"\n    <h1", ">", "</h1>\n"},
 	[]int{0, 1},
-	[]gx.TemplateEl{{Slot: 0, Start: 3, EndStatic: 2, End: 5}},
+	[]gx.TemplateEl{{Slot: 0, Start: 5, EndStatic: 2, End: 5}},
 	[]gx.TemplateRoot{{El: 0, Slot: -1}},
 )
 

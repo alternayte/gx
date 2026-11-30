@@ -47,6 +47,9 @@ func GxDevSymbols() gx.DevPackage {
 			"TableProps":        reflect.TypeFor[TableProps](),
 			"TableRowProps":     reflect.TypeFor[TableRowProps](),
 		},
+		Methods: map[string]reflect.Value{
+			"TableProps.containerAttrs": reflect.ValueOf(TableProps.containerAttrs),
+		},
 	}
 }
 

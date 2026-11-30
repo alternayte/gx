@@ -12,9 +12,14 @@ type RevokeRowProps struct {
 	F route.RevokeForm
 }
 
-// GxSetForm fills the form value prop F (REQ-FRM-03).
+// GxSetForm fills the form value prop of the type of v (REQ-FRM-03).
 func (p *RevokeRowProps) GxSetForm(v gx.FormValue) {
-	p.F = v.(route.RevokeForm)
+	switch v := v.(type) {
+	case route.RevokeForm:
+		p.F = v
+	default:
+		panic("gx: RevokeRowProps has no prop of the type of this form value")
+	}
 }
 
 func RevokeRow(p RevokeRowProps) gx.Node {

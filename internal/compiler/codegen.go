@@ -284,25 +284,52 @@ func generateFile(l *loader, p *Package, name string, f *File, res *typesResult)
 }
 
 // emitFormSetter writes the GxSetForm method of a view props struct when a
-// prop holds a generated form value (REQ-FRM-03).
+// prop holds a generated form value (REQ-FRM-03). A view can hold several
+// form values: the method fills the prop whose type is the type of the value,
+// so one view serves each of its forms. When two props have the same form
+// type, the first one is filled.
 func (g *gen) emitFormSetter(f *File, name string) {
 	pt := g.res.propTypes[f]
 	if pt == nil || g.res.formIface == nil {
 		return
 	}
-	for i, fld := range f.Props {
+	var cases []int
+	for i := range f.Props {
 		if i >= len(pt) || pt[i] == nil || !types.Implements(pt[i], g.res.formIface) {
 			continue
 		}
-		g.write("")
-		g.write("// GxSetForm fills the form value prop %s (REQ-FRM-03).", fld.Name)
-		g.write("func (p *%sProps) GxSetForm(v gx.FormValue) {", name)
-		g.ind++
-		g.write("p.%s = v.(%s)", fld.Name, fld.Type)
-		g.ind--
-		g.write("}")
+		dup := false
+		for _, j := range cases {
+			if types.Identical(pt[i], pt[j]) {
+				dup = true
+				break
+			}
+		}
+		if !dup {
+			cases = append(cases, i)
+		}
+	}
+	if len(cases) == 0 {
 		return
 	}
+	g.write("")
+	g.write("// GxSetForm fills the form value prop of the type of v (REQ-FRM-03).")
+	g.write("func (p *%sProps) GxSetForm(v gx.FormValue) {", name)
+	g.ind++
+	g.write("switch v := v.(type) {")
+	for _, i := range cases {
+		g.write("case %s:", f.Props[i].Type)
+		g.ind++
+		g.write("p.%s = v", f.Props[i].Name)
+		g.ind--
+	}
+	g.write("default:")
+	g.ind++
+	g.write(`panic("gx: %sProps has no prop of the type of this form value")`, name)
+	g.ind--
+	g.write("}")
+	g.ind--
+	g.write("}")
 }
 
 func (g *gen) write(format string, args ...any) {

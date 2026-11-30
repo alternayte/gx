@@ -18,9 +18,14 @@ type ComposerProps struct {
 	GxKey gx.Key
 }
 
-// GxSetForm fills the form value prop F (REQ-FRM-03).
+// GxSetForm fills the form value prop of the type of v (REQ-FRM-03).
 func (p *ComposerProps) GxSetForm(v gx.FormValue) {
-	p.F = v.(route.SendForm)
+	switch v := v.(type) {
+	case route.SendForm:
+		p.F = v
+	default:
+		panic("gx: ComposerProps has no prop of the type of this form value")
+	}
 }
 
 type ComposerSignals struct {
