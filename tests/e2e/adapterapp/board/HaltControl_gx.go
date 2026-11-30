@@ -3,6 +3,8 @@
 package board
 
 import (
+	"adapterapp/board/route"
+
 	gx "github.com/alternayte/gx"
 	alertdialog "github.com/alternayte/gx/registry/alert-dialog"
 )
@@ -25,12 +27,16 @@ func HaltControl(p HaltControlProps) gx.Node {
 		value("shuts", p.Shuts),
 //line HaltControl.gx:13:3
 		alertdialog.AlertDialog(alertdialog.AlertDialogProps{Id: "shut-dialog", Title: "Shut the board?", Trigger: trigger("shut-open", "Shut"), Confirm: shutConfirm()}),
+//line HaltControl.gx:16:3
+		gx.Open("dialog", gx.Attrs{gx.Attr{Key: "data-gx-dismiss", Value: "manual", Kind: gx.AttrText}, gx.Attr{Key: "aria-label", Value: "Shut the board", Kind: gx.AttrText}}),
+//line HaltControl.gx:17:5
+		gx.Open("button", gx.Attrs{gx.Attr{Key: "id", Value: "plain-confirm", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.On("click", "POST", (route.Shut{}).URL(), "")}),
 	)
 }
 
 var _tHaltControl0 = gx.NewTemplate(
-	[]string{"\n<section", ">\n  ", "\n  ", "\n</section>\n"},
-	[]int{0, 1, 1},
-	[]gx.TemplateEl{{Slot: 0, Start: 1, EndStatic: 3, End: 11}},
+	[]string{"\n<section", ">\n  ", "\n  ", "\n  \n  <dialog", ">\n    <button", ">Shut</button>\n  </dialog>\n</section>\n"},
+	[]int{0, 1, 1, 1, 2},
+	[]gx.TemplateEl{{Slot: 0, Start: 1, EndStatic: 5, End: 37}, {Slot: 3, Start: 6, EndStatic: 5, End: 26}, {Slot: 4, Start: 6, EndStatic: 5, End: 14}},
 	[]gx.TemplateRoot{{El: 0, Slot: -1}},
 )

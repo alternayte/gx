@@ -307,8 +307,8 @@ export const mount = async (root: ShadowRoot, answer: Answer, host: Host): Promi
   // (REQ-ACT-18).
   let kept: Record<string, unknown> | undefined
 
-  // run runs the statements of an on: handler.
-  const run = (text: string): void => {
+  // run runs the statements of an on: handler of the element.
+  const run = (text: string, el: Element): void => {
     let tree = JSON.parse(text) as Tree
     if (tree[0] === 'keep') {
       // An optimistic directive: the action of the element takes the
@@ -331,7 +331,7 @@ export const mount = async (root: ShadowRoot, answer: Answer, host: Host): Promi
           store.set(a as string[], (store.get(a as string[]) as number) - 1)
           break
         case 'call':
-          void call(a as string, b as string, statement[3] as string)
+          void call(a as string, b as string, statement[3] as string, el)
           break
         default:
           throw new Error('gx: the widget script does not know the statement ' + String(op))
@@ -380,7 +380,10 @@ export const mount = async (root: ShadowRoot, answer: Answer, host: Host): Promi
   }
 
   // call invokes an action of the server with the signals of the widget.
-  const call = (method: string, url: string, scope: string): Promise<void> => {
+  // An element with data-gx-close="success" closes its overlay when the
+  // answer has no error (REQ-REG-07).
+  const call = (method: string, url: string, scope: string, el: Element): Promise<void> => {
+    const overlay = overlayOf(el)
     const headers: Record<string, string> = { 'Gx-Scope': scope, Accept: 'application/json' }
     const init: RequestInit = { method, headers }
     let path = url
@@ -395,6 +398,7 @@ export const mount = async (root: ShadowRoot, answer: Answer, host: Host): Promi
     const saved = kept
     kept = undefined
     return send(path, init).then((ok) => {
+      if (ok) overlay?.dispatchEvent(new CustomEvent('gx:close', { bubbles: true }))
       if (!ok && saved && alive) {
         store.merge(saved, false, [])
         scan()
@@ -541,12 +545,12 @@ export const mount = async (root: ShadowRoot, answer: Answer, host: Host): Promi
     if (base === 'init') {
       if (started.get(el) !== text) {
         started.set(el, text)
-        timed(() => run(text), mods)()
+        timed(() => run(text, el), mods)()
       }
       return undefined
     }
     if (base === 'on-intersect') {
-      const handler = timed(() => run(text), mods)
+      const handler = timed(() => run(text, el), mods)
       const observer = new IntersectionObserver((entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue
@@ -558,12 +562,12 @@ export const mount = async (root: ShadowRoot, answer: Answer, host: Host): Promi
       return () => observer.disconnect()
     }
     if (base === 'on-interval') {
-      const timer = setInterval(() => run(text), duration(mods.get('duration'), 1000))
+      const timer = setInterval(() => run(text, el), duration(mods.get('duration'), 1000))
       return () => clearInterval(timer)
     }
     if (base.startsWith('on:')) {
       const event = base.slice(3)
-      const inner = timed(() => run(text), mods)
+      const inner = timed(() => run(text, el), mods)
       const outside = mods.has('outside')
       const handler = (e: Event): void => {
         // A click of a different part of the page: the path of the event

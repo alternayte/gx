@@ -305,8 +305,9 @@ test('REQ-ISL-20 a dialog of the registry works in the widget: open, focus trap,
   // Escape closes it.
   await page.keyboard.press('Escape')
   await waitComposer(page, `!root.querySelector('#composer-discard').open`)
-  // The button of the footer closes the dialog and invokes its action:
-  // the toast of the answer shows in the widget.
+  // The button of the footer invokes its action, and data-gx-close="success"
+  // closes the dialog when the answer has no error: the toast of the answer
+  // shows in the widget.
   await page.locator('shop-composer button', { hasText: /^Discard$/ }).click()
   await waitComposer(page, `root.querySelector('#composer-discard').open`)
   await page.locator('shop-composer button', { hasText: 'Discard the draft' }).click()

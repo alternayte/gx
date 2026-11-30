@@ -11,4 +11,9 @@ props {
 <section id="halt-control">
   {value("shuts", p.Shuts)}
   {alertdialog.AlertDialog(alertdialog.AlertDialogProps{Id: "shut-dialog", Title: "Shut the board?", Trigger: trigger("shut-open", "Shut"), Confirm: shutConfirm()})}
+  {/* A dialog with no id: the runtime finds its counterpart by its
+      position below the section. The suite opens it. */}
+  <dialog data-gx-dismiss="manual" aria-label="Shut the board">
+    <button id="plain-confirm" type="button" on:click={route.Shut{}}>Shut</button>
+  </dialog>
 </section>

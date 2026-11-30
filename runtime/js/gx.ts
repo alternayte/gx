@@ -731,11 +731,11 @@ if (typeof document !== 'undefined') {
   // A patch that renders a modal dialog closed closes it first. The capture
   // listener of the window runs before the patch listener of Datastar.
   window.addEventListener('datastar-fetch', (e) => {
-    const { type, argsRaw } = (e as CustomEvent<{ type: string; argsRaw?: { elements?: string } }>).detail
+    const { type, argsRaw } = (e as CustomEvent<{ type: string; argsRaw?: { elements?: string; mode?: string; selector?: string } }>).detail
     if (type !== 'datastar-patch-elements' || !argsRaw?.elements) return
     const t = document.createElement('template')
     t.innerHTML = argsRaw.elements
-    shut(t.content)
+    shut(t.content, argsRaw.mode === 'inner' && argsRaw.selector ? document.querySelector(argsRaw.selector) : null)
   }, true)
   document.addEventListener('submit', (e) => {
     if (!adapterPresent()) return

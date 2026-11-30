@@ -713,6 +713,15 @@ for (const adapter of adapters) {
     expect(await modal('shut-dialog')).toBe(false)
     expect(await page.evaluate(() => (document.getElementById('shut-dialog') as HTMLDialogElement).open)).toBe(false)
     await takesClicks()
+    // A dialog with no id closes too: its position below the section is
+    // the same in the new content.
+    const plain = () => page.evaluate(() => document.querySelector('#halt-control dialog:not([id])')!.matches(':modal'))
+    await page.evaluate(() => (document.querySelector('#halt-control dialog:not([id])') as HTMLDialogElement).showModal())
+    expect(await plain()).toBe(true)
+    await page.click('#plain-confirm')
+    await waitForText('#shuts', String(before + 2))
+    expect(await plain()).toBe(false)
+    await takesClicks()
     expect(problems).toEqual([])
   })
 }

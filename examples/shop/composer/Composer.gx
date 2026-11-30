@@ -40,7 +40,7 @@ signals {
           <button.Button variant={button.Outline}>Discard</button.Button>
         </:trigger>
         <:footer>
-          <button type="button" data-gx-close class="rounded-md border border-border px-3 py-1.5 text-sm" on:click={route.Discard{}}>Discard the draft</button>
+          <button type="button" data-gx-close="success" class="rounded-md border border-border px-3 py-1.5 text-sm" on:click={route.Discard{}}>Discard the draft</button>
         </:footer>
       </dialog.Dialog>
     </div>

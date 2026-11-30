@@ -41,10 +41,20 @@ export const track = (request: Promise<Response>): Promise<Response> => {
 // shut closes each modal dialog that the new content of a patch renders
 // closed, before the morph. A morph removes the open attribute, and the
 // browser runs no close steps for that: the dialog stays modal, and the rest
-// of the page stays inert.
-export const shut = (root: ParentNode): void => {
+// of the page stays inert. The counterpart of a dialog is the element with
+// its id in the new content. A dialog with no id has its counterpart at the
+// same position below its nearest parent with an id, or below at: the
+// element whose new children root holds (a patch of the inner mode).
+export const shut = (root: ParentNode, at?: Element | null): void => {
   document.querySelectorAll<HTMLDialogElement>('dialog:modal').forEach((d) => {
-    const n = d.id ? root.querySelector('#' + CSS.escape(d.id)) : null
-    if (n && !n.hasAttribute('open')) d.close()
+    const path: number[] = []
+    let a: Element | null = d
+    while (a && a !== at && !a.id) {
+      path.unshift([...(a.parentElement?.children ?? [])].indexOf(a))
+      a = a.parentElement
+    }
+    let n: ParentNode | Element | null | undefined = !a ? null : a === at ? root : root.querySelector('#' + CSS.escape(a.id))
+    for (const i of path) n = n?.children[i]
+    if (n instanceof Element && n.localName === 'dialog' && !n.hasAttribute('open')) d.close()
   })
 }

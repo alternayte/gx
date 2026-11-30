@@ -79,7 +79,7 @@ func Composer(p ComposerProps) gx.Node {
 			button.Button(button.ButtonProps{Variant: button.Outline, Size: button.Md, Type: "button", Class: "", Children: _tComposer9, Attrs: nil}),
 		), Footer: _tComposer11.With(
 //line Composer.gx:43:11
-			gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "rounded-md border border-border px-3 py-1.5 text-sm", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-close", true), gx.On("click", "POST", (route.Discard{}).URL(), gx.ScopeString("composer.Composer", p.GxKey))}),
+			gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "rounded-md border border-border px-3 py-1.5 text-sm", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Attr{Key: "data-gx-close", Value: "success", Kind: gx.AttrText}, gx.On("click", "POST", (route.Discard{}).URL(), gx.ScopeString("composer.Composer", p.GxKey))}),
 		), Open: false, Class: "", Children: nil, Attrs: nil}),
 	))
 //line Composer.gx:21:3

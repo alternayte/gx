@@ -81,13 +81,24 @@
 
   // A swap that renders a modal dialog closed closes it first. A morph
   // removes the open attribute, and the browser runs no close steps for
-  // that: the dialog stays modal, and the rest of the page stays inert.
-  function shut(fragment) {
+  // that: the dialog stays modal, and the rest of the page stays inert. The
+  // counterpart of a dialog is the element with its id in the fragment. A
+  // dialog with no id has its counterpart at the same position below its
+  // nearest parent with an id, or below the target of an inner swap: the
+  // fragment holds its new children. It is the rule of close.ts.
+  function shut(fragment, at) {
     var open = document.querySelectorAll('dialog:modal')
     for (var i = 0; i < open.length; i++) {
       var d = open[i]
-      var n = d.id ? fragment.querySelector('#' + CSS.escape(d.id)) : null
-      if (n && !n.hasAttribute('open')) d.close()
+      var path = []
+      var a = d
+      while (a && a !== at && !a.id) {
+        path.unshift(Array.prototype.indexOf.call(a.parentElement ? a.parentElement.children : [], a))
+        a = a.parentElement
+      }
+      var n = !a ? null : a === at ? fragment : fragment.querySelector('#' + CSS.escape(a.id))
+      for (var j = 0; n && j < path.length; j++) n = n.children[path[j]]
+      if (n && n.localName === 'dialog' && !n.hasAttribute('open')) d.close()
     }
   }
 
@@ -102,7 +113,7 @@
   // children of the element that carries hx-swap-oob.
   htmx.defineExtension('gx', {
     handleSwap: function (style, target, fragment) {
-      if (style.indexOf('gx-') === 0) shut(fragment)
+      if (style.indexOf('gx-') === 0) shut(fragment, style === 'gx-inner' ? target : null)
       if (style === 'gx-morph') {
         return Idiomorph.morph(target, fragment.childNodes, { morphStyle: 'outerHTML', callbacks: callbacks })
       }
