@@ -12,7 +12,9 @@
 //   [data-gx-dismiss]     overlay that closes on Escape or outside click
 //   [data-gx-open]        on a trigger, selects the overlay to open; on a
 //                         custom overlay, marks it open until dismiss
-//   [data-gx-close]       closes the nearest overlay
+//   [data-gx-close]       closes the nearest overlay; the value success
+//                         lets the click go and closes the overlay when
+//                         the answer of its request has no error
 //
 // A roving container follows the horizontal or vertical arrow keys, Home,
 // End and typeahead on printable keys. `data-gx-roving="nowrap"` stops at
@@ -232,11 +234,15 @@ export const install = (r: Document | ShadowRoot): void => {
   }
 
   // onOpenClick wires the generic overlay contract: data-gx-open points at
-  // the element to open, data-gx-close closes the nearest overlay.
+  // the element to open, data-gx-close closes the nearest overlay. With the
+  // value success the click goes on, for example as the submit of a form:
+  // the core runtime closes the overlay when the answer has no error, with
+  // the event gx:close.
   const onOpenClick = (e: Event): void => {
     const at = e.target as Element | null
     const closeButton = at?.closest?.('[data-gx-close]') as HTMLElement | null
     if (closeButton) {
+      if (closeButton.getAttribute('data-gx-close') === 'success') return
       const target =
         (closeButton.closest('[data-gx-dismiss]') as HTMLElement | null) ??
         (closeButton.closest('dialog[open], [popover]:popover-open') as HTMLElement | null)
@@ -272,6 +278,7 @@ export const install = (r: Document | ShadowRoot): void => {
 
   {
     r.addEventListener('click', onOpenClick)
+    r.addEventListener('gx:close', (e) => close(e.target as HTMLElement))
     // A range input with data-gx-behavior paints its range up to --gx-fill.
     r.addEventListener('input', (e) => {
       const el = e.target as HTMLInputElement | null

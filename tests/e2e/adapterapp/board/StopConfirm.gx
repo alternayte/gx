@@ -1,0 +1,11 @@
+package board
+
+import "adapterapp/board/route"
+
+props {
+}
+
+<span class="contents">
+  <button id="stop-fail" type="button" data-gx-close="success" on:click={route.Fail{}}>Fail</button>
+  <button id="stop-confirm" type="button" data-gx-close="success" on:click={route.Stop{}}>Stop</button>
+</span>

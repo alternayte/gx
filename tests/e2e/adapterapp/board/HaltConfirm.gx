@@ -1,0 +1,18 @@
+package board
+
+import "adapterapp/board/route"
+import "github.com/alternayte/gx/registry/button"
+import "github.com/alternayte/gx/registry/input"
+
+props {
+  F route.HaltForm
+}
+
+{/* The form of the confirm dialog: a submit that closes the dialog on
+    success, and a typed field on the registry input (issue 23). */}
+<form {...p.F.Attrs()} data-gx-close="success" novalidate>
+  <label for={p.F.Email.ID}>Email</label>
+  {input.Input(input.InputProps{Type: "email", Attrs: p.F.Email.Attrs()})}
+  <p id={p.F.Email.ID + "-error"} role="alert">{p.F.Email.Error}</p>
+  {button.Button(button.ButtonProps{Type: "submit", Attrs: gx.Attrs{{Key: "id", Value: "halt-submit"}}, Children: gx.Text("Halt")})}
+</form>

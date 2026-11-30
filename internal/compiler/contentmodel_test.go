@@ -56,6 +56,9 @@ func TestREQ_AUT_23_ContentModel(t *testing.T) {
 		{"one id in the two branches of an if", "<div>\n  if p.On {\n    <p id=\"a\">One</p>\n  } else {\n    <p id=\"a\">Two</p>\n  }\n</div>", nil},
 		{"one id in a branch and after it", "<div>\n  if p.On {\n    <p id=\"a\">One</p>\n  }\n  <p id=\"a\">Two</p>\n</div>", []string{"GX2019 5"}},
 
+		{"two attributes with one name", "<div>\n<input id=\"a\" name=\"q\" aria-label=\"Q\" name={p.ID}>\n<p hidden hidden>One</p>\n</div>", []string{"GX2022 2", "GX2022 3"}},
+		{"two classes, two styles and a spread", "<div>\n<p class=\"a\" class={p.ID} style=\"color: red\" style=\"margin: 0\" {...p.Attrs}>One</p>\n</div>", nil},
+
 		{"a div in a paragraph", `<p>Text <div>Box</div></p>`, []string{"GX2020 1"}},
 		{"a list item with no list, a row with no table", "<div>\n<li>One</li>\n<tr><td>One</td></tr>\n</div>", []string{"GX2020 2", "GX2020 3"}},
 		{"a list and a table", "<div>\n<ul><li>One</li></ul>\n<table><tbody><tr><td>One</td></tr></tbody></table>\n<p>Text <span>more</span></p>\n</div>", nil},

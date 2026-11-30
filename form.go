@@ -498,6 +498,12 @@ func (f *form[In, P]) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(ctx.res.Patches) > 0 {
+		if ctx.res.Err != nil {
+			// The answer of a handler error has status 200, so that its
+			// toast shows; the mark tells the runtime that the form did
+			// not succeed (REQ-ACT-10).
+			w.Header().Set(errorHeader, "1")
+		}
 		f.respond(w, r, ctx.res)
 		return
 	}
@@ -579,6 +585,9 @@ func (f *form[In, P]) invalid(w http.ResponseWriter, r *http.Request, in FormInp
 			http.Error(w, "gx: form element #"+id+" is missing from the form view", http.StatusInternalServerError)
 			return
 		}
+		// The patch has status 200; the mark tells the runtime that the
+		// form has a field error, so an overlay of the form stays open.
+		w.Header().Set(errorHeader, "1")
 		err := write(w, &Response{Patches: []Patch{ElementPatch{
 			Mode:   ModeMorph,
 			Target: idSelector(id),

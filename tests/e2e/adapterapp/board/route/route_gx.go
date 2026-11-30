@@ -170,6 +170,87 @@ func (in FreshOrders) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of Halt.
+func (Halt) Pattern() string { return "POST /halt" }
+
+// GxBindForm fills Halt and returns one message key per field
+// that did not convert (REQ-FRM-07).
+func (in *Halt) GxBindForm(r *http.Request) (map[string]string, error) {
+	errs := map[string]string{}
+	{
+		if v := gx.FormText(r, "email"); v != "" {
+			in.Email = string(v)
+		}
+	}
+	return errs, nil
+}
+
+// Bind fills Halt from the request.
+func (in *Halt) Bind(r *http.Request) error {
+	errs, err := in.GxBindForm(r)
+	if err != nil {
+		return err
+	}
+	for _, name := range gx.FieldNames(errs) {
+		return fmt.Errorf("gx: %s: %s", name, errs[name])
+	}
+	return nil
+}
+
+// URL returns the path of Halt.
+func (in Halt) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("halt")
+	return gx.BasePath() + b.String()
+}
+
+// HaltForm is the generated form value of Halt (REQ-FRM-03).
+type HaltForm struct {
+	gx.FormMeta
+	Email gx.FormField[string]
+}
+
+// GxFormValue fills the form value of Halt (REQ-FRM-03).
+func (in *Halt) GxFormValue(errs map[string]string) gx.FormValue {
+	f := HaltForm{FormMeta: gx.FormMeta{Name: "halt", ID: "halt-form", Action: in.URL(), Method: "POST", Enctype: ""}}
+	f.Email = gx.FormField[string]{Name: "email", ID: gx.FieldID("halt", "email"), Value: in.Email, ErrorKey: errs["email"], Error: gx.Translate(errs["email"], gx.DefaultMessage(errs["email"])), Constraints: gx.Attrs{gx.Bool("required", true), gx.Attr{Key: "type", Value: "email", Kind: gx.AttrText}}, ValidateURL: gx.ValidateURL(in.URL(), "email")}
+	return f
+}
+
+// GxFieldName returns the form field name of a field pointer (REQ-FRM-02).
+func (in *Halt) GxFieldName(ptr any) string {
+	switch ptr {
+	case any(&in.Email):
+		return "email"
+	}
+	return ""
+}
+
+// GxNewForm returns a fresh Halt (REQ-FRM-02).
+func (in *Halt) GxNewForm() gx.FormInput { return &Halt{} }
+
+// GxRunForm calls the form handler with the concrete input type (REQ-FRM-02).
+func (in *Halt) GxRunForm(ctx *gx.Ctx, fn any) error {
+	return fn.(func(*gx.Ctx, *Halt) error)(ctx, in)
+}
+
+// Pattern returns the method and pattern of HaltPage.
+func (HaltPage) Pattern() string { return "GET /halt" }
+
+// Bind fills HaltPage from the request.
+func (in *HaltPage) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of HaltPage.
+func (in HaltPage) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("halt")
+	return gx.BasePath() + b.String()
+}
+
 // Pattern returns the method and pattern of Home.
 func (Home) Pattern() string { return "GET /{$}" }
 
@@ -383,6 +464,22 @@ func (in Seen) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of Shut.
+func (Shut) Pattern() string { return "POST /shut" }
+
+// Bind fills Shut from the request.
+func (in *Shut) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of Shut.
+func (in Shut) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("shut")
+	return gx.BasePath() + b.String()
+}
+
 // Pattern returns the method and pattern of SignIn.
 func (SignIn) Pattern() string { return "GET /signin" }
 
@@ -396,6 +493,22 @@ func (in SignIn) URL() string {
 	var b strings.Builder
 	b.WriteString("/")
 	b.WriteString("signin")
+	return gx.BasePath() + b.String()
+}
+
+// Pattern returns the method and pattern of Stop.
+func (Stop) Pattern() string { return "POST /stop" }
+
+// Bind fills Stop from the request.
+func (in *Stop) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of Stop.
+func (in Stop) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("stop")
 	return gx.BasePath() + b.String()
 }
 

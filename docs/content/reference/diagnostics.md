@@ -43,6 +43,7 @@ Each page shows the cause, an example that gives the diagnostic, and the fix.
 | [GX2019](/errors/GX2019/) | One id on two elements of a component. |
 | [GX2020](/errors/GX2020/) | Element in a parent where a browser moves or drops it. |
 | [GX2021](/errors/GX2021/) | Warning: a heading skips a level. |
+| [GX2022](/errors/GX2022/) | Two attributes with one name on one element. |
 
 ## Routes
 

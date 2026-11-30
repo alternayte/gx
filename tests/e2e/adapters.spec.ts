@@ -4,13 +4,14 @@
 import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test'
 import { type Browser, type Page } from 'playwright-core'
 import { freePort, launchBrowser } from './harness'
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { spawn, type Subprocess } from 'bun'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 
 const repo = fileURLToPath(new URL('../..', import.meta.url))
+const axeSource = readFileSync(new URL('./node_modules/axe-core/axe.min.js', import.meta.url), 'utf8')
 const adapters = ['datastar', 'htmx'] as const
 type Adapter = (typeof adapters)[number]
 
@@ -630,6 +631,88 @@ for (const adapter of adapters) {
     await waitForText('#hand', 'patched')
     expect(new URL(page.url()).pathname).toBe('/')
     expect(await page.evaluate(() => (window as unknown as { stay?: boolean }).stay)).toBe(true)
+    expect(problems).toEqual([])
+  })
+  // modal reports whether the dialog is modal, and inc shows that the rest
+  // of the page takes a click: a modal dialog makes it inert.
+  const modal = (id: string): Promise<boolean> => page.evaluate((id) => document.getElementById(id)!.matches(':modal'), id)
+  async function takesClicks(): Promise<void> {
+    const before = await number('#inc-value')
+    await page.click('#inc', { timeout: 2000 })
+    await waitForText('#inc-value', String(before + 1))
+  }
+
+  test(`REQ-AUT-09 ${adapter}: a typed field on the registry input renders one name and one id, and the form sends it`, async () => {
+    const html = await (await fetch(urls[adapter] + '/halt')).text()
+    const tag = html.match(/<input[^>]*data-slot="input"[^>]*>/)?.[0] ?? ''
+    expect(tag.match(/ name="/g)?.length).toBe(1)
+    expect(tag.match(/ id="/g)?.length).toBe(1)
+    expect(tag).toContain('name="email"')
+    await open(adapter, '/halt')
+    await page.click('#halt-open')
+    await waitFor('the open dialog', () => modal('halt-dialog'))
+    await page.addScriptTag({ content: axeSource })
+    const label = await page.evaluate(async () => {
+      const axe = (window as unknown as { axe: { run: (ctx: unknown, opts: unknown) => Promise<{ violations: { id: string }[] }> } }).axe
+      const result = await axe.run('#halt-dialog', { runOnly: ['label', 'duplicate-id-active', 'duplicate-id'] })
+      return result.violations.map((v) => v.id)
+    })
+    expect(label).toEqual([])
+    await page.fill('#halt-dialog input[type="email"]', 'robin@example.com')
+    await page.click('#halt-submit')
+    await waitForText('#halt-email', 'robin@example.com')
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-REG-07 ${adapter}: a confirm dialog with a form submit and data-gx-close="success" runs the handler and closes`, async () => {
+    await open(adapter, '/halt')
+    const before = await number('#halts')
+    await page.click('#halt-open')
+    await waitFor('the open dialog', () => modal('halt-dialog'))
+    // A rule failure keeps the dialog open and shows the error.
+    await page.fill('#halt-dialog input[type="email"]', 'robin')
+    await page.click('#halt-submit')
+    await waitFor('the field error', async () => ((await page.textContent('#halt-dialog [role="alert"]')) ?? '').trim() !== '')
+    await Bun.sleep(200)
+    expect(await modal('halt-dialog')).toBe(true)
+    expect(await number('#halts')).toBe(before)
+    // A valid submit runs the handler and closes the dialog.
+    await page.fill('#halt-dialog input[type="email"]', 'robin@example.com')
+    await page.click('#halt-submit')
+    await waitForText('#halts', String(before + 1))
+    await waitFor('the closed dialog', async () => !(await modal('halt-dialog')))
+    expect(await page.evaluate(() => (document.getElementById('halt-dialog') as HTMLDialogElement).open)).toBe(false)
+    await takesClicks()
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-REG-07 ${adapter}: an on: action with data-gx-close="success" closes its dialog on success only`, async () => {
+    await open(adapter, '/halt')
+    const before = await number('#stops')
+    await page.click('#stop-open')
+    await waitFor('the open dialog', () => modal('stop-dialog'))
+    // A handler error shows a toast, and the dialog stays open.
+    await page.click('#stop-fail')
+    await page.waitForSelector('#gx-toaster [data-gx-toast][data-kind="error"]')
+    await Bun.sleep(200)
+    expect(await modal('stop-dialog')).toBe(true)
+    await page.click('#stop-confirm')
+    await waitForText('#stops', String(before + 1))
+    await waitFor('the closed dialog', async () => !(await modal('stop-dialog')))
+    await takesClicks()
+    expect(problems).toEqual([])
+  })
+
+  test(`REQ-REG-07 ${adapter}: a patch of the element that holds an open modal dialog, with the dialog closed, leaves the page usable`, async () => {
+    await open(adapter, '/halt')
+    const before = await number('#shuts')
+    await page.click('#shut-open')
+    await waitFor('the open dialog', () => modal('shut-dialog'))
+    await page.click('#shut-confirm')
+    await waitForText('#shuts', String(before + 1))
+    expect(await modal('shut-dialog')).toBe(false)
+    expect(await page.evaluate(() => (document.getElementById('shut-dialog') as HTMLDialogElement).open)).toBe(false)
+    await takesClicks()
     expect(problems).toEqual([])
   })
 }

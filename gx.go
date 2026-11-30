@@ -409,6 +409,9 @@ func renderNode(b *bytes.Buffer, n Node, st *renderState) {
 // script. The element of a tree and the open tag of a template value both
 // use it, so the two give the same bytes (REQ-AUT-21).
 func writeAttrs(b *bytes.Buffer, name string, attrs Attrs, st *renderState) {
+	if hasDuplicateName(attrs) {
+		attrs = mergeAttrs(attrs)
+	}
 	for _, a := range attrs {
 		if a.Kind == AttrBool {
 			if a.Value == "true" {
@@ -511,6 +514,61 @@ func writeAttrs(b *bytes.Buffer, name string, attrs Attrs, st *renderState) {
 		b.WriteString(escapeAttr(st.nonce))
 		b.WriteByte('"')
 	}
+}
+
+// attrName reports whether a is an attribute with a name of HTML. An action
+// invocation and a client expression are placeholders that the render
+// resolves; they are not names, and two of them are not one attribute.
+func attrName(a Attr) bool {
+	return a.Key != "" && a.Key[0] != 0 && strings.IndexByte(a.Value, 0) < 0
+}
+
+// hasDuplicateName reports whether two attributes of attrs have one name.
+// An element has few attributes, so the check compares each pair and makes
+// no allocation.
+func hasDuplicateName(attrs Attrs) bool {
+	for i := 1; i < len(attrs); i++ {
+		if !attrName(attrs[i]) {
+			continue
+		}
+		for j := 0; j < i; j++ {
+			if attrs[j].Key == attrs[i].Key && attrName(attrs[j]) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// mergeAttrs returns attrs with one attribute for each name, as JSX does:
+// the last attribute of a name wins, at the position of the first. So a
+// spread replaces a static attribute of a component (issue 23). The
+// classes of each class attribute join in source order (REQ-AUT-10), and
+// the declarations of each style attribute join.
+func mergeAttrs(attrs Attrs) Attrs {
+	out := make(Attrs, 0, len(attrs))
+	for _, a := range attrs {
+		at := -1
+		if attrName(a) {
+			for j := range out {
+				if out[j].Key == a.Key && attrName(out[j]) {
+					at = j
+					break
+				}
+			}
+		}
+		switch {
+		case at < 0:
+			out = append(out, a)
+		case a.Key == "class" && a.Kind != AttrBool && out[at].Kind != AttrBool:
+			out[at].Value = Classes(out[at].Value, a.Value)
+		case a.Key == "style" && a.Kind != AttrBool && out[at].Kind != AttrBool:
+			out[at].Value = string(StyleJoin(Style(out[at].Value), Style(a.Value)))
+		default:
+			out[at] = a
+		}
+	}
+	return out
 }
 
 // hasAttr reports whether attrs holds key.

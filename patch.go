@@ -177,8 +177,12 @@ func Scope(r *http.Request) string {
 
 // attrValue returns the value of a named attribute, or "".
 func attrValue(attrs Attrs, name string) string {
-	for _, a := range attrs {
-		if a.Key == name && a.Kind != AttrBool {
+	// The last attribute of a name is the one that the render writes.
+	for i := len(attrs) - 1; i >= 0; i-- {
+		if a := attrs[i]; a.Key == name {
+			if a.Kind == AttrBool {
+				return ""
+			}
 			return a.Value
 		}
 	}

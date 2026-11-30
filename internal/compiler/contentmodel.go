@@ -188,6 +188,7 @@ func (c *contentCheck) walk(ns []Node, parents []*Element, branch []branchStep) 
 }
 
 func (c *contentCheck) element(el *Element, parents []*Element, branch []branchStep) {
+	c.duplicateAttrs(el)
 	if a := findAttr(el, "id"); a != nil && a.Kind == AttrString && a.Value != "" {
 		c.ids[a.Value] = append(c.ids[a.Value], idUse{el: el, branch: branch})
 	}
@@ -346,4 +347,28 @@ func exclusive(a, b []branchStep) bool {
 		}
 	}
 	return false
+}
+
+// duplicateAttrs reports two attributes of one name in the tag of one
+// element. The render writes the last one, so the first one has no effect.
+// The class and style attributes join, and a directive is not an HTML
+// attribute.
+func (c *contentCheck) duplicateAttrs(el *Element) {
+	seen := map[string]bool{}
+	for i := range el.Attrs {
+		a := &el.Attrs[i]
+		switch {
+		case a.Kind != AttrString && a.Kind != AttrBool && a.Kind != AttrExpr:
+			continue
+		case a.Name == "class" || a.Name == "style" || a.Name == "active" || isDirective(a.Name):
+			continue
+		}
+		name := strings.ToLower(a.Name)
+		if seen[name] {
+			c.report(CodeDuplicateAttr, el, "the <"+el.Name+"> has two "+name+" attributes: the render writes the last one",
+				"remove one of the two")
+			continue
+		}
+		seen[name] = true
+	}
 }

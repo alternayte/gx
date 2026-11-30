@@ -88,6 +88,10 @@ A loop that holds an input, a component with signals or a transition needs a key
 
 A component gets no attribute that it does not declare. To pass HTML attributes through, declare a prop of type `gx.Attrs` and spread it, as `Card` does.
 
+An element gets one attribute for each name. When two attributes have one name, the last one wins, at the place of the first one. So a spread after a static attribute replaces it. For example, `<input name={p.Name} {...p.Attrs}>` takes the name from `p.Attrs` when `p.Attrs` holds one.
+
+The values of two `class` attributes join in source order, and the values of two `style` attributes join too. `gx check` reports two attributes with one name in the tag of one element. Read [GX2022](/errors/GX2022/).
+
 ## Slots
 
 A slot is a prop.

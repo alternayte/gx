@@ -116,6 +116,7 @@ Gx generates `route.SignupForm` with one typed field for each input field. A fie
 
 - `p.F.Attrs()` gives the form element its id, method, action and marker.
 - `p.F.Email.Attrs()` gives a control its name, id, value, constraints and ARIA state.
+- A registry control takes the attributes of a field through its `Attrs` prop: `<input.Input type="email" attrs={p.F.Email.Attrs()} />`. The name and the id of the field replace the empty defaults of the component.
 - `data-gx-validate="blur"` or `"input"` checks one field on the server and patches only its error.
 
 ```gx title="account/SignupView.gx"
@@ -198,6 +199,25 @@ button[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 ```
 
 An element that invokes an action with an `on:` directive gets the same mark. Read [Actions and signals](/guides/actions-and-signals/#a-request-in-flight).
+
+## A form in a dialog
+
+Give the form or its submit button `data-gx-close="success"` to close the dialog when the submit succeeds. The submit goes to the action of the form. The runtime closes the nearest dialog or popover when the answer arrives with a status of 2xx and no error mark.
+
+- A rule failure or a `gx.FieldError` keeps the dialog open. The form shows the error.
+- A handler error keeps the dialog open. The error toast shows.
+- `data-gx-close` with no value closes the dialog and sends nothing.
+
+```gx
+<form {...p.F.Attrs()} data-gx-close="success">
+  <label for={p.F.Email.ID}>Email</label>
+  <input.Input type="email" attrs={p.F.Email.Attrs()} />
+  <p id={p.F.Email.ID + "-error"} role="alert">{p.F.Email.Error}</p>
+  <button.Button type="submit">Halt</button.Button>
+</form>
+```
+
+The server marks the answer of a field error or a handler error with the header `Gx-Error`. The answer has the status 200, so that the patch or the toast reaches the page.
 
 ## Messages
 

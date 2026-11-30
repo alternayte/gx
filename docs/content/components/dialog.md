@@ -136,6 +136,26 @@ The theme must define these tokens: `--background`, `--foreground`, `--border`, 
 </dialog.Dialog>
 ```
 
+## Confirm with a form
+
+Put a form in `Footer`, and give the form `data-gx-close="success"`. The submit goes to the action of the form. The dialog closes when the answer has no error. A field error keeps the dialog open and shows the error.
+
+```gx
+<dialog.Dialog id="rename" title="Rename the board" footer={RenameForm(RenameFormProps{F: p.F})}>
+  <:trigger><button.Button variant={button.Outline}>Rename</button.Button></:trigger>
+</dialog.Dialog>
+```
+
+```gx
+<form {...p.F.Attrs()} data-gx-close="success">
+  <label for={p.F.Name.ID}>Name</label>
+  <input.Input attrs={p.F.Name.Attrs()} />
+  <button.Button type="submit">Save</button.Button>
+</form>
+```
+
+A button with an `on:` action and `data-gx-close="success"` works in the same way. `data-gx-close` with no value closes the dialog and sends nothing.
+
 ## Examples
 
 ### Default

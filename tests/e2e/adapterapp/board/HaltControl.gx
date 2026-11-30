@@ -1,0 +1,14 @@
+package board
+
+import "adapterapp/board/route"
+import "github.com/alternayte/gx/registry/alert-dialog"
+
+props {
+  Shuts int
+}
+
+{/* The action patches this element. Its dialog renders closed. */}
+<section id="halt-control">
+  {value("shuts", p.Shuts)}
+  {alertdialog.AlertDialog(alertdialog.AlertDialogProps{Id: "shut-dialog", Title: "Shut the board?", Trigger: trigger("shut-open", "Shut"), Confirm: shutConfirm()})}
+</section>

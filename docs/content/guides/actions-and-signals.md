@@ -118,6 +118,10 @@ items := p.Items
 
 A redirect loads the next page in full. A toast that the handler queues with a redirect does not go to the current page. It goes in the signed cookie `gx_flash`. `gx.Toaster()` shows it on the next page. Read [Forms](/guides/forms/#the-answers-of-a-submit).
 
+Give an element with an `on:` action the attribute `data-gx-close="success"`. The runtime then closes the nearest dialog or popover when the answer has a status of 2xx and no header `Gx-Error`. An error of the handler keeps the dialog open. Read [Forms](/guides/forms/#a-form-in-a-dialog).
+
+A patch can render an open modal dialog closed, for example a patch of the element that holds the dialog. The runtime then closes the dialog before the morph, so the rest of the page takes clicks again. The runtime finds the dialog by its id.
+
 An answer that is a page and not patches loads that page in full. An example is the redirect to the sign-in page that a middleware sends for an expired session. The rule is for the requests that Gx writes: an `on:` action, a form and the action of a toast. A Datastar action or an `hx-get` that you write by hand keeps the swap of its adapter.
 
 Gx generates a function for each fragment and a `Signals` struct for each component with signals. Here they are `IndexViewItems` and `IndexViewSignals`.

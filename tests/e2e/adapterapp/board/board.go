@@ -11,6 +11,7 @@ import (
 	"adapterapp/board/route"
 
 	"github.com/alternayte/gx"
+	"github.com/alternayte/gx/registry/button"
 )
 
 // state is the server state of the app. The suite runs one browser page at
@@ -164,9 +165,43 @@ var signInPage = gx.Page(func(c *gx.Ctx, in route.SignIn) (SignInProps, error) {
 	return SignInProps{}, nil
 }, SignIn)
 
+var haltPage = gx.Page(func(c *gx.Ctx, in route.HaltPage) (HaltViewProps, error) {
+	props := halt.Props(&route.Halt{})
+	state.Lock()
+	defer state.Unlock()
+	props.Halts, props.Stops, props.Shuts, props.Inc = state.counts["halts"], state.counts["stops"], state.counts["shuts"], state.inc
+	return props, nil
+}, HaltView)
+
+// halt counts the valid submits of the confirm dialog and shows the email
+// that the form sent (issue 23, issue 24).
+var halt = gx.Form(func(c *gx.Ctx, in *route.Halt) error {
+	state.Lock()
+	state.counts["halts"]++
+	n := state.counts["halts"]
+	state.Unlock()
+	return c.Patch(value("halts", n), gx.El("output", gx.Attrs{{Key: "id", Value: "halt-email"}}, gx.Text(in.Email)))
+}, HaltView)
+
+var stop = gx.Action(func(c *gx.Ctx, in route.Stop) error {
+	state.Lock()
+	state.counts["stops"]++
+	n := state.counts["stops"]
+	state.Unlock()
+	return c.Patch(value("stops", n))
+})
+
+var shut = gx.Action(func(c *gx.Ctx, in route.Shut) error {
+	state.Lock()
+	state.counts["shuts"]++
+	n := state.counts["shuts"]
+	state.Unlock()
+	return c.Patch(HaltControl(HaltControlProps{Shuts: n}))
+})
+
 // Routes lists every page, action and form of the slice.
 var Routes = gx.Collect(homePage, aboutPage, inc, addLast, addFirst, swap, drop, leave, notify, emit, fail, quiet,
-	fade, lazy, seen, tick, count, joinPage, join, signInPage, ordersPage, freshOrders)
+	fade, lazy, seen, tick, count, joinPage, join, signInPage, ordersPage, freshOrders, haltPage, halt, stop, shut)
 
 // orders holds the value of each topic key and the number of runs of the
 // action of a page that listens to it (REQ-ACT-22).
@@ -196,3 +231,14 @@ var freshOrders = gx.Action(func(c *gx.Ctx, in route.FreshOrders) error {
 	orders.Unlock()
 	return c.Patch(value("orders-value", v), value("orders-runs", runs))
 })
+
+// trigger is the registry button that opens a dialog.
+func trigger(id, label string) gx.Node {
+	return button.Button(button.ButtonProps{Attrs: gx.Attrs{{Key: "id", Value: id}}, Children: gx.Text(label)})
+}
+
+// shutConfirm is the confirm button of the dialog that the action patches.
+// It has no data-gx-close: the patch closes the dialog.
+func shutConfirm() gx.Node {
+	return gx.El("button", gx.Attrs{{Key: "id", Value: "shut-confirm"}, {Key: "type", Value: "button"}, gx.On("click", "POST", route.Shut{}.URL(), "")}, gx.Text("Shut"))
+}

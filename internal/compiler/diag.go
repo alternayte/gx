@@ -41,6 +41,7 @@ const (
 	CodeDuplicateID       = "GX2019"
 	CodeBadParent         = "GX2020"
 	CodeHeadingOrder      = "GX2021"
+	CodeDuplicateAttr     = "GX2022"
 
 	CodeTrustedHTML = "GX7001"
 	CodeSecret      = "GX7002"
@@ -166,6 +167,7 @@ var Catalog = []Info{
 	{CodeDuplicateID, "one id on two elements of a component"},
 	{CodeBadParent, "element in a parent where a browser moves or drops it"},
 	{CodeHeadingOrder, "heading skips a level"},
+	{CodeDuplicateAttr, "two attributes with one name on one element"},
 	{CodeURLAttr, "dynamic URL attribute"},
 	{CodeUnrenderable, "value cannot render as text"},
 	{CodeRouteField, "route field type cannot bind"},

@@ -5,9 +5,11 @@ import (
 	"strings"
 )
 
-// errorHeader marks the answer of an action whose handler gave an error. The
-// answer has status 200, so that the toast reaches the browser (REQ-ACT-10);
-// the runtime reads the header to put optimistic signals back (REQ-ACT-18).
+// errorHeader marks the answer of an action whose handler gave an error, and
+// the answer of a form with a field error or a handler error. The answer has
+// status 200, so that the toast or the patch reaches the browser
+// (REQ-ACT-10). The runtime reads the header to put optimistic signals back
+// (REQ-ACT-18), and an overlay with data-gx-close="success" stays open.
 const errorHeader = "Gx-Error"
 
 // KeepSignal returns the text that reads one signal of a component instance

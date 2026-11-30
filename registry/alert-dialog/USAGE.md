@@ -11,6 +11,23 @@ A modal that asks for a decision.
 </alertdialog.AlertDialog>
 ```
 
+## Confirm with a form
+
+Put a form in the confirm slot, and give the form `data-gx-close="success"`. The submit goes to the action of the form. The alert dialog closes when the answer has no error. A field error keeps the alert dialog open and shows the error.
+
+```gx
+<alertdialog.AlertDialog id="halt" title="Halt the line?">
+  <:trigger><button.Button variant={button.Outline}>Halt</button.Button></:trigger>
+  <:confirm>
+    <form {...p.F.Attrs()} data-gx-close="success">
+      <button.Button variant={button.Destructive} type="submit">Halt</button.Button>
+    </form>
+  </:confirm>
+</alertdialog.AlertDialog>
+```
+
+A button with an `on:` action and `data-gx-close="success"` works in the same way. `data-gx-close` with no value closes the alert dialog and sends nothing.
+
 ## Do
 
 - Follow the question with the two outcomes.

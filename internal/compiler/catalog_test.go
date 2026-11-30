@@ -51,6 +51,7 @@ func TestREQ_AUT_19_DiagnosticCatalog(t *testing.T) {
 		"GX2019 | one id on two elements of a component",
 		"GX2020 | element in a parent where a browser moves or drops it",
 		"GX2021 | heading skips a level",
+		"GX2022 | two attributes with one name on one element",
 		"GX2011 | dynamic URL attribute",
 		"GX2013 | value cannot render as text",
 		"GX3000 | route field type cannot bind",

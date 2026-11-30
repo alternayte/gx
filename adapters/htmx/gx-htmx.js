@@ -66,6 +66,31 @@
     }
   })
 
+  // An element with data-gx-close="success", or inside a form with it,
+  // closes its overlay when the answer of its request has no error status
+  // and no Gx-Error header (REQ-REG-07). The element is still in the page
+  // before the swap. The behaviour runtime closes the overlay on gx:close.
+  document.addEventListener('htmx:beforeOnLoad', function (e) {
+    var el = e.detail.elt
+    var at = el && el.closest && el.closest('[data-gx-close="success"]')
+    var overlay = at && (at.closest('[data-gx-dismiss]') || at.closest('dialog[open],[popover]:popover-open'))
+    var xhr = e.detail.xhr
+    if (!overlay || xhr.status < 200 || xhr.status >= 300 || xhr.getResponseHeader('Gx-Error') !== null) return
+    overlay.dispatchEvent(new CustomEvent('gx:close', { bubbles: true }))
+  })
+
+  // A swap that renders a modal dialog closed closes it first. A morph
+  // removes the open attribute, and the browser runs no close steps for
+  // that: the dialog stays modal, and the rest of the page stays inert.
+  function shut(fragment) {
+    var open = document.querySelectorAll('dialog:modal')
+    for (var i = 0; i < open.length; i++) {
+      var d = open[i]
+      var n = d.id ? fragment.querySelector('#' + CSS.escape(d.id)) : null
+      if (n && !n.hasAttribute('open')) d.close()
+    }
+  }
+
   // A morph keeps the content that an island wrote (REQ-ISL-04).
   var callbacks = {
     beforeNodeMorphed: function (from) {
@@ -77,6 +102,7 @@
   // children of the element that carries hx-swap-oob.
   htmx.defineExtension('gx', {
     handleSwap: function (style, target, fragment) {
+      if (style.indexOf('gx-') === 0) shut(fragment)
       if (style === 'gx-morph') {
         return Idiomorph.morph(target, fragment.childNodes, { morphStyle: 'outerHTML', callbacks: callbacks })
       }

@@ -1,0 +1,32 @@
+package board
+
+import "adapterapp/board/route"
+import "github.com/alternayte/gx/registry/alert-dialog"
+
+props {
+  F     route.HaltForm
+  Halts int = 0
+  Stops int = 0
+  Shuts int = 0
+  Inc   int = 0
+}
+
+<gx.Head title="Halt" />
+<h1 id="halt">Halt</h1>
+<section>
+  {value("halts", p.Halts)}
+  <output id="halt-email"></output>
+  {value("stops", p.Stops)}
+  {value("inc-value", p.Inc)}
+  <button id="inc" type="button" on:click={route.Inc{}}>Add one</button>
+</section>
+
+{/* A form submit that closes its dialog when the answer has no error. The
+    registry components come from a different module, so the view calls
+    their functions. */}
+{alertdialog.AlertDialog(alertdialog.AlertDialogProps{Id: "halt-dialog", Title: "Halt the board?", Trigger: trigger("halt-open", "Halt"), Confirm: HaltConfirm(HaltConfirmProps{F: p.F})})}
+
+{/* An on: action that closes its dialog when the answer has no error. */}
+{alertdialog.AlertDialog(alertdialog.AlertDialogProps{Id: "stop-dialog", Title: "Stop the board?", Trigger: trigger("stop-open", "Stop"), Confirm: StopConfirm(StopConfirmProps{})})}
+
+<HaltControl shuts={p.Shuts} />

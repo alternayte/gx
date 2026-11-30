@@ -8,6 +8,7 @@
 // of actions. Nothing here reads the document of the host for the state of
 // a widget, so two widgets and a Datastar of the host do not share signals
 // (REQ-ISL-21).
+import { overlayOf } from './close'
 import { evaluate, type Tree } from './widget-eval'
 
 type WidgetError = { status: number; key: string; field?: string }
@@ -415,7 +416,10 @@ export const mount = async (root: ShadowRoot, answer: Answer, host: Host): Promi
       for (const [name, value] of data) if (typeof value === 'string') params.append(name, value)
       init.body = params
     }
-    await send(path, init)
+    // A form with data-gx-close="success" closes its overlay when the
+    // answer has no error (REQ-REG-07).
+    const overlay = overlayOf(submitter ?? form)
+    if (await send(path, init)) overlay?.dispatchEvent(new CustomEvent('gx:close', { bubbles: true }))
     // A form that came back with errors has a summary: it takes the focus.
     root.querySelector<HTMLElement>('[data-gx-error-summary]')?.focus()
   }

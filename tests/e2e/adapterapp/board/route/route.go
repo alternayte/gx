@@ -124,3 +124,32 @@ type FreshOrders struct {
 	gx.Route `POST /orders/{key}/fresh`
 	Key      string
 }
+
+// HaltPage is the page of the confirm dialogs (issue 24).
+type HaltPage struct {
+	gx.Route `GET /halt`
+}
+
+// Halt is the form of the confirm dialog. Its field joins the registry
+// input through a spread (issue 23).
+type Halt struct {
+	gx.Route `POST /halt`
+	Email    string
+}
+
+// Rules declares the rules of the form.
+func (in *Halt) Rules() gx.Rules {
+	return gx.Rules{gx.Field(&in.Email, gx.Required, gx.Email)}
+}
+
+// Stop is the on: action of a confirm button that closes its dialog on
+// success.
+type Stop struct {
+	gx.Route `POST /stop`
+}
+
+// Shut answers with a patch of the element that holds an open dialog, with
+// the dialog closed.
+type Shut struct {
+	gx.Route `POST /shut`
+}

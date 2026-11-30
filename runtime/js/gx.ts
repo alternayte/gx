@@ -1,6 +1,7 @@
 // The Gx browser runtime. `just runtime` builds this file to gx.js, which
 // package gx embeds. Keep it free of bare imports: users never run a
 // bundler for the core runtime.
+import { closeOn, overlayOf, shut, started, track } from './close'
 import { installCSRF, loadHeader } from './csrf'
 import { keep, type Kept } from './optimistic'
 import { held, pend, settle } from './pend'
@@ -551,6 +552,10 @@ const roomDeps: Deps = {
 // Attach the CSRF token to every same-origin write, Datastar's fetches
 // included (SI-03).
 installCSRF(restoreSignals)
+// An on: action of an element with data-gx-close="success" closes its
+// overlay when its answer has no error.
+const fetched = globalThis.fetch
+globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => track(fetched(input, init))
 
 // adapterPresent reports whether the page loaded a hypermedia adapter.
 // loadIslands loads the island loader when a patch or a morph navigation
@@ -649,8 +654,11 @@ const submitForm = async (form: HTMLFormElement, submitter: HTMLElement | null):
   if (submitting.has(form)) return
   submitting.add(form)
   const done = busy(form, submitter)
+  const overlay = overlayOf(submitter ?? form)
   try {
-    if (!(await sendForm(form, submitter))) return
+    const res = await sendForm(form, submitter)
+    if (!res) return
+    closeOn(overlay, res)
   } finally {
     submitting.delete(form)
     done()
@@ -668,9 +676,9 @@ const submitForm = async (form: HTMLFormElement, submitter: HTMLElement | null):
   updateActive()
 }
 
-// sendForm posts the form and applies the answer. It reports false when the
-// form went to a full submit.
-const sendForm = async (form: HTMLFormElement, submitter: HTMLElement | null): Promise<boolean> => {
+// sendForm posts the form and applies the answer. It returns the answer, or
+// undefined when the form went to a full submit.
+const sendForm = async (form: HTMLFormElement, submitter: HTMLElement | null): Promise<Response | undefined> => {
   const data = new FormData(form)
   const token = cookie('gx_csrf')
   if (token !== '' && !data.has('gx_csrf')) data.set('gx_csrf', token)
@@ -699,13 +707,13 @@ const sendForm = async (form: HTMLFormElement, submitter: HTMLElement | null): P
     body,
   }).catch(() => undefined)
   // The answer is a page, and the fetch wrapper loads it (REQ-FRM-05).
-  if (res?.headers.has(loadHeader)) return false
+  if (res?.headers.has(loadHeader)) return
   if (!res || !res.ok || !res.body) {
     form.submit()
-    return false
+    return
   }
   await applyAnswer(res)
-  return true
+  return res
 }
 
 // An adapter with an HTML answer hands the head of a navigation to the
@@ -718,7 +726,17 @@ if (typeof document !== 'undefined') {
   document.addEventListener('datastar-fetch', (e) => {
     const { type, el } = (e as CustomEvent<{ type: string; el: Element }>).detail
     settle(type, el)
+    if (type === 'started') started(el)
   })
+  // A patch that renders a modal dialog closed closes it first. The capture
+  // listener of the window runs before the patch listener of Datastar.
+  window.addEventListener('datastar-fetch', (e) => {
+    const { type, argsRaw } = (e as CustomEvent<{ type: string; argsRaw?: { elements?: string } }>).detail
+    if (type !== 'datastar-patch-elements' || !argsRaw?.elements) return
+    const t = document.createElement('template')
+    t.innerHTML = argsRaw.elements
+    shut(t.content)
+  }, true)
   document.addEventListener('submit', (e) => {
     if (!adapterPresent()) return
     const form = (e.target as Element | null)?.closest?.('form[data-gx-form]') as HTMLFormElement | null
