@@ -66,9 +66,9 @@ jobs:
       matrix:
         include:
           - shard: 1
-            specs: "a11y.spec.ts adapters.spec.ts keyboard.spec.ts dev.spec.ts actions.spec.ts widget.spec.ts export.spec.ts"
+            specs: "a11y.spec.ts adapters.spec.ts keyboard.spec.ts dev.spec.ts actions.spec.ts widget.spec.ts"
           - shard: 2
-            specs: "--except a11y.spec.ts adapters.spec.ts keyboard.spec.ts dev.spec.ts actions.spec.ts widget.spec.ts export.spec.ts"
+            specs: "--except a11y.spec.ts adapters.spec.ts keyboard.spec.ts dev.spec.ts actions.spec.ts widget.spec.ts"
     name: e2e (${{ matrix.shard }})
     runs-on: ubuntu-latest
     steps:
