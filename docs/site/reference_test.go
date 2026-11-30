@@ -34,7 +34,12 @@ func propDescriptions(t *testing.T, file string) map[string]string {
 		case trimmed == "}":
 			return out
 		case strings.HasPrefix(trimmed, "//"):
-			doc = append(doc, strings.TrimSpace(strings.TrimPrefix(trimmed, "//")))
+			text := strings.TrimSpace(strings.TrimPrefix(trimmed, "//"))
+			// A gx:fuzz marker is a rule of the component, not the
+			// text of a prop: the compiler leaves it out of the prop doc.
+			if !strings.HasPrefix(text, "gx:fuzz") {
+				doc = append(doc, text)
+			}
 		case trimmed != "":
 			out[strings.Fields(trimmed)[0]] = strings.Join(doc, " ")
 			doc = nil
