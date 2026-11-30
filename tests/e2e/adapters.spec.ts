@@ -671,6 +671,31 @@ for (const adapter of adapters) {
     expect(problems).toEqual([])
   })
 
+  test(`REQ-RTE-12 ${adapter}: on:load runs one time after Back with a kept copy and after a refresh link`, async () => {
+    await open(adapter, '/')
+    await stay()
+    const loads: string[] = []
+    page.on('request', (r) => {
+      if (new URL(r.url()).pathname === '/lazy') loads.push(r.method())
+    })
+    await page.click('#nav-about')
+    await page.waitForSelector('#about')
+    await page.goBack()
+    await page.waitForSelector('#home')
+    await waitForText('#lazy-value', '1')
+    await Bun.sleep(500)
+    expect(loads.length).toBe(1)
+    expect(((await page.textContent('#lazy-value')) ?? '').trim()).toBe('1')
+    await page.click('#nav-home')
+    await waitFor('the second load', async () => loads.length === 2)
+    await waitForText('#lazy-value', '1')
+    await Bun.sleep(500)
+    expect(loads.length).toBe(2)
+    expect(((await page.textContent('#lazy-value')) ?? '').trim()).toBe('1')
+    expect(await stayed()).toBe(true)
+    expect(problems).toEqual([])
+  })
+
   test(`REQ-RTE-12 ${adapter}: Back to a page whose answer is no-store waits for the network`, async () => {
     await open(adapter, '/')
     await stay()

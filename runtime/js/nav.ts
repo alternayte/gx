@@ -215,18 +215,106 @@ const keepCopy = (key: string): void => {
   if (copies.size > copiesMax) copies.delete(copies.keys().next().value as string)
 }
 
+// isLoad reports whether an element runs an action when it comes into the
+// page: on:load is data-init under Datastar and an hx-trigger that starts
+// with load under htmx.
+const isLoad = (el: Element): boolean =>
+  [...el.attributes].some((a) => a.name.startsWith('data-init') || (a.name === 'hx-trigger' && /^\s*load\b/.test(a.value)))
+
+const loads = (root: ParentNode): Element[] => [...root.querySelectorAll('*')].filter(isLoad)
+
+// held holds the on:load elements of a kept copy. Their trigger attributes
+// carry the prefix data-gx-held- until the answer of the server: the copy
+// and its answer run each on:load action one time, after the answer.
+const held = new Set<Element>()
+const heldPrefix = 'data-gx-held-'
+
+// hold renames the trigger attributes of the on:load elements under root.
+// A copy of a page with held elements holds them as they are.
+const hold = (root: ParentNode): void => {
+  for (const el of root.querySelectorAll('*')) {
+    if ([...el.attributes].some((a) => a.name.startsWith(heldPrefix))) held.add(el)
+  }
+  for (const el of loads(root)) {
+    for (const a of [...el.attributes]) {
+      if (!a.name.startsWith('data-init') && a.name !== 'hx-trigger') continue
+      el.setAttribute(heldPrefix + a.name, a.value)
+      el.removeAttribute(a.name)
+    }
+    held.add(el)
+  }
+}
+
+// release gives the held elements their trigger attributes back, so the
+// adapter runs them: the copy stays when its answer fails.
+const release = (): void => {
+  for (const el of held) {
+    if (!el.isConnected) continue
+    for (const a of [...el.attributes]) {
+      if (!a.name.startsWith(heldPrefix)) continue
+      el.removeAttribute(a.name)
+      el.setAttribute(a.name.slice(heldPrefix.length), a.value)
+    }
+    htmxOf()?.process(el)
+  }
+  held.clear()
+}
+
+const htmxOf = (): { process: (el: Element) => void } | undefined =>
+  (globalThis as { htmx?: { process: (el: Element) => void } }).htmx
+
+// patchedRoot returns the element that the answer of a navigation put new
+// content into: the slot of the deepest layout that the page kept, or the
+// body when the answer morphed the body (a kept layout changed its hash,
+// or no layout stayed). was holds the slots and their hashes before.
+const patchedRoot = (was: [Element, string][]): Element => {
+  const now = slots()
+  let n = 0
+  while (n < was.length && n < now.length && was[n][0] === now[n]) n++
+  for (let i = 0; i < n; i++) if (now[i].getAttribute('data-gx-layout-hash') !== was[i][1]) return document.body
+  return n > 0 ? now[n - 1] : document.body
+}
+
+// rerun runs the on:load actions of the content that a navigation applied,
+// one time, as a full load does (REQ-RTE-12). A morph keeps an element whose
+// action ran before, and an adapter runs on:load only for an element that
+// comes into the page: such an element gets a copy of itself in its place.
+// A new element ran its action already. A held element of a kept copy gets
+// its trigger back from the morph: Datastar runs it on the change of the
+// attribute. htmx ran its first init on the copy, so under htmx it gets a
+// copy of itself too.
+const rerun = (root: Element, before: WeakSet<Element>): void => {
+  const again: Element[] = []
+  for (const el of loads(root)) {
+    if (held.delete(el) && !htmxOf()) continue
+    if (!before.has(el) || again.some((o) => o.contains(el))) continue
+    again.push(el)
+  }
+  for (const el of again) {
+    const fresh = el.cloneNode(true) as Element
+    el.replaceWith(fresh)
+    htmxOf()?.process(fresh)
+  }
+  release()
+}
+
 // showCopy puts the kept copy of a page into the outermost slot, when the
 // page of now has the same root layout. The answer of the server then
-// morphs the page: the Turbo preview rule.
+// morphs the page: the Turbo preview rule. Its on:load actions wait for
+// the answer.
 const showCopy = (key: string): boolean => {
   const copy = copies.get(key)
   const slot = slots()[0]
   if (!copy || !slot || slot.getAttribute('data-gx-slot') !== copy.root) return false
-  slot.innerHTML = copy.html
+  release()
+  const t = document.createElement('template')
+  t.innerHTML = copy.html
+  hold(t.content)
+  slot.replaceChildren(t.content)
   document.title = copy.title
   noStore = false
   // htmx wires the elements that it did not swap only through process.
-  ;(globalThis as { htmx?: { process: (el: Element) => void } }).htmx?.process(slot)
+  htmxOf()?.process(slot)
   return true
 }
 
@@ -248,6 +336,8 @@ const failed = async (url: string, how: How, signal: AbortSignal): Promise<void>
     location.href = url
     return
   }
+  // The kept copy stays: its on:load actions run now.
+  release()
   toaster.append(toast.content.cloneNode(true))
 }
 
@@ -327,6 +417,8 @@ const run = async (url: string, how: How, signal: AbortSignal): Promise<void> =>
     // Gx owns scroll: scroll before the morph so an on:visible element of
     // the new page never sees the old scroll position.
     if (!still) window.scrollTo(0, 0)
+    const was = slots().map((el): [Element, string] => [el, el.getAttribute('data-gx-layout-hash') ?? ''])
+    const before = new WeakSet([...loads(document), ...held])
     try {
       await core.apply(res)
     } catch (err) {
@@ -337,6 +429,7 @@ const run = async (url: string, how: How, signal: AbortSignal): Promise<void> =>
       for (const old of sheets) old.remove()
     }
     if (signal.aborted) return
+    if (!keep) rerun(patchedRoot(was), before)
     noStore = /no-store/.test(res.headers.get('Cache-Control') ?? '')
     if (still) window.scrollTo(left, top)
     if (push) {
