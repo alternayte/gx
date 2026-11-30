@@ -28,7 +28,7 @@ func invoiceHead() gx.Node {
 }
 
 var TableFixtures = gx.Fixtures[TableProps]{
-	"Simple": {Children: gx.Frag(
+	"Simple": {Label: "Invoices", Children: gx.Frag(
 		TableCaption(TableCaptionProps{Children: gx.Text("A list of invoices.")}),
 		invoiceHead(),
 		TableBody(TableBodyProps{Children: invoiceRows()}),

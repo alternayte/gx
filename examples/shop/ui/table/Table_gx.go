@@ -9,6 +9,8 @@ import (
 type TableProps struct {
 	// Class adds classes to the table element.
 	Class string
+	// Label names the scroll region around the table. A screen reader reads it when the region takes keyboard focus.
+	Label string
 	// Children is the content of the table: the caption, header, body and footer.
 	Children gx.Node
 	// Attrs adds HTML attributes to the table element.
@@ -21,13 +23,13 @@ func Table(p TableProps) gx.Node {
 			return _n
 		}
 	}
-//line Table.gx:12:1
+//line Table.gx:14:1
 	return _tTable0.With(
-//line Table.gx:12:1
-		gx.Open("div", gx.Attrs{gx.Attr{Key: "class", Value: "relative w-full overflow-x-auto", Kind: gx.AttrText}, gx.Attr{Key: "data-slot", Value: "table-container", Kind: gx.AttrText}}),
-//line Table.gx:13:3
+//line Table.gx:14:1
+		gx.Open("div", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: "relative w-full overflow-x-auto rounded-sm outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px]", Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "data-slot", Value: "table-container", Kind: gx.AttrText}, gx.Attr{Key: "tabindex", Value: "0", Kind: gx.AttrText}}, p.containerAttrs())),
+//line Table.gx:15:3
 		gx.Open("table", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("w-full caption-bottom text-sm", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "data-slot", Value: "table", Kind: gx.AttrText}}, p.Attrs)),
-//line Table.gx:13:97
+//line Table.gx:15:97
 		p.Children,
 	)
 }

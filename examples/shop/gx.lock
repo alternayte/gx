@@ -771,8 +771,8 @@
       "table": {
         "version": "0.1.0",
         "files": {
-          "ui/table/Table.fixtures.go": "06b40d8ec44996506f2fc33135d5f0f382ec4c9c8d48700313e58cb88e3b9fd8",
-          "ui/table/Table.gx": "417ef1a7ac4429faf8fa97abb51504415faffcbdfa7e38e2199e4f14a0b423bf",
+          "ui/table/Table.fixtures.go": "942fae10c66095838dfe0d9c99c6408751b52f0e7d7e60633fa9f7667855bf79",
+          "ui/table/Table.gx": "7716a26dd85382c2d38b1b346e508253b7c739791886a21e85c82e97872128ef",
           "ui/table/TableBody.fixtures.go": "b962e7381eb8e6a8b1abc4123cbadccf58870e4f7fc5b2bf149d4c7a11b2c0dd",
           "ui/table/TableBody.gx": "a091dbaa9f1fed9adc0c7cb8f4fa82e52b988e99b4bc8343eca21e743f36d640",
           "ui/table/TableCaption.fixtures.go": "2f23ddea3a53ac2b2699934bda7dd69288a25b8213336940fb24818fbf19ae94",
@@ -786,7 +786,8 @@
           "ui/table/TableHeader.fixtures.go": "304ef5096002dccbc7025e2df632a6e7eb45c4a6e2c45e1968dc0a5ef11f541c",
           "ui/table/TableHeader.gx": "e77b773e818d9e361fe84a6a57b25f41dcee99ff3aecb477e6b2e7963a39bab9",
           "ui/table/TableRow.fixtures.go": "ff6479d3559e93511ca6f3845acad6c0a94276d00b122b54fc2faacfc2edb61d",
-          "ui/table/TableRow.gx": "7c69e985586793ceab8af5bd42dcd5a59274494a4d20fbc3a0daff598362c29d"
+          "ui/table/TableRow.gx": "7c69e985586793ceab8af5bd42dcd5a59274494a4d20fbc3a0daff598362c29d",
+          "ui/table/styles.go": "7e24088ca723bde39b80057760597292c9e4d633f85e3fd49b4fe69cc9e82d97"
         }
       },
       "tabs": {
