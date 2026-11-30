@@ -271,7 +271,7 @@ The app serves the scripts of the runtime below `/_gx/v/<hash>/`, for example `/
 
 The app stylesheet is `/_gx/app.<hash>.css`, with the same cache rule. The stylesheet of a route works the same way.
 
-A hash of a different build gets the file of this build with `Cache-Control: no-cache`, not status 404. In a rolling deploy, a page of a new replica can ask an old replica for its files, and an open page can load a script below the hash of its first load. The stylesheet of a route with an unknown name gets the app stylesheet.
+A hash of a different build gets the file of this build with `Cache-Control: no-cache`, not status 404. In a rolling deploy, a page of a new replica can ask an old replica for its files. An open page can also load a script below the hash of its first load. The stylesheet of a route with an unknown name gets the app stylesheet.
 
 The old URLs, such as `/_gx/gx.js` and `/_gx/app.css`, stay. A widget host can name them, and a page in a cache can name them too. They have `Cache-Control: no-cache` and an `ETag`, so the browser asks each time and gets status 304 when it has the file.
 
