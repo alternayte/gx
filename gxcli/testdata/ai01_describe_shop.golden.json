@@ -8573,6 +8573,13 @@
           "doc": "Class adds classes to the table element."
         },
         {
+          "name": "Label",
+          "type": "string",
+          "required": false,
+          "default": "\"\"",
+          "doc": "Label names the scroll region around the table. A screen reader reads it when the region takes keyboard focus."
+        },
+        {
           "name": "Children",
           "type": "gx.Node",
           "required": true,
@@ -11510,7 +11517,8 @@
         "ui/table/TableHeader.fixtures.go",
         "ui/table/TableHeader.gx",
         "ui/table/TableRow.fixtures.go",
-        "ui/table/TableRow.gx"
+        "ui/table/TableRow.gx",
+        "ui/table/styles.go"
       ]
     },
     {
