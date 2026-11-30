@@ -59,6 +59,7 @@ func waTree(t *testing.T, page string, extra map[string]string) string {
 // The acceptance of REQ-ISL-09: <wa.Button variant="brand"> type-checks,
 // and a wrong variant fails.
 func TestREQ_ISL_09_VariantIsChecked(t *testing.T) {
+	t.Parallel()
 	ok := waTree(t, "package home\n\nimport \"app/ui/wa\"\n\n<main><wa.Button variant=\"brand\">Save</wa.Button></main>\n", nil)
 	if diags := compiler.Check(ok); len(diags) != 0 {
 		t.Fatalf("a valid variant: unexpected diagnostics %v", diags)
@@ -76,6 +77,7 @@ func TestREQ_ISL_09_VariantIsChecked(t *testing.T) {
 }
 
 func TestREQ_ISL_09_ManifestChecks(t *testing.T) {
+	t.Parallel()
 	page := `package home
 
 import "app/ui/wa"
@@ -143,6 +145,7 @@ props {
 // The tag renders the custom element: attributes, a boolean attribute from
 // a bool expression, events, classes, a spread and slots.
 func TestREQ_ISL_09_TagRendersTheCustomElement(t *testing.T) {
+	t.Parallel()
 	page := `package home
 
 import (
@@ -222,6 +225,7 @@ func main() {
 }
 
 func TestREQ_ISL_09_ElementModulesInUse(t *testing.T) {
+	t.Parallel()
 	dir := waTree(t, "package home\n\nimport \"app/ui/wa\"\n\n<main><wa.Button>a</wa.Button><wa.Button>b</wa.Button></main>\n", nil)
 	got := compiler.ElementModules(dir)
 	if len(got) != 1 || got[0] != "@awesome.me/webawesome/dist/components/button/button.js" {

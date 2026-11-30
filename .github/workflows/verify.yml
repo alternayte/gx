@@ -1,7 +1,7 @@
 name: verify
 
 # A release tag needs every job of this workflow green on the release commit:
-# verify (the Go gate), each e2e shard, each platform job and no-node.
+# verify, each go-test job, each e2e shard, each platform job and no-node.
 # `gh workflow run verify --ref <branch>` runs the workflow on a branch.
 
 on:
@@ -16,8 +16,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The Go gate: build, vet, runtime, every Go test and the checks, on one
-  # platform with the latest Go. The test step lists the slowest tests.
+  # The Go gate: build, vet, runtime, the checks and the Go tests outside the
+  # go-test jobs, on one platform with the latest Go. Each test step lists
+  # the slowest tests.
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -28,12 +29,33 @@ jobs:
       - uses: extractions/setup-just@v2
       - uses: oven-sh/setup-bun@v2
       # Ubuntu 23.10 and later stop the Chrome sandbox: AppArmor denies
-      # user namespaces to a program with no profile. The MCP tools start
-      # headless Chrome with its sandbox on, so the runner allows them.
+      # user namespaces to a program with no profile. The MCP tools and gx
+      # fuzz start headless Chrome with its sandbox on, so the runner
+      # allows them.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - run: just build vet runtime test checks
+      - run: just build vet runtime test-rest checks
 
-  # The browser suite, in parallel with the Go gate. Each shard runs its
+  # The rest of the Go tests, on their own runners: the timed packages with
+  # nothing else beside them, and gxcli in two halves (see the justfile).
+  # Together with test-rest of the verify job they are `just test`.
+  go-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        recipe: ["test-timed", "test-gxcli a", "test-gxcli b"]
+    name: go-test (${{ matrix.recipe }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - uses: extractions/setup-just@v2
+      - uses: oven-sh/setup-bun@v2
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: just ${{ matrix.recipe }}
+
+  # The browser suite, in parallel with the Go jobs. Each shard runs its
   # spec files one after another, each in its own process (tests/e2e/run.sh).
   # The last shard runs every spec file that no other shard names, so a new
   # spec file always runs.
@@ -43,7 +65,9 @@ jobs:
       matrix:
         include:
           - shard: 1
-            specs: ""
+            specs: "a11y.spec.ts adapters.spec.ts keyboard.spec.ts dev.spec.ts actions.spec.ts"
+          - shard: 2
+            specs: "--except a11y.spec.ts adapters.spec.ts keyboard.spec.ts dev.spec.ts actions.spec.ts"
     name: e2e (${{ matrix.shard }})
     runs-on: ubuntu-latest
     steps:

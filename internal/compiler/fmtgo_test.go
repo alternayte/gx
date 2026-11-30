@@ -10,6 +10,7 @@ import (
 )
 
 func TestREQ_TLS_01_FmtGoParts(t *testing.T) {
+	t.Parallel()
 	src := "package card\n\nimport (\n  \"b/x\"\n  \"a/y\"\n)\n\nprops {\n  Title string\n  Variant   string = \"flat\"\n}\n\n<p class={p.Item       +   \"x\"}>{len( p.Items )}</p>\n<ul>\n  for i:=0;i<len(p.Items);i++ {\n    <li>{i}</li>\n  }\n</ul>\n"
 	out, diags := compiler.FormatSource("Card.gx", []byte(src))
 	if len(diags) > 0 {
@@ -30,6 +31,7 @@ func TestREQ_TLS_01_FmtGoParts(t *testing.T) {
 }
 
 func TestREQ_TLS_01_GeneratedGoIsGofmtClean(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  Title   string\n  Variant string = \"flat\"\n}\n\n<article><h3>{p.Title}</h3><span>{p.Variant}</span></article>\n",

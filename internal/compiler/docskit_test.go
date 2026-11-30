@@ -69,6 +69,7 @@ func runModule(t *testing.T, dir string, args ...string) string {
 // item: every kit component has fixtures, and each renders its own markup
 // (REQ-CNT-05).
 func TestREQ_CNT_05_DocsKit(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(moduleWithGx(t)), 0o644); err != nil {
 		t.Fatal(err)
@@ -145,6 +146,7 @@ func main() {
 // the selected lines land in the generated code and render, and a missing
 // file or line range fails the build (REQ-CNT-05).
 func TestREQ_CNT_05_CodeFile(t *testing.T) {
+	t.Parallel()
 	src := "line one\nline two\nline three\nline four\n"
 	codeGx := "package docs\n\nimport \"github.com/alternayte/gx/content\"\n\nprops {\n  Code gx.Code\n}\n\n{content.Code(p.Code, content.CodeOptions{})}\n"
 	pageGx := "package docs\n\n<Code code={gx.CodeFile(\"content/sample.go\", \"2-3\")} />\n"

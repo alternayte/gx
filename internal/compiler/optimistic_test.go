@@ -27,6 +27,7 @@ signals {
 // statements. The action of the element is marked, so the adapter does not
 // send a failed request again (REQ-ACT-18).
 func TestREQ_ACT_18_OptimisticCodegen(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": addRoute,
@@ -52,6 +53,7 @@ func TestREQ_ACT_18_OptimisticCodegen(t *testing.T) {
 // directive with no action of the same event on the element, and one whose
 // statements write no signal (REQ-ACT-18).
 func TestREQ_ACT_18_OptimisticNeedsAnAction(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		name, button, want string
 	}{

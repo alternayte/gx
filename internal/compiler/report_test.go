@@ -8,6 +8,7 @@ import (
 )
 
 func TestREQ_RTE_14_Routes(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"products/routes.go":   routesGo,
@@ -44,6 +45,7 @@ func TestREQ_RTE_14_Routes(t *testing.T) {
 // lists: every page and action in an appended list reports the mount of
 // the Group call that holds the outer list (REQ-RTE-14).
 func TestREQ_RTE_14_NestedRouteLists(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"products/routes.go":   routesGo,

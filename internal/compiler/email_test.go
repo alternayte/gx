@@ -11,6 +11,7 @@ import (
 // cannot hold is a compile error in a component of an email package, and
 // the same markup in a different package compiles (REQ-REG-17).
 func TestREQ_REG_17_EmailPackage(t *testing.T) {
+	t.Parallel()
 	const head = "props {\n  Title string\n  Href gx.URL\n}\n\n"
 	generate := func(pkg, extra, body string) []compiler.Diagnostic {
 		t.Helper()

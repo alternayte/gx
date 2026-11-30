@@ -9,6 +9,7 @@ import (
 )
 
 func TestREQ_RTE_18_BasePathCodegen(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":             moduleWithGx(t),
 		"products/routes.go": routesGoNoRoutes,
@@ -21,6 +22,7 @@ func TestREQ_RTE_18_BasePathCodegen(t *testing.T) {
 }
 
 func TestREQ_RTE_20_RoutePackage(t *testing.T) {
+	t.Parallel()
 	clean := writeTree(t, map[string]string{
 		"go.mod":                  moduleWithGx(t),
 		"products/route/route.go": "package route\n\nimport \"github.com/alternayte/gx\"\n\ntype Show struct {\n\tgx.Route `GET /products/{id}`\n\tID int64\n}\n",

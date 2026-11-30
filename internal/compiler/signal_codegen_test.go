@@ -28,6 +28,7 @@ signals {
 `
 
 func TestREQ_ACT_05_SignalCodegen(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":       moduleWithGx(t),
 		"cart/Cart.gx": cartSignalsGx,
@@ -48,6 +49,7 @@ func TestREQ_ACT_05_SignalCodegen(t *testing.T) {
 }
 
 func TestREQ_ACT_06_SignalInstanceScope(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":       moduleWithGx(t),
 		"cart/Cart.gx": cartSignalsGx,
@@ -61,6 +63,7 @@ func TestREQ_ACT_06_SignalInstanceScope(t *testing.T) {
 }
 
 func TestREQ_ACT_06_MissingInstanceKey(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":       moduleWithGx(t),
 		"cart/Cart.gx": cartSignalsGx,
@@ -85,6 +88,7 @@ func TestREQ_ACT_06_MissingInstanceKey(t *testing.T) {
 }
 
 func TestREQ_ACT_06_SignalNeedsDefault(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":       moduleWithGx(t),
 		"cart/Cart.gx": "package cart\n\nsignals {\n  Qty int\n}\n\n<p>x</p>\n",
@@ -97,6 +101,7 @@ func TestREQ_ACT_06_SignalNeedsDefault(t *testing.T) {
 }
 
 func TestREQ_ACT_06_SignalPathMatchesSetSignals(t *testing.T) {
+	t.Parallel()
 	// An action patch and the page render must agree on the scope: both
 	// use ScopeString with the same base and key (REQ-ACT-05,
 	// REQ-ACT-06). The render half is checked here; the patch half is
@@ -138,6 +143,7 @@ func TestREQ_ACT_06_SignalPathMatchesSetSignals(t *testing.T) {
 // TestREQ_ACT_14_KeyedFragment checks that a fragment in a signal-bearing
 // component takes the instance key and keys its id (REQ-ACT-14).
 func TestREQ_ACT_14_KeyedFragment(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":       moduleWithGx(t),
 		"cart/Cart.gx": "package cart\n\nprops {\n  Total int\n}\n\nsignals {\n  Qty int = 1\n}\n\n<div>\n  total := p.Total\n  <span #total(total int)>{total} <span text={$Qty}>1</span></span>\n</div>\n",
@@ -160,6 +166,7 @@ func TestREQ_ACT_14_KeyedFragment(t *testing.T) {
 // <gx.Head> before it does not take them, and a component with signals and
 // no top-level HTML element is GX2015 (REQ-ACT-06).
 func TestREQ_ACT_06_SignalRootElement(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod": moduleWithGx(t),
 		"cart/Page.gx": "package cart\n\nsignals {\n  Open bool = false\n}\n\n" +

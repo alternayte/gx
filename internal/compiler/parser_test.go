@@ -16,6 +16,7 @@ func hasCode(diags []compiler.Diagnostic, code string) bool {
 }
 
 func TestREQ_AUT_01_ComponentName(t *testing.T) {
+	t.Parallel()
 	src := []byte("package card\n\nprops {\n  Title string\n}\n\n<article>{p.Title}</article>\n")
 
 	f, diags := compiler.ParseFile("ui/card/Card.gx", src)

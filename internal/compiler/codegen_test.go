@@ -25,6 +25,7 @@ func generateFiles(t *testing.T, dir string) map[string][]byte {
 }
 
 func TestREQ_AUT_02_GeneratedPropsAndDefaults(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  Title   string\n  Variant string = \"flat\"\n}\n\n<article><h3>{p.Title}</h3><span>{p.Variant}</span></article>\n",
@@ -49,6 +50,7 @@ func TestREQ_AUT_02_GeneratedPropsAndDefaults(t *testing.T) {
 }
 
 func TestREQ_AUT_02_CrossPackageDefaultQualified(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":            moduleWithGx(t),
 		"ui/badge/Badge.gx": "package badge\n\nprops {\n  Label   string\n  Variant Variant = Default\n}\n\n<span>{p.Label}</span>\n",
@@ -65,6 +67,7 @@ func TestREQ_AUT_02_CrossPackageDefaultQualified(t *testing.T) {
 // TestREQ_AUT_02_CrossPackageDefaultFromThirdPackage covers a default that
 // names a third package: the call site keeps the qualifier and imports it.
 func TestREQ_AUT_02_CrossPackageDefaultFromThirdPackage(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":            moduleWithGx(t),
 		"ui/tone/tone.go":   "package tone\n\ntype Tone string\n\nconst Soft Tone = \"soft\"\n",
@@ -86,6 +89,7 @@ func TestREQ_AUT_02_CrossPackageDefaultFromThirdPackage(t *testing.T) {
 // TestREQ_AUT_03_RawElementBody covers script and style: the contents are
 // raw and reach the page as written (REQ-AUT-03).
 func TestREQ_AUT_03_RawElementBody(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/page/Page.gx": "package page\n\n<script>if (a < b && c) { run(\"x\") }</script>\n<style>.a > .b { color: red }</style>\n",
@@ -103,6 +107,7 @@ func TestREQ_AUT_03_RawElementBody(t *testing.T) {
 }
 
 func TestREQ_AUT_02_GeneratedCodeRenders(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  Title   string\n  Variant string = \"flat\"\n}\n\n<article><h3>{p.Title}</h3><span>{p.Variant}</span></article>\n",

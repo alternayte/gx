@@ -87,6 +87,7 @@ const controlFlowSrc = `package loop
 `
 
 func TestREQ_AUT_05_ControlFlow(t *testing.T) {
+	t.Parallel()
 	f, diags := compiler.ParseFile("loop/Loop.gx", []byte(controlFlowSrc))
 	if len(diags) > 0 || f == nil {
 		t.Fatalf("diagnostics = %v", diags)
@@ -140,6 +141,7 @@ func TestREQ_AUT_05_ControlFlow(t *testing.T) {
 }
 
 func TestREQ_AUT_05_KeywordTextStaysText(t *testing.T) {
+	t.Parallel()
 	src := "<p>if this is text it stays text</p>\n<p>for sale: 3</p>\n<p>switch to the list</p>\n"
 	f, diags := compiler.ParseFragment([]byte(src))
 	if len(diags) > 0 || f == nil {

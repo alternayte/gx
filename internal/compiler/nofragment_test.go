@@ -15,6 +15,7 @@ import (
 // fragment with a key of its own have no mark: the id is not the same
 // outside the branch.
 func TestREQ_ACT_16_NoFragmentMark(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod": moduleWithGx(t),
 		"ui/box/Box.gx": `package box

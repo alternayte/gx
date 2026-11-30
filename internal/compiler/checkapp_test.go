@@ -11,6 +11,7 @@ import (
 // GX2013 in the check of an app, once, and not a silent pass
 // (REQ-AUT-19, REQ-AUT-18).
 func TestREQ_AUT_19_CheckReportsGeneratorDiagnostics(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/card/Card.gx": "package card\n\nprops {\n  Tags map[string]int\n}\n\n<p>{p.Tags}</p>\n",
@@ -45,6 +46,7 @@ func TestREQ_AUT_19_CheckReportsGeneratorDiagnostics(t *testing.T) {
 // no component: its frontmatter and its links are checked like those of a
 // collection with a Components call (REQ-CNT-02, REQ-CNT-10).
 func TestREQ_CNT_02_CollectionWithoutComponents(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":                moduleWithGx(t),
 		"site/site.go":          "package site\n\nimport \"github.com/alternayte/gx\"\n\ntype Meta struct {\n\tTitle string `yaml:\"title\"`\n}\n\nvar Docs = gx.Collection[Meta](\"content/docs\")\n",
@@ -67,6 +69,7 @@ func TestREQ_CNT_02_CollectionWithoutComponents(t *testing.T) {
 // page route of the app is valid, and a link to no page is GX8003
 // (REQ-CNT-10).
 func TestREQ_CNT_10_LinksUnderAPrefix(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":              moduleWithGx(t),
 		"shop/route/route.go": "package route\n\nimport \"github.com/alternayte/gx\"\n\ntype Index struct {\n\tgx.Route `GET /shop`\n}\n\ntype Show struct {\n\tgx.Route `GET /shop/{id}`\n\tID int64\n}\n",

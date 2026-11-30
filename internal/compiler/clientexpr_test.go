@@ -15,6 +15,7 @@ func cartWithSignals(body string) string {
 
 // TestREQ_ACT_07_TranspileGolden checks every allowed client form.
 func TestREQ_ACT_07_TranspileGolden(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 		body string
@@ -79,6 +80,7 @@ func TestREQ_ACT_07_TranspileGolden(t *testing.T) {
 
 // TestREQ_ACT_07_SignalStatements checks a multi-statement handler.
 func TestREQ_ACT_07_SignalStatements(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":        moduleWithGx(t),
 		"cart/types.go": "package cart\n\ntype Point struct{ X int }\n",
@@ -100,6 +102,7 @@ func TestREQ_ACT_07_SignalStatements(t *testing.T) {
 
 // TestREQ_ACT_07_BadCall checks GX4005 names the call.
 func TestREQ_ACT_07_BadCall(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":        moduleWithGx(t),
 		"cart/types.go": "package cart\n\ntype Point struct{ X int }\n",
@@ -114,6 +117,7 @@ func TestREQ_ACT_07_BadCall(t *testing.T) {
 
 // TestREQ_ACT_07_BindTargetsSignal checks that bind: takes one signal.
 func TestREQ_ACT_07_BindTargetsSignal(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":        moduleWithGx(t),
 		"cart/types.go": "package cart\n\ntype Point struct{ X int }\n",
@@ -129,6 +133,7 @@ func TestREQ_ACT_07_BindTargetsSignal(t *testing.T) {
 // TestREQ_ACT_07_UnknownHelper checks GX4005 for a gxc helper with no JS
 // equivalent.
 func TestREQ_ACT_07_UnknownHelper(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":        moduleWithGx(t),
 		"cart/types.go": "package cart\n\ntype Point struct{ X int }\n",
@@ -144,6 +149,7 @@ func TestREQ_ACT_07_UnknownHelper(t *testing.T) {
 // TestREQ_ACT_07_SignalRef checks a child shares a parent signal through a
 // gx.SignalRef prop.
 func TestREQ_ACT_07_SignalRef(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":              moduleWithGx(t),
 		"ui/dialog/Dialog.gx": "package dialog\n\nimport \"github.com/alternayte/gx\"\n\nprops {\n  Open gx.SignalRef[bool]\n}\n\n<div show={p.Open}></div>\n",
@@ -163,6 +169,7 @@ func TestREQ_ACT_07_SignalRef(t *testing.T) {
 // TestREQ_ACT_08_EventMapping checks every event modifier and special event
 // on the wire.
 func TestREQ_ACT_08_EventMapping(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		attr string
 		want string
@@ -195,6 +202,7 @@ func TestREQ_ACT_08_EventMapping(t *testing.T) {
 
 // TestREQ_ACT_08_UnknownModifier checks GX4010.
 func TestREQ_ACT_08_UnknownModifier(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":        moduleWithGx(t),
 		"cart/types.go": "package cart\n\ntype Point struct{ X int }\n",
@@ -209,6 +217,7 @@ func TestREQ_ACT_08_UnknownModifier(t *testing.T) {
 
 // TestREQ_ACT_13_IntDivision checks that int division uses Math.trunc.
 func TestREQ_ACT_13_IntDivision(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":        moduleWithGx(t),
 		"cart/types.go": "package cart\n\ntype Point struct{ X int }\n",
@@ -223,6 +232,7 @@ func TestREQ_ACT_13_IntDivision(t *testing.T) {
 
 // TestREQ_ACT_13_BadCompare checks GX4007 for equality on a struct.
 func TestREQ_ACT_13_BadCompare(t *testing.T) {
+	t.Parallel()
 	body := "signals {\n  P Point = Point{}\n  Q Point = Point{}\n}\n\n<p show={$P == $Q}>x</p>"
 	dir := writeTree(t, map[string]string{
 		"go.mod":        moduleWithGx(t),

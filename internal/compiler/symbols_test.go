@@ -13,6 +13,7 @@ import (
 // a current dev symbol table after a route type loses its generated form
 // type. The route file on the disk is older than the route type then.
 func TestREQ_DEV_04_SymbolTableFollowsRouteTypes(t *testing.T) {
+	t.Parallel()
 	files := map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": signalRoute,
@@ -53,6 +54,7 @@ func TestREQ_DEV_04_SymbolTableFollowsRouteTypes(t *testing.T) {
 // decimal form is a fraction, and a rune constant is a rune, so the
 // interpreter gives the results of compiled code (REQ-DEV-05).
 func TestREQ_DEV_04_SymbolTableKeepsExactConstants(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/consts.go": "package cart\n\nconst Third = 1.0 / 3\n\nconst Sep = '/'\n\nconst Half = 0.5\n",

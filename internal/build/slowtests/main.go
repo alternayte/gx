@@ -91,6 +91,9 @@ func run(in io.Reader, out io.Writer, n int) (bool, error) {
 			case "output":
 				if o := e.Output; o != "PASS\n" && o != "FAIL\n" && !strings.HasPrefix(o, "=== ") {
 					w.WriteString(o)
+					// The log of a CI step then shows each package
+					// when it ends.
+					w.Flush()
 				}
 			case "fail":
 				failed = true

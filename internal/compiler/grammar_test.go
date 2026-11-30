@@ -9,6 +9,7 @@ import (
 )
 
 func TestREQ_AUT_20_GrammarSpec(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../docs/content/reference/grammar.md")
 	if err != nil {
 		t.Fatalf("read grammar spec: %v", err)

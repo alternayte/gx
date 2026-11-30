@@ -33,6 +33,7 @@ var add = gx.Action(func(c *gx.Ctx, in Add) error { return nil })
 `
 
 func TestREQ_ACT_02_MissingRegistration(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": addRoute,
@@ -49,6 +50,7 @@ func TestREQ_ACT_02_MissingRegistration(t *testing.T) {
 }
 
 func TestREQ_ACT_02_RegisteredAction(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": addRoute,
@@ -61,6 +63,7 @@ func TestREQ_ACT_02_RegisteredAction(t *testing.T) {
 }
 
 func TestREQ_ACT_02_TwoRegistrations(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": addRoute,
@@ -76,6 +79,7 @@ func TestREQ_ACT_02_TwoRegistrations(t *testing.T) {
 }
 
 func TestREQ_ACT_02_UnsupportedMethod(t *testing.T) {
+	t.Parallel()
 	route := strings.Replace(addRoute, "POST /cart/add", "OPTIONS /cart/add", 1)
 	action := strings.Replace(addAction, "POST", "OPTIONS", 0)
 	dir := writeTree(t, map[string]string{
@@ -113,6 +117,7 @@ type Remove struct {
 // TestREQ_ACT_02_ToastActionMissingRegistration checks that an invocation in
 // a Go file has the same rule as an on: attribute: GX4001 at the call.
 func TestREQ_ACT_02_ToastActionMissingRegistration(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": addRoute + removeRoute,
@@ -129,6 +134,7 @@ func TestREQ_ACT_02_ToastActionMissingRegistration(t *testing.T) {
 }
 
 func TestREQ_ACT_02_ToastActionRegistered(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": addRoute + removeRoute,
@@ -141,6 +147,7 @@ func TestREQ_ACT_02_ToastActionRegistered(t *testing.T) {
 }
 
 func TestREQ_ACT_02_ToastActionTwoRegistrations(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": addRoute + removeRoute,
@@ -155,6 +162,7 @@ func TestREQ_ACT_02_ToastActionTwoRegistrations(t *testing.T) {
 }
 
 func TestREQ_ACT_02_ToastActionUnsupportedMethod(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": strings.Replace(addRoute, "POST /cart/add", "OPTIONS /cart/add", 1) + removeRoute,
@@ -168,6 +176,7 @@ func TestREQ_ACT_02_ToastActionUnsupportedMethod(t *testing.T) {
 }
 
 func TestREQ_ACT_02_ActionCodegen(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": addRoute,
@@ -205,6 +214,7 @@ var add = gx.Action(func(c *gx.Ctx, in Add) error { return nil })
 `
 
 func TestREQ_ACT_03_SignalBinding(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": signalRoute,
@@ -223,6 +233,7 @@ func TestREQ_ACT_03_SignalBinding(t *testing.T) {
 }
 
 func TestREQ_ACT_03_MissingSignal(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": signalRoute,
@@ -237,6 +248,7 @@ func TestREQ_ACT_03_MissingSignal(t *testing.T) {
 }
 
 func TestREQ_ACT_03_SignalTypeMismatch(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": signalRoute,
@@ -251,6 +263,7 @@ func TestREQ_ACT_03_SignalTypeMismatch(t *testing.T) {
 }
 
 func TestREQ_ACT_03_BindGenerated(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod": moduleWithGx(t),
 		"cart/routes.go": "package cart\n\nimport \"github.com/alternayte/gx\"\n\n" +

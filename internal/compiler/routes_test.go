@@ -43,6 +43,7 @@ const routesPageGo = "package products\n" +
 	"}, ShowView)\n"
 
 func TestREQ_RTE_01_RouteMatches(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":               moduleWithGx(t),
 		"products/routes.go":   routesGo,
@@ -87,6 +88,7 @@ func TestREQ_RTE_01_RouteMatches(t *testing.T) {
 }
 
 func TestREQ_RTE_02_PathMismatch(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":             moduleWithGx(t),
 		"products/routes.go": "package products\n\nimport \"github.com/alternayte/gx\"\n\ntype Show struct {\n\tgx.Route `GET /products/{id}`\n\tSKU string\n}\n",
@@ -107,6 +109,7 @@ func TestREQ_RTE_02_PathMismatch(t *testing.T) {
 }
 
 func TestREQ_RTE_01_GeneratedMethodFieldName(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":             moduleWithGx(t),
 		"products/routes.go": "package products\n\nimport \"github.com/alternayte/gx\"\n\ntype AddRSS struct {\n\tgx.Route `POST /sources/add`\n\tURL      string\n\tPattern  string\n\tBind     string\n}\n",
@@ -126,6 +129,7 @@ func TestREQ_RTE_01_GeneratedMethodFieldName(t *testing.T) {
 }
 
 func TestREQ_RTE_03_QueryDecode(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":             moduleWithGx(t),
 		"products/routes.go": "package products\n\nimport \"github.com/alternayte/gx\"\n\ntype Search struct {\n\tgx.Route `GET /search`\n\tQ    string `query:\"q\"`\n\tPage int64  `query:\"page\" default:\"1\"`\n}\n",

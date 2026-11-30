@@ -15,6 +15,7 @@ import (
 // (REQ-ACT-13). It pins the semantics that jsOp and the int-division rule
 // promise.
 func TestREQ_ACT_13_Differential(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("bun"); err != nil {
 		t.Fatalf("bun is required for the differential test: %v", err)
 	}

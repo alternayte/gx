@@ -8,6 +8,7 @@ import (
 )
 
 func TestREQ_AUT_16_Comments(t *testing.T) {
+	t.Parallel()
 	f, diags := compiler.ParseFragment([]byte("<div>{/* drop */}<!-- keep --></div>"))
 	if len(diags) > 0 || f == nil {
 		t.Fatalf("diagnostics = %v", diags)

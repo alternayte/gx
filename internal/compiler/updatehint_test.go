@@ -12,6 +12,7 @@ import (
 // values: the server then sends the whole root for each change. A component
 // with a fragment, and a small component, have no hint (REQ-ACT-17).
 func TestREQ_ACT_17_UpdateWithNoFragmentIsAHint(t *testing.T) {
+	t.Parallel()
 	values := strings.Repeat("<td>{p.A}</td>", 9)
 	dir := writeTree(t, map[string]string{
 		"go.mod":           moduleWithGx(t),

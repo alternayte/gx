@@ -140,6 +140,7 @@ func (g *exprGen) boolExpr(depth int) genExpr {
 // each tree of the render through runtime/js/widget-eval.ts in Bun. The Go
 // value of the same expression comes from the Go compiler.
 func TestSI_15_EvaluatorMatchesGo(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("bun"); err != nil {
 		t.Fatalf("bun is not on PATH: %v", err)
 	}

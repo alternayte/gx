@@ -32,6 +32,7 @@ func contentFindings(t *testing.T, body string) ([]string, []compiler.Diagnostic
 // one case that is a defect and the cases next to it that are not
 // (REQ-AUT-23).
 func TestREQ_AUT_23_ContentModel(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		name string
 		body string
@@ -72,6 +73,7 @@ func TestREQ_AUT_23_ContentModel(t *testing.T) {
 // an error of gx check and not of gx generate, and that a heading that skips
 // a level is a warning that does not fail the check (REQ-AUT-23).
 func TestREQ_AUT_23_FindingsFailTheCheck(t *testing.T) {
+	t.Parallel()
 	_, diags := contentFindings(t, `<div><img src="/a.png"></div>`)
 	if len(diags) != 1 || diags[0].Hint || !compiler.Failed(diags) {
 		t.Errorf("an img with no alt: %v, want one error", diags)

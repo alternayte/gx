@@ -27,6 +27,7 @@ var add = gx.Action(func(c *gx.Ctx, in Add) error { return nil })
 // TestSI_13_MissingRules checks GX4008 for a signal-bound field with no
 // Rules.
 func TestSI_13_MissingRules(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": signalledRoute,
@@ -42,6 +43,7 @@ func TestSI_13_MissingRules(t *testing.T) {
 
 // TestSI_13_RulesMethod passes the analyzer.
 func TestSI_13_RulesMethod(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),
 		"cart/routes.go": signalledRoute,
@@ -58,6 +60,7 @@ func TestSI_13_RulesMethod(t *testing.T) {
 
 // TestSI_13_UncheckedMarker passes the analyzer.
 func TestSI_13_UncheckedMarker(t *testing.T) {
+	t.Parallel()
 	route := strings.Replace(signalledRoute, "type Add struct {", "type Add struct {\n\tgx.Unchecked", 1)
 	dir := writeTree(t, map[string]string{
 		"go.mod":         moduleWithGx(t),

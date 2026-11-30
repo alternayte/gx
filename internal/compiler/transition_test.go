@@ -11,6 +11,7 @@ import (
 // TestREQ_STY_07_TransitionCodegen covers transition={T(k)}: the generated
 // Go renders the sanitized view-transition style (REQ-STY-07).
 func TestREQ_STY_07_TransitionCodegen(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":            moduleWithGx(t),
 		"ui/card/styles.go": "package card\n\nimport \"github.com/alternayte/gx\"\n\nvar Hero = gx.Transition[int64](\"product-image\")\n",
@@ -30,6 +31,7 @@ func TestREQ_STY_07_TransitionCodegen(t *testing.T) {
 // value twice in one template is an error, different keys are clean
 // (REQ-STY-08).
 func TestREQ_STY_08_TransitionDuplicates(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":            moduleWithGx(t),
 		"ui/card/styles.go": "package card\n\nimport \"github.com/alternayte/gx\"\n\nvar Hero = gx.Transition[int64](\"hero\")\n",

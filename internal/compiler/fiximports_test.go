@@ -10,6 +10,7 @@ import (
 // generator writes the imports of the example app without a search of the
 // module cache, and still removes an import the code does not use.
 func TestNFR_05_GenerateNeedsNoPackageSearch(t *testing.T) {
+	t.Parallel()
 	src := "package x\n\nimport (\n\t\"strings\"\n\t\"example.com/app/ui/input\"\n\tv2 \"example.com/lib/v2\"\n\t\"example.com/other/v3\"\n)\n\nvar _ = strings.ToUpper(v2.Name + other.Name)\n"
 	before := packageSearches.Load()
 	out, err := fixImports("x_gx.go", []byte(src))

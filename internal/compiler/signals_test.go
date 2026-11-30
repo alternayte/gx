@@ -9,6 +9,7 @@ import (
 )
 
 func TestREQ_AUT_15_ServerSignalRejected(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/cart/Cart.gx": "package cart\n\nsignals {\n  Qty int = 1\n}\n\n<p>{$Qty}</p>\n<p title={$Qty}>x</p>\n<input bind:value={$Qty} />\n",
@@ -26,6 +27,7 @@ func TestREQ_AUT_15_ServerSignalRejected(t *testing.T) {
 }
 
 func TestREQ_AUT_15_SignalsStruct(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":          moduleWithGx(t),
 		"ui/cart/Cart.gx": "package cart\n\nsignals {\n  Qty  int  = 1\n  Open bool = false\n}\n\n<p>x</p>\n",

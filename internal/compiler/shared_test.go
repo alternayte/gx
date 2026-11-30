@@ -33,6 +33,7 @@ signals {
 // file has the routes of the room for the app to mount, with the Signals
 // struct and only the shared names (REQ-ACT-21).
 func TestREQ_ACT_21_SharedSignalCodegen(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":        moduleWithGx(t),
 		"notes/Note.gx": sharedNote,
@@ -60,6 +61,7 @@ func TestREQ_ACT_21_SharedSignalCodegen(t *testing.T) {
 // TestREQ_ACT_21_SharedSignalNeedsARoom checks GX4014: a shared signal in a
 // component with no prop of type gx.Room (REQ-ACT-21).
 func TestREQ_ACT_21_SharedSignalNeedsARoom(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":        moduleWithGx(t),
 		"notes/Note.gx": strings.Replace(sharedNote, "props {\n  Room gx.Room\n}\n\n", "", 1),
@@ -73,6 +75,7 @@ func TestREQ_ACT_21_SharedSignalNeedsARoom(t *testing.T) {
 // TestREQ_ACT_21_FormatKeepsShared checks that gx fmt keeps the word of a
 // shared signal and gives one form (REQ-AUT-17).
 func TestREQ_ACT_21_FormatKeepsShared(t *testing.T) {
+	t.Parallel()
 	messy := strings.Replace(sharedNote, "  shared Typing bool = false\n", "  shared   Typing   bool=false\n", 1)
 	out, diags := compiler.FormatSource("Note.gx", []byte(messy))
 	if len(diags) > 0 {

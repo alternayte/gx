@@ -12,6 +12,7 @@ import (
 // per fixture and a Missing entry for a component without fixtures
 // (REQ-AI-03).
 func TestREQ_AI_03_Fixtures(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":              moduleWithGx(t),
 		"ui/Card.gx":          "package ui\n\nprops {\n  Title string\n}\n\n<article>{p.Title}</article>\n",

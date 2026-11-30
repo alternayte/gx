@@ -11,6 +11,7 @@ import (
 )
 
 func TestREQ_AUT_10_ClassOrder(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":           moduleWithGx(t),
 		"ui/card/Badge.gx": "package card\n\nprops {\n  On   bool\n  Also bool\n  User string\n}\n\n<div class:first={p.On} class=\"mid\" class:last={p.Also}></div>\n<span class={p.User}></span>\n",
@@ -67,6 +68,7 @@ func main() {
 }
 
 func TestREQ_AUT_10_ClassNeedsBool(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":           moduleWithGx(t),
 		"ui/card/Badge.gx": "package card\n\nprops {\n  Name string\n}\n\n<div class:first={p.Name}></div>\n",

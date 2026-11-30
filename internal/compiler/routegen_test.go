@@ -31,6 +31,7 @@ func buildGenerated(t *testing.T, dir string, args ...string) {
 // with the ServeMux end anchor: "GET /{$}" links to "/" and "GET /docs/{$}"
 // links to "/docs/" (REQ-RTE-05).
 func TestREQ_RTE_05_ExactRootLink(t *testing.T) {
+	t.Parallel()
 	dir := writeTree(t, map[string]string{
 		"go.mod":           moduleWithGx(t),
 		"home/route/r.go":  "package route\n\nimport \"github.com/alternayte/gx\"\n\ntype Home struct {\n\tgx.Route `GET /{$}`\n}\n\ntype Docs struct {\n\tgx.Route `GET /docs/{$}`\n}\n",
@@ -44,6 +45,7 @@ func TestREQ_RTE_05_ExactRootLink(t *testing.T) {
 // file: a form with only string fields next to plain routes compiles, and
 // so does every other mix of field kinds (REQ-FRM-03).
 func TestREQ_FRM_03_RouteFileImports(t *testing.T) {
+	t.Parallel()
 	files := map[string]string{"go.mod": moduleWithGx(t)}
 	for name, routes := range map[string]string{
 		"string form":   "type Join struct {\n\tgx.Route `POST /join`\n\tEmail string\n}\n\nfunc (in *Join) Rules() gx.Rules {\n\treturn gx.Rules{gx.Field(&in.Email, gx.Required)}\n}\n\ntype Add struct {\n\tgx.Route `POST /cart/add`\n}\n",
