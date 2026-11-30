@@ -21,6 +21,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -30,7 +32,11 @@ jobs:
       # Pagefind binaries.
       - name: Export the docs site
         run: go run ./cmd/gx export -main . --out docs/dist docs
+      # The deploy runs only when the repository has the token; without it
+      # the docs deploy from a maintainer machine and this job checks the
+      # export only.
       - name: Deploy to Cloudflare Pages
+        if: env.HAS_TOKEN == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
