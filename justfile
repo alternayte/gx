@@ -102,7 +102,7 @@ test-fast-timed:
 
 # The rest of test-fast.
 test-fast-rest:
-    go test -timeout 40m $(go list ./... | grep -v -E '/gxcli$|/internal/(compiler|docscheck|fuzz|mcpserver|devserver|lsp|exporter)$|/internal/editors/highlight$|/tests/review/')
+    go test -timeout 40m $(go list ./... | grep -v -E '/gxcli$|/internal/(chrome|compiler|docscheck|fuzz|mcpserver|devserver|lsp|exporter)$|/internal/editors/highlight$|/tests/review/')
 
 # Write the component pages of the docs site from registry/, then the
 # generated Go and the stylesheet of the docs app (REQ-DOC-02).

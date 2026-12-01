@@ -964,14 +964,15 @@ test('REQ-REG-14 chart draws the data and shows the values of a category with th
   await islandReady('Chart-Bar')
   const section = fixture('Chart-Bar')
   // Two series of six values: twelve bars, and a legend with both names.
-  expect(await section.locator('svg rect[data-series]').count()).toBe(12)
+  expect(await section.locator('svg rect[data-chart-point]').count()).toBe(12)
   expect(await section.locator('ul li').allTextContents()).toEqual(['Desktop', 'Mobile'])
-  // The largest value, 305, has the tallest bar.
-  const heights = await section.locator('svg rect[data-series="Desktop"]').evaluateAll((els) => els.map((el) => Number(el.getAttribute('height'))))
+  // The largest value, 305, has the tallest bar. The first six bars are
+  // the bars of the first series, Desktop.
+  const heights = await section.locator('svg rect[data-chart-point]').evaluateAll((els) => els.slice(0, 6).map((el) => Number(el.getAttribute('height'))))
   expect(heights.indexOf(Math.max(...heights))).toBe(1)
   // The data table stays in the page for a screen reader.
-  expect(await section.locator('table#chart-bar-data tbody tr').count()).toBe(2)
-  expect(await section.locator('table#chart-bar-data td').first().textContent()).toBe('186')
+  expect(await section.locator('table tbody tr').count()).toBe(2)
+  expect(await section.locator('table td').first().textContent()).toBe('186')
   const figure = section.getByRole('img')
   expect(await figure.getAttribute('aria-label')).toContain('Visitors')
   const tooltip = section.getByRole('status')

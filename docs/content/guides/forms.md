@@ -227,24 +227,32 @@ The runtime scrolls that element to the centre of the viewport. On a small scree
 
 An error summary lists the errors at the top of the form. Give it `tabindex="-1"`, so it can take the focus. Give it `role="alert"`, so a screen reader reads it. A link to the id of a field moves the reader to that field:
 
-```gx title="account/SignupView.gx"
-<form {...p.F.Attrs()} class="mt-4 grid max-w-sm gap-2">
-  if p.F.Email.Error != "" || p.F.Age.Error != "" {
-    <div data-gx-error-summary tabindex="-1" role="alert" class="rounded-md border border-destructive p-3 text-sm">
-      <p class="font-medium">Fix these errors:</p>
-      <ul class="list-disc pl-5">
-        if p.F.Email.Error != "" {
-          <li><a href={gx.URL("#" + p.F.Email.ID)}>Email: {p.F.Email.Error}</a></li>
-        }
-        if p.F.Age.Error != "" {
-          <li><a href={gx.URL("#" + p.F.Age.ID)}>Age: {p.F.Age.Error}</a></li>
-        }
-      </ul>
-    </div>
-  }
-  <!-- the fields of the form -->
-</form>
+```gx title="account/SignupErrors.gx"
+package account
+
+import "acme/account/route"
+
+props {
+  // F is the typed form of the signup.
+  F route.SignupForm
+}
+
+if p.F.Email.Error != "" || p.F.Age.Error != "" {
+  <div data-gx-error-summary tabindex="-1" role="alert" class="rounded-md border border-destructive p-3 text-sm">
+    <p class="font-medium">Fix these errors:</p>
+    <ul class="list-disc pl-5">
+      if p.F.Email.Error != "" {
+        <li><a href={gx.URL("#" + p.F.Email.ID)}>Email: {p.F.Email.Error}</a></li>
+      }
+      if p.F.Age.Error != "" {
+        <li><a href={gx.URL("#" + p.F.Age.ID)}>Age: {p.F.Age.Error}</a></li>
+      }
+    </ul>
+  </div>
+}
 ```
+
+Put it first in the form: `<SignupErrors f={p.F} />`.
 
 A form with no summary still moves the focus to its first invalid control.
 
