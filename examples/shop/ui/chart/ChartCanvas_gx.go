@@ -13,13 +13,7 @@ func ChartCanvas(p ChartCanvasProps, opts ...gx.IslandOption) gx.Node {
 }
 
 func _gxChartCanvasJSON0(b []byte, v ChartCanvasProps) []byte {
-	b = append(b, "{\"table\":"...)
-	b = gx.AppendJSONString(b, string(v.Table))
-	b = append(b, ",\"label\":"...)
-	b = gx.AppendJSONString(b, string(v.Label))
-	b = append(b, ",\"kind\":"...)
-	b = gx.AppendJSONString(b, string(v.Kind))
-	b = append(b, ",\"categories\":"...)
+	b = append(b, "{\"categories\":"...)
 	b = append(b, '[')
 	for i1 := range v.Categories {
 		if i1 > 0 {
@@ -37,8 +31,8 @@ func _gxChartCanvasJSON0(b []byte, v ChartCanvasProps) []byte {
 		b = _gxChartCanvasJSON1(b, v.Series[i2])
 	}
 	b = append(b, ']')
-	b = append(b, ",\"classes\":"...)
-	b = _gxChartCanvasJSON2(b, v.Classes)
+	b = append(b, ",\"tooltipClass\":"...)
+	b = gx.AppendJSONString(b, string(v.TooltipClass))
 	b = append(b, '}')
 	return b
 }
@@ -55,33 +49,6 @@ func _gxChartCanvasJSON1(b []byte, v Series) []byte {
 		b = gx.AppendJSONFloat(b, float64(v.Values[i3]))
 	}
 	b = append(b, ']')
-	b = append(b, '}')
-	return b
-}
-
-func _gxChartCanvasJSON2(b []byte, v CanvasClasses) []byte {
-	b = append(b, "{\"root\":"...)
-	b = gx.AppendJSONString(b, string(v.Root))
-	b = append(b, ",\"figure\":"...)
-	b = gx.AppendJSONString(b, string(v.Figure))
-	b = append(b, ",\"svg\":"...)
-	b = gx.AppendJSONString(b, string(v.SVG))
-	b = append(b, ",\"grid\":"...)
-	b = gx.AppendJSONString(b, string(v.Grid))
-	b = append(b, ",\"axis\":"...)
-	b = gx.AppendJSONString(b, string(v.Axis))
-	b = append(b, ",\"highlight\":"...)
-	b = gx.AppendJSONString(b, string(v.Highlight))
-	b = append(b, ",\"tooltip\":"...)
-	b = gx.AppendJSONString(b, string(v.Tooltip))
-	b = append(b, ",\"legend\":"...)
-	b = gx.AppendJSONString(b, string(v.Legend))
-	b = append(b, ",\"legendItem\":"...)
-	b = gx.AppendJSONString(b, string(v.LegendItem))
-	b = append(b, ",\"swatch\":"...)
-	b = gx.AppendJSONString(b, string(v.Swatch))
-	b = append(b, ",\"hidden\":"...)
-	b = gx.AppendJSONString(b, string(v.Hidden))
 	b = append(b, '}')
 	return b
 }

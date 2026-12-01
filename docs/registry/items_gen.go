@@ -272,6 +272,7 @@ var Items = []Item{
 			{Name: "chart-bar", Title: "Bar", Component: "Chart", Fixtures: []string{"Chart/Bar"}, Node: func() gx.Node { return chart.Chart(chart.ChartFixtures["Bar"]) }},
 			{Name: "chart-line", Title: "Line", Component: "Chart", Fixtures: []string{"Chart/Line"}, Node: func() gx.Node { return chart.Chart(chart.ChartFixtures["Line"]) }},
 			{Name: "chart-area", Title: "Area", Component: "Chart", Fixtures: []string{"Chart/Area"}, Node: func() gx.Node { return chart.Chart(chart.ChartFixtures["Area"]) }},
+			{Name: "chart-year", Title: "Year", Component: "Chart", Fixtures: []string{"Chart/Year"}, Node: func() gx.Node { return chart.Chart(chart.ChartFixtures["Year"]) }},
 		},
 	},
 	{

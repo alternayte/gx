@@ -35,6 +35,7 @@ The command writes these files.
 | `Chart.gx` | `ui/chart/Chart.gx` |
 | `Chart.fixtures.go` | `ui/chart/Chart.fixtures.go` |
 | `ChartCanvas.ts` | `ui/chart/ChartCanvas.ts` |
+| `draw.go` | `ui/chart/draw.go` |
 | `styles.go` | `ui/chart/styles.go` |
 
 </docs.TabItem>
@@ -64,40 +65,79 @@ props {
 
 <figure id={p.Id} data-slot="chart" class={gx.Cx(rootClass, p.Class)} {...p.Attrs}>
   <figcaption class={captionClass}>{p.Title}</figcaption>
-  <ChartCanvas table={p.tableID()} label={p.Title} kind={string(p.kind())} categories={p.Categories} series={p.Series} classes={canvasClasses} />
-  <table id={p.tableID()} class={tableClass}>
-    <thead>
-      <tr>
-        {/* A header cell has text: an empty one is a data cell. */}
-        if p.Title != "" {
-          <th scope="col" class={cellClass}>{p.Title}</th>
-        } else {
-          <td class={cellClass}></td>
+  d := p.draw()
+  <div data-chart-box class={boxClass}>
+    {/* The island gives the SVG a tabindex and marks the active parts with data-active. A morph keeps both. */}
+    <svg role="img" aria-label={p.label()} xmlns="http://www.w3.org/2000/svg" viewBox={viewBox} data-chart-svg data-preserve-attr="tabindex" class={svgClass}>
+      for _, t := range d.Ticks {
+        <line x1={d.Left} x2={d.Right} y1={t.Y} y2={t.Y} class={gridClass}></line>
+        <text x={d.TickX} y={t.Y} text-anchor="end" dominant-baseline="middle" class={axisClass}>{t.Text}</text>
+      }
+      for _, l := range d.Labels {
+        <text x={l.X} y={d.LabelY} text-anchor="middle" class={axisClass}>{l.Text}</text>
+      }
+      for _, b := range d.Bands {
+        <rect data-chart-band={b.Index} data-preserve-attr="data-active" x={b.X} y={d.Top} width={b.Width} height={d.Height} class={bandClass}></rect>
+      }
+      for _, s := range d.Series {
+        for _, b := range s.Bars {
+          <rect data-chart-point={b.Index} data-preserve-attr="data-active" x={b.X} y={b.Y} width={b.Width} height={b.Height} rx="2" class={s.Fill}></rect>
         }
-        for _, c := range p.Categories {
-          if c != "" {
-            <th scope="col" class={cellClass}>{c}</th>
-          } else {
-            <td class={cellClass}></td>
-          }
+        if s.Area != "" {
+          <polygon points={s.Area} class={s.Fade}></polygon>
         }
-      </tr>
-    </thead>
-    <tbody>
-      for _, s := range p.Series {
+        if s.Line != "" {
+          <polyline points={s.Line} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" class={s.Stroke}></polyline>
+        }
+        for _, o := range s.Dots {
+          <circle data-chart-point={o.Index} data-preserve-attr="data-active" cx={o.X} cy={o.Y} r="2.5" class={s.Dot}></circle>
+        }
+      }
+    </svg>
+    <div class={overlayClass}>
+      <ChartCanvas categories={p.Categories} series={p.Series} tooltipClass={tooltipClass} />
+    </div>
+  </div>
+  <ul class={legendClass}>
+    for i, s := range p.Series {
+      <li class={legendItemClass}><span class={gx.Cx(swatchClass, swatch(i))}></span>{s.Name}</li>
+    }
+  </ul>
+  <div class={tableBoxClass}>
+    <table class={tableClass}>
+      <thead>
         <tr>
-          if s.Name != "" {
-            <th scope="row" class={cellClass}>{s.Name}</th>
+          {/* A header cell has text: an empty one is a data cell. */}
+          if p.Title != "" {
+            <th scope="col">{p.Title}</th>
           } else {
-            <td class={cellClass}></td>
+            <td></td>
           }
-          for _, v := range s.Values {
-            <td class={cellClass}>{formatValue(v)}</td>
+          for _, c := range p.Categories {
+            if c != "" {
+              <th scope="col">{c}</th>
+            } else {
+              <td></td>
+            }
           }
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        for _, s := range p.Series {
+          <tr>
+            if s.Name != "" {
+              <th scope="row">{s.Name}</th>
+            } else {
+              <td></td>
+            }
+            for _, v := range s.Values {
+              <td>{formatValue(v)}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </figure>
 ```
 
@@ -117,178 +157,112 @@ var desktop = []Series{
 	{Name: "Desktop", Values: []float64{186, 305, 237, 73, 209, 214}},
 }
 
+// year has twelve categories: the data table is wider than a narrow screen.
+var year = []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+
+var revenue = []Series{
+	{Name: "Revenue", Values: []float64{1250, 1480, 1320, 1710, 1650, 1890, 2040, 1980, 2210, 2350, 2190, 2620}},
+}
+
 var ChartFixtures = gx.Fixtures[ChartProps]{
 	"Bar":  {Id: "chart-bar", Title: "Visitors", Categories: months, Series: visitors},
 	"Line": {Id: "chart-line", Title: "Visitors", Kind: Line, Categories: months, Series: visitors},
 	"Area": {Id: "chart-area", Title: "Visitors", Kind: Area, Categories: months, Series: desktop},
+	"Year": {Id: "chart-year", Title: "Revenue", Categories: year, Series: revenue},
 }
 ```
 
 ```ts title="ui/chart/ChartCanvas.ts"
 import type { Mount, Props, Update } from "./ChartCanvas.props";
 
-const ns = "http://www.w3.org/2000/svg";
-
-const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>, parent?: Element): SVGElementTagNameMap[K] => {
-  const node = document.createElementNS(ns, tag);
-  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
-  parent?.appendChild(node);
-  return node;
-};
-
-// niceMax returns a round number at or above the largest value, and the
-// step of four ticks below it.
-const niceMax = (max: number): { top: number; step: number } => {
-  if (max <= 0) return { top: 1, step: 0.25 };
-  const rough = max / 4;
-  const power = 10 ** Math.floor(Math.log10(rough));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= rough) ?? 10 * power;
-  return { top: step * 4, step };
-};
-
-// The size of the drawing in its own units. The SVG scales to the width of
-// its box.
-const width = 480;
-const height = 240;
-const pad = { top: 12, right: 12, bottom: 28, left: 44 };
+// The server draws the chart as SVG. The island finds the SVG and its parts
+// by data attributes and does not draw: it adds the tooltip, the highlight
+// of the active category and keyboard focus. A morph keeps the tabindex and
+// the data-active marks (data-preserve-attr), and update marks the parts of
+// a new drawing again.
+//
+//   [data-chart-box]          the box of the drawing
+//   svg[data-chart-svg]       the drawing, role img
+//   [data-chart-band="i"]     the column of category i
+//   [data-chart-point="i"]    a bar or dot of category i
 
 // State is what one mounted chart keeps between a mount and an update.
-type State = { props: Props; active: number; draw: () => void };
+type State = { props: Props; active: number; apply: () => void };
 const states = new WeakMap<HTMLElement, State>();
 
-// The island draws a bar, line or area chart as SVG from the data of the
-// props. The server renders the same data as a table; the island takes the
-// table out of view and keeps it for a screen reader. With no script the
-// page shows the table.
-const mount: Mount = (root, props, ctx) => {
-  const table = document.getElementById(props.table);
-  const c = props.classes;
-  const hadClass = table?.className ?? "";
-  if (table) table.className = c.hidden;
+const svgOf = (box: HTMLElement): SVGSVGElement | null => box.querySelector<SVGSVGElement>("svg[data-chart-svg]");
 
-  root.className = c.root;
-  const figure = root.appendChild(document.createElement("div"));
-  figure.className = c.figure;
-  figure.tabIndex = 0;
-  figure.setAttribute("role", "img");
-  const drawing = svg("svg", { viewBox: `0 0 ${width} ${height}`, class: c.svg, "aria-hidden": "true" }, figure);
+const bands = (box: HTMLElement): SVGRectElement[] => [...box.querySelectorAll<SVGRectElement>("[data-chart-band]")];
+
+// The box finds its SVG again at each event: a morph can put a new one in.
+const mount: Mount = (root, props, ctx) => {
+  const box = root.closest<HTMLElement>("[data-chart-box]");
+  if (!box) throw new Error("the island is not in the box of a chart");
+
   const tooltip = root.appendChild(document.createElement("div"));
-  tooltip.className = c.tooltip;
+  tooltip.className = props.tooltipClass;
   tooltip.hidden = true;
   tooltip.setAttribute("role", "status");
-  const legend = root.appendChild(document.createElement("ul"));
-  legend.className = c.legend;
 
-  const state: State = { props, active: -1, draw: () => {} };
+  const state: State = { props, active: -1, apply: () => {} };
   states.set(root, state);
 
-  const color = (i: number): string => `var(--chart-${(i % 5) + 1})`;
-  const plot = { w: width - pad.left - pad.right, h: height - pad.top - pad.bottom };
-
-  state.draw = (): void => {
-    const { categories, series, kind } = state.props;
-    const numbers = new Intl.NumberFormat(document.documentElement.lang || undefined);
-    figure.setAttribute("aria-label", `${state.props.label}. ${series.map((s) => s.name).join(", ")}. ${categories.length} points.`);
-    drawing.replaceChildren();
-    const largest = Math.max(0, ...series.flatMap((s) => s.values));
-    const { top, step } = niceMax(largest);
-    const y = (value: number): number => pad.top + plot.h - (value / top) * plot.h;
-    const band = categories.length > 0 ? plot.w / categories.length : plot.w;
-    const center = (i: number): number => pad.left + band * (i + 0.5);
-
-    for (let tick = 0; tick <= top + step / 2; tick += step) {
-      svg("line", { x1: pad.left, x2: width - pad.right, y1: y(tick), y2: y(tick), class: c.grid }, drawing);
-      svg("text", { x: pad.left - 6, y: y(tick), "text-anchor": "end", "dominant-baseline": "middle", class: c.axis }, drawing).textContent = numbers.format(tick);
+  state.apply = (): void => {
+    const { categories, series } = state.props;
+    const svg = svgOf(box);
+    if (svg && svg.getAttribute("tabindex") !== "0") svg.setAttribute("tabindex", "0");
+    const all = bands(box);
+    if (state.active >= Math.min(categories.length, all.length)) state.active = -1;
+    const active = String(state.active);
+    for (const part of box.querySelectorAll("[data-chart-band], [data-chart-point]")) {
+      const index = part.getAttribute("data-chart-band") ?? part.getAttribute("data-chart-point");
+      part.toggleAttribute("data-active", index === active);
     }
-    categories.forEach((name, i) => {
-      svg("text", { x: center(i), y: height - 8, "text-anchor": "middle", class: c.axis }, drawing).textContent = name;
-    });
-    if (state.active >= 0 && state.active < categories.length) {
-      svg("rect", { x: pad.left + band * state.active, y: pad.top, width: band, height: plot.h, class: c.highlight }, drawing);
-    }
-
-    series.forEach((s, si) => {
-      const fill = color(si);
-      if (kind === "bar") {
-        const inner = band * 0.7;
-        const w = inner / series.length;
-        s.values.forEach((value, i) => {
-          const x = pad.left + band * i + (band - inner) / 2 + w * si;
-          const bar = svg("rect", { x: x + 1, y: y(Math.max(value, 0)), width: Math.max(w - 2, 1), height: Math.max(pad.top + plot.h - y(Math.max(value, 0)), 0), rx: 2 }, drawing);
-          bar.style.fill = fill;
-          bar.setAttribute("data-series", s.name);
-          bar.setAttribute("data-point", String(i));
-        });
-        return;
-      }
-      const points = s.values.map((value, i) => `${center(i)},${y(Math.max(value, 0))}`);
-      if (kind === "area" && points.length > 0) {
-        const area = svg("polygon", { points: [`${center(0)},${y(0)}`, ...points, `${center(points.length - 1)},${y(0)}`].join(" ") }, drawing);
-        area.style.fill = fill;
-        area.style.opacity = "0.25";
-      }
-      const line = svg("polyline", { points: points.join(" "), fill: "none", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, drawing);
-      line.style.stroke = fill;
-      line.setAttribute("data-series", s.name);
-      s.values.forEach((value, i) => {
-        const dot = svg("circle", { cx: center(i), cy: y(Math.max(value, 0)), r: i === state.active ? 4 : 2.5 }, drawing);
-        dot.style.fill = fill;
-        dot.setAttribute("data-series", s.name);
-        dot.setAttribute("data-point", String(i));
-      });
-    });
-
-    legend.replaceChildren();
-    series.forEach((s, si) => {
-      const item = legend.appendChild(document.createElement("li"));
-      item.className = c.legendItem;
-      const swatch = item.appendChild(document.createElement("span"));
-      swatch.className = c.swatch;
-      swatch.style.background = color(si);
-      item.appendChild(document.createTextNode(s.name));
-    });
-
-    if (state.active >= 0 && state.active < categories.length) {
-      tooltip.hidden = false;
-      tooltip.replaceChildren();
-      tooltip.appendChild(document.createElement("strong")).textContent = categories[state.active];
-      for (const s of series) {
-        const row = tooltip.appendChild(document.createElement("div"));
-        row.textContent = `${s.name}: ${numbers.format(s.values[state.active] ?? 0)}`;
-      }
-      // The tooltip follows the active point across the width of the box.
-      tooltip.style.left = `${(center(state.active) / width) * 100}%`;
-    } else {
+    const band = all[state.active];
+    if (!band || !svg) {
       tooltip.hidden = true;
+      return;
     }
+    const numbers = new Intl.NumberFormat(document.documentElement.lang || undefined);
+    tooltip.replaceChildren();
+    tooltip.appendChild(document.createElement("strong")).textContent = categories[state.active];
+    for (const s of series) {
+      const row = tooltip.appendChild(document.createElement("div"));
+      row.textContent = `${s.name}: ${numbers.format(s.values[state.active] ?? 0)}`;
+    }
+    // The tooltip follows the active band across the width of the box.
+    const center = band.x.baseVal.value + band.width.baseVal.value / 2;
+    tooltip.style.left = `${(center / svg.viewBox.baseVal.width) * 100}%`;
+    tooltip.hidden = false;
   };
 
   const setActive = (index: number): void => {
-    const count = state.props.categories.length;
+    const count = Math.min(state.props.categories.length, bands(box).length);
     const next = index < 0 || count === 0 ? -1 : Math.min(index, count - 1);
     if (next === state.active) return;
     state.active = next;
-    state.draw();
+    state.apply();
+  };
+
+  // bandAt returns the category under a pointer, or -1.
+  const bandAt = (clientX: number): number => {
+    const svg = svgOf(box);
+    if (!svg) return -1;
+    const rect = svg.getBoundingClientRect();
+    if (rect.width === 0) return -1;
+    const x = ((clientX - rect.left) / rect.width) * svg.viewBox.baseVal.width;
+    return bands(box).findIndex((b) => x >= b.x.baseVal.value && x < b.x.baseVal.value + b.width.baseVal.value);
   };
 
   const listen = { signal: ctx.abort };
-  figure.addEventListener(
-    "pointermove",
-    (event) => {
-      const box = drawing.getBoundingClientRect();
-      const x = ((event.clientX - box.left) / box.width) * width;
-      const count = state.props.categories.length;
-      if (x < pad.left || x > width - pad.right || count === 0) return setActive(-1);
-      setActive(Math.floor(((x - pad.left) / plot.w) * count));
-    },
-    listen,
-  );
-  figure.addEventListener("pointerleave", () => setActive(-1), listen);
-  figure.addEventListener("blur", () => setActive(-1), listen);
-  figure.addEventListener(
+  box.addEventListener("pointermove", (event) => setActive(bandAt(event.clientX)), listen);
+  box.addEventListener("pointerleave", () => setActive(-1), listen);
+  box.addEventListener("focusout", () => setActive(-1), listen);
+  box.addEventListener(
     "keydown",
     (event) => {
-      const last = state.props.categories.length - 1;
+      if (!(event.target instanceof SVGSVGElement) || !event.target.hasAttribute("data-chart-svg")) return;
+      const last = Math.min(state.props.categories.length, bands(box).length) - 1;
       switch (event.key) {
         case "ArrowRight":
           setActive(Math.min(state.active + 1, last));
@@ -312,30 +286,259 @@ const mount: Mount = (root, props, ctx) => {
     },
     listen,
   );
-  state.draw();
+  state.apply();
 
+  // The cleanup gives the server markup back as the server wrote it.
   return () => {
     states.delete(root);
-    if (table) table.className = hadClass;
+    svgOf(box)?.removeAttribute("tabindex");
+    for (const part of box.querySelectorAll("[data-active]")) part.removeAttribute("data-active");
     root.replaceChildren();
-    root.className = "";
   };
 };
 
 export default mount;
 
-// New data from the server draws again. The active point stays.
+// New data from the server: the morph put the new drawing in the box. The
+// island marks the active category of the new drawing and keeps it.
 export const update: Update = (props, root) => {
   const state = states.get(root);
   if (!state) return;
   state.props = props;
-  state.draw();
+  state.apply();
 };
 ```
 
+```go title="ui/chart/draw.go"
+package chart
+
+import (
+	"math"
+	"strconv"
+	"strings"
+)
+
+// The size of the drawing in its own units. The SVG scales to the width of
+// its box, so the box keeps the aspect ratio of the viewBox before and after
+// the island mounts.
+const (
+	width     = 480
+	height    = 240
+	padTop    = 12
+	padRight  = 12
+	padBottom = 28
+	padLeft   = 44
+	plotW     = width - padLeft - padRight
+	plotH     = height - padTop - padBottom
+)
+
+const viewBox = "0 0 480 240"
+
+// drawing is the SVG of one chart: the parts in the order they paint. Each
+// number is the text of an attribute.
+type drawing struct {
+	// Left and Right are the ends of a grid line, TickX is the right end of
+	// a tick value, LabelY is the baseline of a category name, and Top and
+	// Height are the plot rows that a band covers.
+	Left, Right, TickX, LabelY, Top, Height string
+
+	Ticks  []tick
+	Labels []label
+	Bands  []band
+	Series []seriesDrawing
+}
+
+// tick is one grid line and its value on the vertical axis.
+type tick struct {
+	Y    string
+	Text string
+}
+
+// label is the name of one category under the plot.
+type label struct {
+	X    string
+	Text string
+}
+
+// band is the column of one category. The island marks the active band
+// with data-active, and the band then paints the highlight.
+type band struct {
+	Index string
+	X     string
+	Width string
+}
+
+// seriesDrawing is the marks of one series: bars, or a line with dots and
+// an optional area.
+type seriesDrawing struct {
+	Bars   []bar
+	Area   string
+	Line   string
+	Dots   []dot
+	Fill   string
+	Stroke string
+	Dot    string
+	Fade   string
+}
+
+// bar is the rect of one value.
+type bar struct {
+	Index  string
+	X      string
+	Y      string
+	Width  string
+	Height string
+}
+
+// dot is the point of one value on a line.
+type dot struct {
+	Index string
+	X     string
+	Y     string
+}
+
+// The colours of the series are the theme tokens --chart-1 to --chart-5.
+// Each class is a whole literal, so the stylesheet build sees it.
+var (
+	seriesFill   = [5]string{"fill-chart-1", "fill-chart-2", "fill-chart-3", "fill-chart-4", "fill-chart-5"}
+	seriesStroke = [5]string{"fill-none stroke-chart-1", "fill-none stroke-chart-2", "fill-none stroke-chart-3", "fill-none stroke-chart-4", "fill-none stroke-chart-5"}
+	seriesArea   = [5]string{"fill-chart-1 opacity-25", "fill-chart-2 opacity-25", "fill-chart-3 opacity-25", "fill-chart-4 opacity-25", "fill-chart-5 opacity-25"}
+	seriesDot    = [5]string{"fill-chart-1 data-active:[r:4px]", "fill-chart-2 data-active:[r:4px]", "fill-chart-3 data-active:[r:4px]", "fill-chart-4 data-active:[r:4px]", "fill-chart-5 data-active:[r:4px]"}
+	seriesSwatch = [5]string{"bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5"}
+)
+
+// niceMax returns a round number at or above the largest value, and the
+// step of four ticks below it.
+func niceMax(largest float64) (top, step float64) {
+	if !(largest > 0) || math.IsInf(largest, 1) {
+		return 1, 0.25
+	}
+	rough := largest / 4
+	power := math.Pow(10, math.Floor(math.Log10(rough)))
+	step = 10 * power
+	for _, m := range []float64{1, 2, 2.5, 5, 10} {
+		if m*power >= rough {
+			step = m * power
+			break
+		}
+	}
+	return step * 4, step
+}
+
+// positive returns v, or 0 for a negative value, NaN or an infinity: the
+// drawing starts at zero.
+func positive(v float64) float64 {
+	if !(v > 0) || math.IsInf(v, 1) {
+		return 0
+	}
+	return v
+}
+
+// num writes a coordinate with at most two decimals.
+func num(v float64) string {
+	return strconv.FormatFloat(math.Round(v*100)/100, 'f', -1, 64)
+}
+
+// tickText writes the value of a tick with no float noise, for example 0.3
+// and not 0.30000000000000004.
+func tickText(v float64) string {
+	short, _ := strconv.ParseFloat(strconv.FormatFloat(v, 'g', 12, 64), 64)
+	return strconv.FormatFloat(short, 'f', -1, 64)
+}
+
+// draw lays out the SVG of the chart. A series draws one value for each
+// category; a value with no category has no column and is not drawn.
+func (p ChartProps) draw() drawing {
+	d := drawing{
+		Left:   num(padLeft),
+		Right:  num(width - padRight),
+		TickX:  num(padLeft - 6),
+		LabelY: num(height - 8),
+		Top:    num(padTop),
+		Height: num(plotH),
+	}
+	largest := 0.0
+	for _, s := range p.Series {
+		for _, v := range s.Values {
+			largest = math.Max(largest, positive(v))
+		}
+	}
+	top, step := niceMax(largest)
+	y := func(v float64) float64 { return padTop + plotH - (v/top)*plotH }
+	count := len(p.Categories)
+	bandW := float64(plotW)
+	if count > 0 {
+		bandW = plotW / float64(count)
+	}
+	center := func(i int) float64 { return padLeft + bandW*(float64(i)+0.5) }
+
+	for i := 0; i <= 4; i++ {
+		v := step * float64(i)
+		d.Ticks = append(d.Ticks, tick{Y: num(y(v)), Text: tickText(v)})
+	}
+	for i, c := range p.Categories {
+		d.Labels = append(d.Labels, label{X: num(center(i)), Text: c})
+		d.Bands = append(d.Bands, band{Index: strconv.Itoa(i), X: num(padLeft + bandW*float64(i)), Width: num(bandW)})
+	}
+
+	kind := p.kind()
+	for si, s := range p.Series {
+		c := si % len(seriesFill)
+		sd := seriesDrawing{Fill: seriesFill[c], Stroke: seriesStroke[c], Dot: seriesDot[c], Fade: seriesArea[c]}
+		values := s.Values
+		if len(values) > count {
+			values = values[:count]
+		}
+		if kind == Bar {
+			inner := bandW * 0.7
+			w := inner / float64(len(p.Series))
+			for i, v := range values {
+				x := padLeft + bandW*float64(i) + (bandW-inner)/2 + w*float64(si)
+				top := y(positive(v))
+				sd.Bars = append(sd.Bars, bar{
+					Index:  strconv.Itoa(i),
+					X:      num(x + 1),
+					Y:      num(top),
+					Width:  num(math.Max(w-2, 1)),
+					Height: num(math.Max(padTop+plotH-top, 0)),
+				})
+			}
+			d.Series = append(d.Series, sd)
+			continue
+		}
+		points := make([]string, len(values))
+		for i, v := range values {
+			points[i] = num(center(i)) + "," + num(y(positive(v)))
+			sd.Dots = append(sd.Dots, dot{Index: strconv.Itoa(i), X: num(center(i)), Y: num(y(positive(v)))})
+		}
+		sd.Line = strings.Join(points, " ")
+		if kind == Area && len(points) > 0 {
+			base := num(y(0))
+			sd.Area = num(center(0)) + "," + base + " " + sd.Line + " " + num(center(len(points)-1)) + "," + base
+		}
+		d.Series = append(d.Series, sd)
+	}
+	return d
+}
+
+// label returns the accessible name of the drawing: the title, the names
+// of the series and the number of points.
+func (p ChartProps) label() string {
+	names := make([]string, len(p.Series))
+	for i, s := range p.Series {
+		names[i] = s.Name
+	}
+	return p.Title + ". " + strings.Join(names, ", ") + ". " + strconv.Itoa(len(p.Categories)) + " points."
+}
+
+// swatch returns the colour class of the legend mark of series i.
+func swatch(i int) string { return seriesSwatch[i%len(seriesSwatch)] }
+```
+
 ```go title="ui/chart/styles.go"
-// Package chart is a bar, line or area chart. The server renders the data
-// as a table, and the ChartCanvas island draws it as SVG.
+// Package chart is a bar, line or area chart. The server draws the chart as
+// SVG and renders the data as a table for a screen reader. The ChartCanvas
+// island adds the tooltip, the highlight and keyboard focus.
 package chart
 
 import "strconv"
@@ -358,62 +561,61 @@ type Series struct {
 	Values []float64 `json:"values"`
 }
 
-// ChartCanvasProps are the props of the island that draws the chart.
+// ChartCanvasProps are the props of the island that adds the tooltip, the
+// highlight and keyboard focus to the SVG of the server.
 type ChartCanvasProps struct {
-	// Table is the id of the data table that the island takes out of view.
-	Table string `json:"table"`
-	// Label is the accessible name of the drawing.
-	Label string `json:"label"`
-	// Kind is "bar", "line" or "area".
-	Kind string `json:"kind"`
 	// Categories are the labels of the horizontal axis.
 	Categories []string `json:"categories"`
-	// Series are the rows of numbers.
+	// Series are the rows of numbers that the tooltip shows.
 	Series []Series `json:"series"`
-	// Classes holds the classes of the parts. They are Go constants, so
-	// the stylesheet build sees them.
-	Classes CanvasClasses `json:"classes"`
+	// TooltipClass holds the classes of the tooltip. It is a Go constant, so
+	// the stylesheet build sees it.
+	TooltipClass string `json:"tooltipClass"`
 }
 
-// CanvasClasses are the classes of the parts that the island draws.
-type CanvasClasses struct {
-	Root       string `json:"root"`
-	Figure     string `json:"figure"`
-	SVG        string `json:"svg"`
-	Grid       string `json:"grid"`
-	Axis       string `json:"axis"`
-	Highlight  string `json:"highlight"`
-	Tooltip    string `json:"tooltip"`
-	Legend     string `json:"legend"`
-	LegendItem string `json:"legendItem"`
-	Swatch     string `json:"swatch"`
-	Hidden     string `json:"hidden"`
-}
+// rootClass has no gap: the table box is the last flex item and has no
+// height, so a gap after the legend would add space.
+const rootClass = "flex w-full max-w-lg flex-col text-foreground"
 
-const rootClass = "flex w-full max-w-lg flex-col gap-2 text-foreground"
+const captionClass = "mb-2 text-sm font-medium"
 
-const captionClass = "text-sm font-medium"
+// boxClass is the box of the drawing. The SVG sets its height from the
+// viewBox, with or without the island.
+const boxClass = "relative"
 
-// tableClass is the classes of the data table with no script.
-const tableClass = "w-full border-collapse text-sm"
+// svgClass takes the focus ring: the island gives the SVG a tabindex.
+const svgClass = "block h-auto w-full rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+
+const gridClass = "stroke-border"
+
+const axisClass = "fill-muted-foreground text-[11px]"
+
+// bandClass paints the highlight of the active category. The island sets
+// data-active.
+const bandClass = "fill-transparent data-active:fill-muted data-active:opacity-60"
+
+// overlayClass is the layer of the island over the drawing. It takes no
+// space and no pointer events.
+const overlayClass = "pointer-events-none absolute inset-0"
+
+const tooltipClass = "pointer-events-none absolute top-2 z-10 -translate-x-1/2 rounded-md border border-border bg-popover px-2 py-1.5 text-xs whitespace-nowrap text-popover-foreground shadow-md"
+
+const legendClass = "mt-2 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground"
+
+const legendItemClass = "flex items-center gap-1.5"
+
+const swatchClass = "inline-block size-2.5 rounded-xs"
+
+// tableBoxClass holds the data table, which is for a screen reader. A wide
+// table stays in this box and never widens the page.
+const tableBoxClass = "relative min-w-0 overflow-x-auto"
+
+// tableClass takes the table out of view from the start. The fixed layout
+// keeps the table at the 1px width of sr-only, so the box has nothing to
+// scroll and is not a scroll region without keyboard access.
+const tableClass = "sr-only table-fixed"
 
 const cellClass = "border border-border px-2 py-1 text-left font-normal"
-
-var canvasClasses = CanvasClasses{
-	Root:       "relative block",
-	Figure:     "block rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-	SVG:        "block h-auto w-full",
-	Grid:       "stroke-border",
-	Axis:       "fill-muted-foreground text-[11px]",
-	Highlight:  "fill-muted opacity-60",
-	Tooltip:    "pointer-events-none absolute top-2 z-10 -translate-x-1/2 rounded-md border border-border bg-popover px-2 py-1.5 text-xs whitespace-nowrap text-popover-foreground shadow-md",
-	Legend:     "mt-2 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground",
-	LegendItem: "flex items-center gap-1.5",
-	Swatch:     "inline-block size-2.5 rounded-xs",
-	// The island keeps the table for a screen reader and takes it out of
-	// view.
-	Hidden: "sr-only",
-}
 
 // kind returns the drawing; a zero value is Bar.
 func (p ChartProps) kind() Kind {
@@ -423,8 +625,6 @@ func (p ChartProps) kind() Kind {
 	}
 	return Bar
 }
-
-func (p ChartProps) tableID() string { return p.Id + "-data" }
 
 // formatValue writes one number of the table with no trailing zeros.
 func formatValue(v float64) string {
@@ -444,10 +644,17 @@ The theme must define these tokens: `--chart-1`, `--chart-2`, `--chart-3`, `--ch
 <chart.Chart id="revenue" title="Revenue" kind={chart.Line} categories={p.Months} series={p.Revenue} />
 ```
 
-The server renders the data as a table. The island draws the same data as SVG and keeps the table for a screen reader.
+The server draws the chart as SVG. The SVG has the role `img`. Its accessible name starts with the title.
+With no script the page shows the chart and the legend.
+
+The server also renders the data as a table for a screen reader. The table is out of view.
+A wide table stays in its own box and does not make the page wider.
+
+The island adds the tooltip, the highlight of a category and keyboard focus.
+The island does not draw, so the chart keeps its size when the island mounts.
+
 The colours of the series are the theme tokens `--chart-1` to `--chart-5`.
-A patch with new data draws the chart again and keeps the active point.
-With no script the page shows the table.
+A patch with new data draws the chart again on the server. The island keeps the active category.
 
 ## Examples
 
@@ -484,6 +691,18 @@ With no script the page shows the table.
 ```gx
 <chart.Chart id="chart-area" title="Visitors" kind={chart.Area} categories={[]string{"Jan", "Feb", "Mar", "Apr", "May", "Jun"}} series={[]chart.Series{
   {Name: "Desktop", Values: []float64{186, 305, 237, 73, 209, 214}},
+}} />
+```
+
+</Example>
+
+### Year
+
+<Example item="chart" name="chart-year" label="Chart: Year">
+
+```gx
+<chart.Chart id="chart-year" title="Revenue" categories={[]string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}} series={[]chart.Series{
+  {Name: "Revenue", Values: []float64{1250, 1480, 1320, 1710, 1650, 1890, 2040, 1980, 2210, 2350, 2190, 2620}},
 }} />
 ```
 

@@ -38,138 +38,268 @@ func Chart(p ChartProps) gx.Node {
 		gx.Open("figcaption", gx.Attrs{gx.Attr{Key: "class", Value: captionClass, Kind: gx.AttrText}}),
 //line Chart.gx:21:36
 		gx.Text(p.Title),
-//line Chart.gx:22:3
-		ChartCanvas(ChartCanvasProps{Table: p.tableID(), Label: p.Title, Kind: string(p.kind()), Categories: p.Categories, Series: p.Series, Classes: canvasClasses}),
 	))
+//line Chart.gx:22:3
+	d := p.draw()
+//line Chart.gx:22:16
+	_b1.Add(_tChart1)
 //line Chart.gx:23:3
 	var _b2 gx.Builder
-//line Chart.gx:23:46
-	_b2.Add(_tChart1)
-//line Chart.gx:24:5
+//line Chart.gx:23:40
+	_b2.Add(_tChart2)
+//line Chart.gx:25:5
 	var _b3 gx.Builder
-//line Chart.gx:24:12
-	_b3.Add(_tChart2)
-//line Chart.gx:25:7
-	var _b4 gx.Builder
-//line Chart.gx:25:11
-	_b4.Add(_tChart3)
+//line Chart.gx:25:159
+	_b3.Add(_tChart3)
+//line Chart.gx:26:7
+	for _, t := range d.Ticks {
+//line Chart.gx:26:34
+		_b3.Add(_tChart4.With(
 //line Chart.gx:27:9
-	if p.Title != "" {
-//line Chart.gx:27:27
-		_b4.Add(_tChart4.With(
-//line Chart.gx:28:11
-			gx.Open("th", gx.Attrs{gx.Attr{Key: "class", Value: cellClass, Kind: gx.AttrText}, gx.Attr{Key: "scope", Value: "col", Kind: gx.AttrText}}),
-//line Chart.gx:28:45
-			gx.Text(p.Title),
-		))
-	} else {
-//line Chart.gx:29:17
-		_b4.Add(_tChart5.With(
-//line Chart.gx:30:11
-			gx.Open("td", gx.Attrs{gx.Attr{Key: "class", Value: cellClass, Kind: gx.AttrText}}),
+			gx.Open("line", gx.Attrs{gx.Attr{Key: "class", Value: gridClass, Kind: gx.AttrText}, gx.Attr{Key: "x1", Value: d.Left, Kind: gx.AttrText}, gx.Attr{Key: "x2", Value: d.Right, Kind: gx.AttrText}, gx.Attr{Key: "y1", Value: t.Y, Kind: gx.AttrText}, gx.Attr{Key: "y2", Value: t.Y, Kind: gx.AttrText}}),
+//line Chart.gx:28:9
+			gx.Open("text", gx.Attrs{gx.Attr{Key: "class", Value: axisClass, Kind: gx.AttrText}, gx.Attr{Key: "x", Value: d.TickX, Kind: gx.AttrText}, gx.Attr{Key: "y", Value: t.Y, Kind: gx.AttrText}, gx.Attr{Key: "text-anchor", Value: "end", Kind: gx.AttrText}, gx.Attr{Key: "dominant-baseline", Value: "middle", Kind: gx.AttrText}}),
+//line Chart.gx:28:98
+			gx.Text(t.Text),
 		))
 	}
-//line Chart.gx:31:10
-	_b4.Add(_tChart6)
-//line Chart.gx:32:9
-	for _, c := range p.Categories {
-//line Chart.gx:32:41
-		_b4.Add(_tChart7)
-//line Chart.gx:33:11
-		if c != "" {
-//line Chart.gx:33:23
-			_b4.Add(_tChart8.With(
-//line Chart.gx:34:13
-				gx.Open("th", gx.Attrs{gx.Attr{Key: "class", Value: cellClass, Kind: gx.AttrText}, gx.Attr{Key: "scope", Value: "col", Kind: gx.AttrText}}),
-//line Chart.gx:34:47
-				gx.Text(c),
-			))
-		} else {
-//line Chart.gx:35:19
-			_b4.Add(_tChart9.With(
-//line Chart.gx:36:13
-				gx.Open("td", gx.Attrs{gx.Attr{Key: "class", Value: cellClass, Kind: gx.AttrText}}),
+//line Chart.gx:29:8
+	_b3.Add(_tChart3)
+//line Chart.gx:30:7
+	for _, l := range d.Labels {
+//line Chart.gx:30:35
+		_b3.Add(_tChart5.With(
+//line Chart.gx:31:9
+			gx.Open("text", gx.Attrs{gx.Attr{Key: "class", Value: axisClass, Kind: gx.AttrText}, gx.Attr{Key: "x", Value: l.X, Kind: gx.AttrText}, gx.Attr{Key: "y", Value: d.LabelY, Kind: gx.AttrText}, gx.Attr{Key: "text-anchor", Value: "middle", Kind: gx.AttrText}}),
+//line Chart.gx:31:75
+			gx.Text(l.Text),
+		))
+	}
+//line Chart.gx:32:8
+	_b3.Add(_tChart3)
+//line Chart.gx:33:7
+	for _, b := range d.Bands {
+//line Chart.gx:33:34
+		_b3.Add(_tChart6.With(
+//line Chart.gx:34:9
+			gx.Open("rect", gx.Attrs{gx.Attr{Key: "class", Value: bandClass, Kind: gx.AttrText}, gx.Attr{Key: "data-chart-band", Value: b.Index, Kind: gx.AttrText}, gx.Attr{Key: "data-preserve-attr", Value: "data-active", Kind: gx.AttrText}, gx.Attr{Key: "x", Value: b.X, Kind: gx.AttrText}, gx.Attr{Key: "y", Value: d.Top, Kind: gx.AttrText}, gx.Attr{Key: "width", Value: b.Width, Kind: gx.AttrText}, gx.Attr{Key: "height", Value: d.Height, Kind: gx.AttrText}}),
+		))
+	}
+//line Chart.gx:35:8
+	_b3.Add(_tChart3)
+//line Chart.gx:36:7
+	for _, s := range d.Series {
+//line Chart.gx:36:35
+		_b3.Add(_tChart7)
+//line Chart.gx:37:9
+		for _, b := range s.Bars {
+//line Chart.gx:37:35
+			_b3.Add(_tChart8.With(
+//line Chart.gx:38:11
+				gx.Open("rect", gx.Attrs{gx.Attr{Key: "class", Value: s.Fill, Kind: gx.AttrText}, gx.Attr{Key: "data-chart-point", Value: b.Index, Kind: gx.AttrText}, gx.Attr{Key: "data-preserve-attr", Value: "data-active", Kind: gx.AttrText}, gx.Attr{Key: "x", Value: b.X, Kind: gx.AttrText}, gx.Attr{Key: "y", Value: b.Y, Kind: gx.AttrText}, gx.Attr{Key: "width", Value: b.Width, Kind: gx.AttrText}, gx.Attr{Key: "height", Value: b.Height, Kind: gx.AttrText}, gx.Attr{Key: "rx", Value: "2", Kind: gx.AttrText}}),
 			))
 		}
-//line Chart.gx:37:12
-		_b4.Add(_tChart6)
-	}
-//line Chart.gx:38:10
-	_b4.Add(_tChart2)
-//line Chart.gx:25:7
-	_b3.Add(_tChart10.With(
-//line Chart.gx:25:7
-		_b4.Node(),
-	))
-//line Chart.gx:24:5
-	_b2.Add(_tChart11.With(
-//line Chart.gx:24:5
-		_b3.Node(),
-	))
-//line Chart.gx:41:5
-	var _b5 gx.Builder
-//line Chart.gx:41:12
-	_b5.Add(_tChart2)
-//line Chart.gx:42:7
-	for _, s := range p.Series {
-//line Chart.gx:42:35
-		_b5.Add(_tChart6)
+//line Chart.gx:39:10
+		_b3.Add(_tChart7)
+//line Chart.gx:40:9
+		if s.Area != "" {
+//line Chart.gx:40:26
+			_b3.Add(_tChart9.With(
+//line Chart.gx:41:11
+				gx.Open("polygon", gx.Attrs{gx.Attr{Key: "class", Value: s.Fade, Kind: gx.AttrText}, gx.Attr{Key: "points", Value: s.Area, Kind: gx.AttrText}}),
+			))
+		}
+//line Chart.gx:42:10
+		_b3.Add(_tChart7)
 //line Chart.gx:43:9
-		var _b6 gx.Builder
-//line Chart.gx:43:13
-		_b6.Add(_tChart7)
+		if s.Line != "" {
+//line Chart.gx:43:26
+			_b3.Add(_tChart10.With(
 //line Chart.gx:44:11
-		if s.Name != "" {
-//line Chart.gx:44:28
-			_b6.Add(_tChart8.With(
-//line Chart.gx:45:13
-				gx.Open("th", gx.Attrs{gx.Attr{Key: "class", Value: cellClass, Kind: gx.AttrText}, gx.Attr{Key: "scope", Value: "row", Kind: gx.AttrText}}),
-//line Chart.gx:45:47
-				gx.Text(s.Name),
-			))
-		} else {
-//line Chart.gx:46:19
-			_b6.Add(_tChart9.With(
-//line Chart.gx:47:13
-				gx.Open("td", gx.Attrs{gx.Attr{Key: "class", Value: cellClass, Kind: gx.AttrText}}),
+				gx.Open("polyline", gx.Attrs{gx.Attr{Key: "class", Value: s.Stroke, Kind: gx.AttrText}, gx.Attr{Key: "points", Value: s.Line, Kind: gx.AttrText}, gx.Attr{Key: "stroke-width", Value: "2", Kind: gx.AttrText}, gx.Attr{Key: "stroke-linejoin", Value: "round", Kind: gx.AttrText}, gx.Attr{Key: "stroke-linecap", Value: "round", Kind: gx.AttrText}}),
 			))
 		}
-//line Chart.gx:48:12
-		_b6.Add(_tChart7)
-//line Chart.gx:49:11
-		for _, v := range s.Values {
-//line Chart.gx:49:39
-			_b6.Add(_tChart12.With(
-//line Chart.gx:50:13
-				gx.Open("td", gx.Attrs{gx.Attr{Key: "class", Value: cellClass, Kind: gx.AttrText}}),
-//line Chart.gx:50:35
-				gx.Text(formatValue(v)),
+//line Chart.gx:45:10
+		_b3.Add(_tChart7)
+//line Chart.gx:46:9
+		for _, o := range s.Dots {
+//line Chart.gx:46:35
+			_b3.Add(_tChart11.With(
+//line Chart.gx:47:11
+				gx.Open("circle", gx.Attrs{gx.Attr{Key: "class", Value: s.Dot, Kind: gx.AttrText}, gx.Attr{Key: "data-chart-point", Value: o.Index, Kind: gx.AttrText}, gx.Attr{Key: "data-preserve-attr", Value: "data-active", Kind: gx.AttrText}, gx.Attr{Key: "cx", Value: o.X, Kind: gx.AttrText}, gx.Attr{Key: "cy", Value: o.Y, Kind: gx.AttrText}, gx.Attr{Key: "r", Value: "2.5", Kind: gx.AttrText}}),
 			))
 		}
-//line Chart.gx:51:12
-		_b6.Add(_tChart6)
-//line Chart.gx:43:9
-		_b5.Add(_tChart13.With(
-//line Chart.gx:43:9
-			_b6.Node(),
-		))
+//line Chart.gx:48:10
+		_b3.Add(_tChart3)
 	}
-//line Chart.gx:53:8
-	_b5.Add(_tChart1)
-//line Chart.gx:41:5
-	_b2.Add(_tChart14.With(
-//line Chart.gx:41:5
-		_b5.Node(),
+//line Chart.gx:49:8
+	_b3.Add(_tChart12)
+//line Chart.gx:25:5
+	_b2.Add(_tChart13.With(
+//line Chart.gx:25:5
+		gx.Open("svg", gx.Attrs{gx.Attr{Key: "class", Value: svgClass, Kind: gx.AttrText}, gx.Attr{Key: "role", Value: "img", Kind: gx.AttrText}, gx.Attr{Key: "aria-label", Value: p.label(), Kind: gx.AttrText}, gx.Attr{Key: "xmlns", Value: "http://www.w3.org/2000/svg", Kind: gx.AttrText}, gx.Attr{Key: "viewBox", Value: viewBox, Kind: gx.AttrText}, gx.Bool("data-chart-svg", true), gx.Attr{Key: "data-preserve-attr", Value: "tabindex", Kind: gx.AttrText}}),
+//line Chart.gx:25:5
+		_b3.Node(),
+//line Chart.gx:51:5
+		gx.Open("div", gx.Attrs{gx.Attr{Key: "class", Value: overlayClass, Kind: gx.AttrText}}),
+//line Chart.gx:52:7
+		ChartCanvas(ChartCanvasProps{Categories: p.Categories, Series: p.Series, TooltipClass: tooltipClass}),
 	))
 //line Chart.gx:23:3
-	_b1.Add(_tChart15.With(
+	_b1.Add(_tChart14.With(
 //line Chart.gx:23:3
-		gx.Open("table", gx.Attrs{gx.Attr{Key: "class", Value: tableClass, Kind: gx.AttrText}, gx.Attr{Key: "id", Value: p.tableID(), Kind: gx.AttrText}}),
+		gx.Open("div", gx.Attrs{gx.Attr{Key: "class", Value: boxClass, Kind: gx.AttrText}, gx.Bool("data-chart-box", true)}),
 //line Chart.gx:23:3
 		_b2.Node(),
 	))
+//line Chart.gx:55:3
+	var _b4 gx.Builder
+//line Chart.gx:55:27
+	_b4.Add(_tChart12)
+//line Chart.gx:56:5
+	for i, s := range p.Series {
+//line Chart.gx:56:33
+		_b4.Add(_tChart15.With(
+//line Chart.gx:57:7
+			gx.Open("li", gx.Attrs{gx.Attr{Key: "class", Value: legendItemClass, Kind: gx.AttrText}}),
+//line Chart.gx:57:35
+			gx.Open("span", gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx(swatchClass, swatch(i)), Kind: gx.AttrText}}),
+//line Chart.gx:57:86
+			gx.Text(s.Name),
+		))
+	}
+//line Chart.gx:58:6
+	_b4.Add(_tChart1)
+//line Chart.gx:55:3
+	_b1.Add(_tChart16.With(
+//line Chart.gx:55:3
+		gx.Open("ul", gx.Attrs{gx.Attr{Key: "class", Value: legendClass, Kind: gx.AttrText}}),
+//line Chart.gx:55:3
+		_b4.Node(),
+	))
+//line Chart.gx:60:3
+	var _b5 gx.Builder
+//line Chart.gx:60:30
+	_b5.Add(_tChart12)
+//line Chart.gx:61:5
+	var _b6 gx.Builder
+//line Chart.gx:61:31
+	_b6.Add(_tChart3)
+//line Chart.gx:62:7
+	var _b7 gx.Builder
+//line Chart.gx:62:14
+	_b7.Add(_tChart7)
+//line Chart.gx:63:9
+	var _b8 gx.Builder
+//line Chart.gx:63:13
+	_b8.Add(_tChart17)
+//line Chart.gx:65:11
+	if p.Title != "" {
+//line Chart.gx:65:29
+		_b8.Add(_tChart18.With(
+//line Chart.gx:66:29
+			gx.Text(p.Title),
+		))
+	} else {
+//line Chart.gx:67:19
+		_b8.Add(_tChart19)
+	}
+//line Chart.gx:69:12
+	_b8.Add(_tChart20)
+//line Chart.gx:70:11
+	for _, c := range p.Categories {
+//line Chart.gx:70:43
+		_b8.Add(_tChart21)
+//line Chart.gx:71:13
+		if c != "" {
+//line Chart.gx:71:25
+			_b8.Add(_tChart22.With(
+//line Chart.gx:72:31
+				gx.Text(c),
+			))
+		} else {
+//line Chart.gx:73:21
+			_b8.Add(_tChart23)
+		}
+//line Chart.gx:75:14
+		_b8.Add(_tChart20)
+	}
+//line Chart.gx:76:12
+	_b8.Add(_tChart7)
+//line Chart.gx:63:9
+	_b7.Add(_tChart24.With(
+//line Chart.gx:63:9
+		_b8.Node(),
+	))
+//line Chart.gx:62:7
+	_b6.Add(_tChart25.With(
+//line Chart.gx:62:7
+		_b7.Node(),
+	))
+//line Chart.gx:79:7
+	var _b9 gx.Builder
+//line Chart.gx:79:14
+	_b9.Add(_tChart7)
+//line Chart.gx:80:9
+	for _, s := range p.Series {
+//line Chart.gx:80:37
+		_b9.Add(_tChart20)
+//line Chart.gx:81:11
+		var _b10 gx.Builder
+//line Chart.gx:81:15
+		_b10.Add(_tChart21)
+//line Chart.gx:82:13
+		if s.Name != "" {
+//line Chart.gx:82:30
+			_b10.Add(_tChart26.With(
+//line Chart.gx:83:31
+				gx.Text(s.Name),
+			))
+		} else {
+//line Chart.gx:84:21
+			_b10.Add(_tChart23)
+		}
+//line Chart.gx:86:14
+		_b10.Add(_tChart21)
+//line Chart.gx:87:13
+		for _, v := range s.Values {
+//line Chart.gx:87:41
+			_b10.Add(_tChart27.With(
+//line Chart.gx:88:19
+				gx.Text(formatValue(v)),
+			))
+		}
+//line Chart.gx:89:14
+		_b10.Add(_tChart20)
+//line Chart.gx:81:11
+		_b9.Add(_tChart28.With(
+//line Chart.gx:81:11
+			_b10.Node(),
+		))
+	}
+//line Chart.gx:91:10
+	_b9.Add(_tChart3)
+//line Chart.gx:79:7
+	_b6.Add(_tChart29.With(
+//line Chart.gx:79:7
+		_b9.Node(),
+	))
+//line Chart.gx:61:5
+	_b5.Add(_tChart30.With(
+//line Chart.gx:61:5
+		gx.Open("table", gx.Attrs{gx.Attr{Key: "class", Value: tableClass, Kind: gx.AttrText}}),
+//line Chart.gx:61:5
+		_b6.Node(),
+	))
+//line Chart.gx:60:3
+	_b1.Add(_tChart31.With(
+//line Chart.gx:60:3
+		gx.Open("div", gx.Attrs{gx.Attr{Key: "class", Value: tableBoxClass, Kind: gx.AttrText}}),
+//line Chart.gx:60:3
+		_b5.Node(),
+	))
 //line Chart.gx:20:1
-	_b.Add(_tChart16.With(
+	_b.Add(_tChart32.With(
 //line Chart.gx:20:1
 		gx.Open("figure", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx(rootClass, p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "id", Value: p.Id, Kind: gx.AttrText}, gx.Attr{Key: "data-slot", Value: "chart", Kind: gx.AttrText}}, p.Attrs)),
 //line Chart.gx:20:1
@@ -179,118 +309,230 @@ func Chart(p ChartProps) gx.Node {
 }
 
 var _tChart0 = gx.NewTemplate(
-	[]string{"\n  <figcaption", ">", "</figcaption>\n  ", "\n  "},
-	[]int{0, 1, 0},
+	[]string{"\n  <figcaption", ">", "</figcaption>\n  "},
+	[]int{0, 1},
 	[]gx.TemplateEl{{Slot: 0, Start: 3, EndStatic: 2, End: 13}},
-	[]gx.TemplateRoot{{El: 0, Slot: -1}, {El: -1, Slot: 2}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}},
 )
 
 var _tChart1 = gx.NewTemplate(
-	[]string{"\n    "},
+	[]string{"\n  "},
 	[]int{},
 	nil,
 	[]gx.TemplateRoot{},
 ).With()
 
 var _tChart2 = gx.NewTemplate(
-	[]string{"\n      "},
+	[]string{"\n    \n    "},
 	[]int{},
 	nil,
 	[]gx.TemplateRoot{},
 ).With()
 
 var _tChart3 = gx.NewTemplate(
-	[]string{"\n        \n        "},
+	[]string{"\n      "},
 	[]int{},
 	nil,
 	[]gx.TemplateRoot{},
 ).With()
 
 var _tChart4 = gx.NewTemplate(
-	[]string{"\n          <th", ">", "</th>\n        "},
-	[]int{0, 1},
-	[]gx.TemplateEl{{Slot: 0, Start: 11, EndStatic: 2, End: 5}},
-	[]gx.TemplateRoot{{El: 0, Slot: -1}},
+	[]string{"\n        <line", "></line>\n        <text", ">", "</text>\n      "},
+	[]int{0, 0, 1},
+	[]gx.TemplateEl{{Slot: 0, Start: 9, EndStatic: 1, End: 8}, {Slot: 1, Start: 17, EndStatic: 3, End: 7}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}, {El: 1, Slot: -1}},
 )
 
 var _tChart5 = gx.NewTemplate(
-	[]string{"\n          <td", "></td>\n        "},
-	[]int{0},
-	[]gx.TemplateEl{{Slot: 0, Start: 11, EndStatic: 1, End: 6}},
+	[]string{"\n        <text", ">", "</text>\n      "},
+	[]int{0, 1},
+	[]gx.TemplateEl{{Slot: 0, Start: 9, EndStatic: 2, End: 7}},
 	[]gx.TemplateRoot{{El: 0, Slot: -1}},
 )
 
 var _tChart6 = gx.NewTemplate(
+	[]string{"\n        <rect", "></rect>\n      "},
+	[]int{0},
+	[]gx.TemplateEl{{Slot: 0, Start: 9, EndStatic: 1, End: 8}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}},
+)
+
+var _tChart7 = gx.NewTemplate(
 	[]string{"\n        "},
 	[]int{},
 	nil,
 	[]gx.TemplateRoot{},
 ).With()
 
-var _tChart7 = gx.NewTemplate(
+var _tChart8 = gx.NewTemplate(
+	[]string{"\n          <rect", "></rect>\n        "},
+	[]int{0},
+	[]gx.TemplateEl{{Slot: 0, Start: 11, EndStatic: 1, End: 8}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}},
+)
+
+var _tChart9 = gx.NewTemplate(
+	[]string{"\n          <polygon", "></polygon>\n        "},
+	[]int{0},
+	[]gx.TemplateEl{{Slot: 0, Start: 11, EndStatic: 1, End: 11}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}},
+)
+
+var _tChart10 = gx.NewTemplate(
+	[]string{"\n          <polyline", "></polyline>\n        "},
+	[]int{0},
+	[]gx.TemplateEl{{Slot: 0, Start: 11, EndStatic: 1, End: 12}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}},
+)
+
+var _tChart11 = gx.NewTemplate(
+	[]string{"\n          <circle", "></circle>\n        "},
+	[]int{0},
+	[]gx.TemplateEl{{Slot: 0, Start: 11, EndStatic: 1, End: 10}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}},
+)
+
+var _tChart12 = gx.NewTemplate(
+	[]string{"\n    "},
+	[]int{},
+	nil,
+	[]gx.TemplateRoot{},
+).With()
+
+var _tChart13 = gx.NewTemplate(
+	[]string{"<svg", ">", "</svg>\n    <div", ">\n      ", "\n    </div>\n  "},
+	[]int{0, 1, 0, 1},
+	[]gx.TemplateEl{{Slot: 0, Start: 0, EndStatic: 2, End: 6}, {Slot: 2, Start: 11, EndStatic: 4, End: 11}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}, {El: 1, Slot: -1}},
+)
+
+var _tChart14 = gx.NewTemplate(
+	[]string{"<div", ">", "</div>\n  "},
+	[]int{0, 1},
+	[]gx.TemplateEl{{Slot: 0, Start: 0, EndStatic: 2, End: 6}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}},
+)
+
+var _tChart15 = gx.NewTemplate(
+	[]string{"\n      <li", "><span", "></span>", "</li>\n    "},
+	[]int{0, 1, 1},
+	[]gx.TemplateEl{{Slot: 0, Start: 7, EndStatic: 3, End: 5}, {Slot: 1, Start: 1, EndStatic: 2, End: 8}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}},
+)
+
+var _tChart16 = gx.NewTemplate(
+	[]string{"<ul", ">", "</ul>\n  "},
+	[]int{0, 1},
+	[]gx.TemplateEl{{Slot: 0, Start: 0, EndStatic: 2, End: 5}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}},
+)
+
+var _tChart17 = gx.NewTemplate(
+	[]string{"\n          \n          "},
+	[]int{},
+	nil,
+	[]gx.TemplateRoot{},
+).With()
+
+var _tChart18 = gx.NewTemplate(
+	[]string{"\n            <th scope=\"col\">", "</th>\n          "},
+	[]int{1},
+	nil,
+	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "th"}},
+)
+
+var _tChart19 = gx.NewTemplate(
+	[]string{"\n            <td></td>\n          "},
+	[]int{},
+	nil,
+	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "td"}},
+).With()
+
+var _tChart20 = gx.NewTemplate(
 	[]string{"\n          "},
 	[]int{},
 	nil,
 	[]gx.TemplateRoot{},
 ).With()
 
-var _tChart8 = gx.NewTemplate(
-	[]string{"\n            <th", ">", "</th>\n          "},
-	[]int{0, 1},
-	[]gx.TemplateEl{{Slot: 0, Start: 13, EndStatic: 2, End: 5}},
-	[]gx.TemplateRoot{{El: 0, Slot: -1}},
-)
+var _tChart21 = gx.NewTemplate(
+	[]string{"\n            "},
+	[]int{},
+	nil,
+	[]gx.TemplateRoot{},
+).With()
 
-var _tChart9 = gx.NewTemplate(
-	[]string{"\n            <td", "></td>\n          "},
-	[]int{0},
-	[]gx.TemplateEl{{Slot: 0, Start: 13, EndStatic: 1, End: 6}},
-	[]gx.TemplateRoot{{El: 0, Slot: -1}},
-)
-
-var _tChart10 = gx.NewTemplate(
-	[]string{"<tr>", "</tr>\n    "},
+var _tChart22 = gx.NewTemplate(
+	[]string{"\n              <th scope=\"col\">", "</th>\n            "},
 	[]int{1},
 	nil,
-	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "tr"}},
+	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "th"}},
 )
 
-var _tChart11 = gx.NewTemplate(
-	[]string{"<thead>", "</thead>\n    "},
-	[]int{1},
+var _tChart23 = gx.NewTemplate(
+	[]string{"\n              <td></td>\n            "},
+	[]int{},
 	nil,
-	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "thead"}},
-)
+	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "td"}},
+).With()
 
-var _tChart12 = gx.NewTemplate(
-	[]string{"\n            <td", ">", "</td>\n          "},
-	[]int{0, 1},
-	[]gx.TemplateEl{{Slot: 0, Start: 13, EndStatic: 2, End: 5}},
-	[]gx.TemplateRoot{{El: 0, Slot: -1}},
-)
-
-var _tChart13 = gx.NewTemplate(
+var _tChart24 = gx.NewTemplate(
 	[]string{"<tr>", "</tr>\n      "},
 	[]int{1},
 	nil,
 	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "tr"}},
 )
 
-var _tChart14 = gx.NewTemplate(
-	[]string{"<tbody>", "</tbody>\n  "},
+var _tChart25 = gx.NewTemplate(
+	[]string{"<thead>", "</thead>\n      "},
+	[]int{1},
+	nil,
+	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "thead"}},
+)
+
+var _tChart26 = gx.NewTemplate(
+	[]string{"\n              <th scope=\"row\">", "</th>\n            "},
+	[]int{1},
+	nil,
+	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "th"}},
+)
+
+var _tChart27 = gx.NewTemplate(
+	[]string{"\n              <td>", "</td>\n            "},
+	[]int{1},
+	nil,
+	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "td"}},
+)
+
+var _tChart28 = gx.NewTemplate(
+	[]string{"<tr>", "</tr>\n        "},
+	[]int{1},
+	nil,
+	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "tr"}},
+)
+
+var _tChart29 = gx.NewTemplate(
+	[]string{"<tbody>", "</tbody>\n    "},
 	[]int{1},
 	nil,
 	[]gx.TemplateRoot{{El: -1, Slot: -1, Name: "tbody"}},
 )
 
-var _tChart15 = gx.NewTemplate(
-	[]string{"<table", ">", "</table>\n"},
+var _tChart30 = gx.NewTemplate(
+	[]string{"<table", ">", "</table>\n  "},
 	[]int{0, 1},
 	[]gx.TemplateEl{{Slot: 0, Start: 0, EndStatic: 2, End: 8}},
 	[]gx.TemplateRoot{{El: 0, Slot: -1}},
 )
 
-var _tChart16 = gx.NewTemplate(
+var _tChart31 = gx.NewTemplate(
+	[]string{"<div", ">", "</div>\n"},
+	[]int{0, 1},
+	[]gx.TemplateEl{{Slot: 0, Start: 0, EndStatic: 2, End: 6}},
+	[]gx.TemplateRoot{{El: 0, Slot: -1}},
+)
+
+var _tChart32 = gx.NewTemplate(
 	[]string{"<figure", ">", "</figure>\n"},
 	[]int{0, 1},
 	[]gx.TemplateEl{{Slot: 0, Start: 0, EndStatic: 2, End: 9}},

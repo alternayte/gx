@@ -160,6 +160,7 @@ func Fixtures() []gx.Fixture {
 		{Component: "Chart", Package: "github.com/alternayte/gx/registry/chart", Name: "Area", Node: func() gx.Node { return chart.Chart(chart.ChartFixtures["Area"]) }},
 		{Component: "Chart", Package: "github.com/alternayte/gx/registry/chart", Name: "Bar", Node: func() gx.Node { return chart.Chart(chart.ChartFixtures["Bar"]) }},
 		{Component: "Chart", Package: "github.com/alternayte/gx/registry/chart", Name: "Line", Node: func() gx.Node { return chart.Chart(chart.ChartFixtures["Line"]) }},
+		{Component: "Chart", Package: "github.com/alternayte/gx/registry/chart", Name: "Year", Node: func() gx.Node { return chart.Chart(chart.ChartFixtures["Year"]) }},
 		{Component: "Checkbox", Package: "github.com/alternayte/gx/registry/checkbox", Name: "Checked", Node: func() gx.Node { return checkbox.Checkbox(checkbox.CheckboxFixtures["Checked"]) }},
 		{Component: "Checkbox", Package: "github.com/alternayte/gx/registry/checkbox", Name: "Disabled", Node: func() gx.Node { return checkbox.Checkbox(checkbox.CheckboxFixtures["Disabled"]) }},
 		{Component: "Checkbox", Package: "github.com/alternayte/gx/registry/checkbox", Name: "DisabledChecked", Node: func() gx.Node { return checkbox.Checkbox(checkbox.CheckboxFixtures["DisabledChecked"]) }},

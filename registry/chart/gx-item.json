@@ -17,6 +17,10 @@
       "target": "ui/chart/ChartCanvas.ts"
     },
     {
+      "path": "draw.go",
+      "target": "ui/chart/draw.go"
+    },
+    {
       "path": "styles.go",
       "target": "ui/chart/styles.go"
     }

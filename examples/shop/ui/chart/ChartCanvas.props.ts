@@ -5,27 +5,10 @@ export interface Series {
   values: number[];
 }
 
-export interface CanvasClasses {
-  root: string;
-  figure: string;
-  svg: string;
-  grid: string;
-  axis: string;
-  highlight: string;
-  tooltip: string;
-  legend: string;
-  legendItem: string;
-  swatch: string;
-  hidden: string;
-}
-
 export interface Props {
-  table: string;
-  label: string;
-  kind: string;
   categories: string[];
   series: Series[];
-  classes: CanvasClasses;
+  tooltipClass: string;
 }
 
 /** A gx.SignalRef prop. Give it to ctx.signal to get the signal. */

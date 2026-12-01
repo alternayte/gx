@@ -183,10 +183,11 @@
       "chart": {
         "version": "0.1.0",
         "files": {
-          "ui/chart/Chart.fixtures.go": "b822f9f2c52ff8e942712935043330bf222faf3b8485502092014e2701557f44",
-          "ui/chart/Chart.gx": "06f57180e4572a1c2825b783bd7a10b454d1284f1a6924f56c75ecdcf935cb60",
-          "ui/chart/ChartCanvas.ts": "292f3a71f9a3444bdfe9be614aed682008afc856dc9709ea9294930ae53c8c92",
-          "ui/chart/styles.go": "ab5ca55eb2bba7b7cba07e92fde76f76d135bde382e1cf9d89a65c96c53e580f"
+          "ui/chart/Chart.fixtures.go": "bea41791326051b0ddb86a7e881878ae78993e893f5dce8c46b5827ddb7f0050",
+          "ui/chart/Chart.gx": "5a94a878514c8f530f2d5749a18af26c4ee6497be0628727c91817ea1537e2ff",
+          "ui/chart/ChartCanvas.ts": "815d27c02eee4e88e3d4ec66b10d68108611b3d8c34635d9408456a15f957872",
+          "ui/chart/draw.go": "af7b8b508d57f1fc901866fe31764d138737a2441d43822e8e51e61e4db43854",
+          "ui/chart/styles.go": "fb0105b5bef31e032bfd8ebba4ae16216a29016b8e945d922acbba8900c153f4"
         }
       },
       "checkbox": {

@@ -1706,7 +1706,8 @@
       "fixtures": [
         "Area",
         "Bar",
-        "Line"
+        "Line",
+        "Year"
       ]
     },
     {
@@ -10490,21 +10491,6 @@
       "file": "ui/chart/ChartCanvas.ts",
       "props": [
         {
-          "name": "Table",
-          "type": "string",
-          "required": false
-        },
-        {
-          "name": "Label",
-          "type": "string",
-          "required": false
-        },
-        {
-          "name": "Kind",
-          "type": "string",
-          "required": false
-        },
-        {
           "name": "Categories",
           "type": "[]string",
           "required": false
@@ -10515,8 +10501,8 @@
           "required": false
         },
         {
-          "name": "Classes",
-          "type": "CanvasClasses",
+          "name": "TooltipClass",
+          "type": "string",
           "required": false
         }
       ]
@@ -10875,6 +10861,7 @@
         "ui/chart/Chart.fixtures.go",
         "ui/chart/Chart.gx",
         "ui/chart/ChartCanvas.ts",
+        "ui/chart/draw.go",
         "ui/chart/styles.go"
       ]
     },

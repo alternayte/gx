@@ -19,38 +19,77 @@ props {
 
 <figure id={p.Id} data-slot="chart" class={gx.Cx(rootClass, p.Class)} {...p.Attrs}>
   <figcaption class={captionClass}>{p.Title}</figcaption>
-  <ChartCanvas table={p.tableID()} label={p.Title} kind={string(p.kind())} categories={p.Categories} series={p.Series} classes={canvasClasses} />
-  <table id={p.tableID()} class={tableClass}>
-    <thead>
-      <tr>
-        {/* A header cell has text: an empty one is a data cell. */}
-        if p.Title != "" {
-          <th scope="col" class={cellClass}>{p.Title}</th>
-        } else {
-          <td class={cellClass}></td>
+  d := p.draw()
+  <div data-chart-box class={boxClass}>
+    {/* The island gives the SVG a tabindex and marks the active parts with data-active. A morph keeps both. */}
+    <svg role="img" aria-label={p.label()} xmlns="http://www.w3.org/2000/svg" viewBox={viewBox} data-chart-svg data-preserve-attr="tabindex" class={svgClass}>
+      for _, t := range d.Ticks {
+        <line x1={d.Left} x2={d.Right} y1={t.Y} y2={t.Y} class={gridClass}></line>
+        <text x={d.TickX} y={t.Y} text-anchor="end" dominant-baseline="middle" class={axisClass}>{t.Text}</text>
+      }
+      for _, l := range d.Labels {
+        <text x={l.X} y={d.LabelY} text-anchor="middle" class={axisClass}>{l.Text}</text>
+      }
+      for _, b := range d.Bands {
+        <rect data-chart-band={b.Index} data-preserve-attr="data-active" x={b.X} y={d.Top} width={b.Width} height={d.Height} class={bandClass}></rect>
+      }
+      for _, s := range d.Series {
+        for _, b := range s.Bars {
+          <rect data-chart-point={b.Index} data-preserve-attr="data-active" x={b.X} y={b.Y} width={b.Width} height={b.Height} rx="2" class={s.Fill}></rect>
         }
-        for _, c := range p.Categories {
-          if c != "" {
-            <th scope="col" class={cellClass}>{c}</th>
-          } else {
-            <td class={cellClass}></td>
-          }
+        if s.Area != "" {
+          <polygon points={s.Area} class={s.Fade}></polygon>
         }
-      </tr>
-    </thead>
-    <tbody>
-      for _, s := range p.Series {
+        if s.Line != "" {
+          <polyline points={s.Line} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" class={s.Stroke}></polyline>
+        }
+        for _, o := range s.Dots {
+          <circle data-chart-point={o.Index} data-preserve-attr="data-active" cx={o.X} cy={o.Y} r="2.5" class={s.Dot}></circle>
+        }
+      }
+    </svg>
+    <div class={overlayClass}>
+      <ChartCanvas categories={p.Categories} series={p.Series} tooltipClass={tooltipClass} />
+    </div>
+  </div>
+  <ul class={legendClass}>
+    for i, s := range p.Series {
+      <li class={legendItemClass}><span class={gx.Cx(swatchClass, swatch(i))}></span>{s.Name}</li>
+    }
+  </ul>
+  <div class={tableBoxClass}>
+    <table class={tableClass}>
+      <thead>
         <tr>
-          if s.Name != "" {
-            <th scope="row" class={cellClass}>{s.Name}</th>
+          {/* A header cell has text: an empty one is a data cell. */}
+          if p.Title != "" {
+            <th scope="col">{p.Title}</th>
           } else {
-            <td class={cellClass}></td>
+            <td></td>
           }
-          for _, v := range s.Values {
-            <td class={cellClass}>{formatValue(v)}</td>
+          for _, c := range p.Categories {
+            if c != "" {
+              <th scope="col">{c}</th>
+            } else {
+              <td></td>
+            }
           }
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        for _, s := range p.Series {
+          <tr>
+            if s.Name != "" {
+              <th scope="row">{s.Name}</th>
+            } else {
+              <td></td>
+            }
+            for _, v := range s.Values {
+              <td>{formatValue(v)}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </figure>

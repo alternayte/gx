@@ -9,10 +9,17 @@ A bar, line or area chart.
 <chart.Chart id="revenue" title="Revenue" kind={chart.Line} categories={p.Months} series={p.Revenue} />
 ```
 
-The server renders the data as a table. The island draws the same data as SVG and keeps the table for a screen reader.
+The server draws the chart as SVG. The SVG has the role `img`. Its accessible name starts with the title.
+With no script the page shows the chart and the legend.
+
+The server also renders the data as a table for a screen reader. The table is out of view.
+A wide table stays in its own box and does not make the page wider.
+
+The island adds the tooltip, the highlight of a category and keyboard focus.
+The island does not draw, so the chart keeps its size when the island mounts.
+
 The colours of the series are the theme tokens `--chart-1` to `--chart-5`.
-A patch with new data draws the chart again and keeps the active point.
-With no script the page shows the table.
+A patch with new data draws the chart again on the server. The island keeps the active category.
 
 ## Do
 
