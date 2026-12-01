@@ -853,6 +853,8 @@ type page[In any, P any] struct {
 	load    func(*Ctx, In) (P, error)
 	view    func(P) Node
 	static  func() ([]In, error)
+	// pending is the pending view of a morph navigation (REQ-RTE-12).
+	pending *pendingView
 }
 
 // Static records the inputs a static export renders (REQ-RTE-15).
@@ -921,7 +923,10 @@ func (p *page[In, P]) LoadNode(ctx *Ctx) (Node, error) {
 	if err != nil {
 		return nil, err
 	}
-	return p.view(data), nil
+	n := p.view(data)
+	// The deferred values of the page start now (REQ-RTE-12).
+	startAwaits(ctx.R, n)
+	return n, nil
 }
 
 // ServeHTTP binds the input, runs the loader and renders the view.
@@ -994,7 +999,10 @@ func (h *layoutHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := RenderRequest(w, r, h.wrapFrom(page, props, 0, h.layoutHashes(r, props))); err != nil {
+	full := h.wrapFrom(page, props, 0, h.layoutHashes(r, props))
+	// The deferred values of the layouts start now (REQ-RTE-12).
+	startAwaits(r, full)
+	if err := RenderRequest(w, r, full); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }
@@ -1048,6 +1056,14 @@ func (h *layoutHandler) loadChain(ctx *Ctx) (Node, []any, error) {
 		}
 	}
 	return page, props, nil
+}
+
+// pendingView returns the pending view of the page, or nil (REQ-RTE-12).
+func (h *layoutHandler) pendingView() *pendingView {
+	if p, ok := h.inner.(interface{ pendingView() *pendingView }); ok {
+		return p.pendingView()
+	}
+	return nil
 }
 
 // layoutIDs returns the layout ids from the root layout inwards

@@ -37,6 +37,12 @@ type ItemsLoad struct {
 	Page     int `query:"page"`
 }
 
+// Slow is a page whose loader takes 1 s: it has a pending view and a
+// deferred section (issue 44).
+type Slow struct {
+	gx.Route `GET /slow`
+}
+
 // Crash is a page whose loader panics (D-370).
 type Crash struct {
 	gx.Route `GET /crash`

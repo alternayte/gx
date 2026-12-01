@@ -35,6 +35,11 @@ func Adapter() gx.Adapter { return adapter{} }
 func (adapter) Name() string  { return "datastar" }
 func (adapter) Signals() bool { return true }
 
+// Streams reports that the answer is a stream of frames: one answer of a
+// morph navigation holds the pending view, the page and each deferred
+// section (REQ-RTE-12).
+func (adapter) Streams() bool { return true }
+
 // Runtime returns the scripts every page needs (request lifecycle step 6).
 // The Gx runtime script comes from package gx.
 func (adapter) Runtime() gx.Node {
@@ -125,6 +130,14 @@ func (adapter) Respond(w http.ResponseWriter, r *http.Request, res *gx.Response)
 			if err := sse.PatchElements(gx.StringRequest(r, gx.RenderToast(r, t)), sdk.WithSelectorID("gx-toaster"), sdk.WithModeAppend()); err != nil {
 				return err
 			}
+		}
+	}
+	if res.Pending {
+		// The navigation module shows the frames before this mark as
+		// the pending view, for at least the time in its data. The
+		// page frame follows (REQ-RTE-12).
+		if _, err := fmt.Fprintf(w, "event: gx-pending\ndata: %d\n\n", res.PendingMin.Milliseconds()); err != nil {
+			return err
 		}
 	}
 	if res.Navigate && res.Head != nil {

@@ -205,9 +205,15 @@ const moveFocus = (): void => {
   announce()
 }
 
+// limbo is true while the slot shows a pending view and the page of the
+// address is gone from the document (REQ-RTE-12).
+let limbo = false
+
 // keepCopy keeps a copy of the page of now under key, before a navigation
 // replaces it. A page with Cache-Control: no-store gets no copy.
 const keepCopy = (key: string): void => {
+  // A pending view is not the page of key: the copy of key stays as it was.
+  if (limbo) return
   copies.delete(key)
   const slot = slots()[0]
   if (noStore || !slot) return
@@ -350,19 +356,73 @@ const failed = async (url: string, how: How, signal: AbortSignal): Promise<void>
 }
 
 // pending is the controller of the navigation in flight. A new navigation
-// aborts it, so a slow earlier answer never replaces a newer page.
+// aborts it, so a slow earlier answer never replaces a newer page. latest
+// is the controller of the newest navigation: its answer can still stream
+// the deferred sections of the page after the page is in. A new navigation
+// aborts that stream too.
 let pending: AbortController | undefined
+let latest: AbortController | undefined
 
-// navigate fetches the patch of a page and applies it.
+// navigate fetches the patch of a page and applies it. It ends when the
+// page is in; the deferred sections of the page come after it.
 const navigate = async (url: string, how: How): Promise<void> => {
   clearTimeout(saveTimer)
-  pending?.abort()
+  latest?.abort()
   const ctrl = new AbortController()
-  pending = ctrl
+  pending = latest = ctrl
   try {
     await run(url, how, ctrl.signal)
   } finally {
     if (pending === ctrl) pending = undefined
+  }
+}
+
+// frames returns the frames of an event stream as an answer that the core
+// applies.
+const frames = (text: string): Response => new Response(text, { headers: { 'Content-Type': 'text/event-stream' } })
+
+// Part is a part of the answer of a navigation: "pending" is the pending
+// view of the page and ends with the frame gx-pending, "page" is the page
+// and ends with the frame gx-head, and "late" is one deferred section after
+// the page (REQ-RTE-12).
+type Part = (kind: 'pending' | 'page' | 'late', text: string, min: number) => Promise<void>
+
+// split reads the event stream of an answer and gives each part to part,
+// one after the other. An abort of the navigation stops the read and
+// closes the answer, so the server stops the deferred values.
+const split = async (res: Response, signal: AbortSignal, part: Part): Promise<void> => {
+  const reader = res.body?.getReader()
+  if (!reader) return part('page', '', 0)
+  const stop = (): void => void reader.cancel().catch(() => undefined)
+  signal.addEventListener('abort', stop)
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let text = ''
+  let landed = false
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (signal.aborted) return
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      for (let at = buffer.indexOf('\n\n'); at >= 0; at = buffer.indexOf('\n\n')) {
+        const frame = buffer.slice(0, at + 2)
+        buffer = buffer.slice(at + 2)
+        text += frame
+        const event = /^event: *(\S+)/m.exec(frame)?.[1]
+        if (landed) await part('late', text, 0)
+        else if (event === 'gx-pending') await part('pending', text, Number(/^data: *(\d+)/m.exec(frame)?.[1] ?? 0))
+        else if (event === 'gx-head') {
+          landed = true
+          await part('page', text, 0)
+        } else continue
+        text = ''
+        if (signal.aborted) return
+      }
+    }
+    if (!landed) await part('page', text + buffer, 0)
+  } finally {
+    signal.removeEventListener('abort', stop)
   }
 }
 
@@ -415,46 +475,115 @@ const run = async (url: string, how: How, signal: AbortSignal): Promise<void> =>
   const left = window.scrollX
   const top = window.scrollY
   const still = keep || previewed
-  const update = async (): Promise<void> => {
-    if (signal.aborted) return
+  // leave runs one time, before the first part of the answer goes in:
+  // Back can restore the position and the copy of the page of now, as the
+  // user left it.
+  let gone = false
+  const leave = (): void => {
+    if (gone) return
+    gone = true
     if (push) {
-      // Back can restore the position and the copy of the page of now.
       history.replaceState({ ...history.state, x: left, y: top }, '')
       keepCopy(shown)
     }
     // Gx owns scroll: scroll before the morph so an on:visible element of
     // the new page never sees the old scroll position.
     if (!still) window.scrollTo(0, 0)
-    const was = slots().map((el): [Element, string] => [el, el.getAttribute('data-gx-layout-hash') ?? ''])
-    const before = new Map([...loads(document), ...held].map((el): [Element, string] => [el, initOf(el)]))
-    try {
-      await core.apply(res)
-    } catch (err) {
-      if (!signal.aborted) throw err
-    }
-    if (fresh) {
-      fresh.media = 'all'
-      for (const old of sheets) old.remove()
-    }
-    if (signal.aborted) return
-    if (!keep) rerun(patchedRoot(was), before)
-    noStore = /no-store/.test(res.headers.get('Cache-Control') ?? '')
-    if (still) window.scrollTo(left, top)
-    if (push) {
-      history.pushState({ gx: true }, '', url)
-      shown = pageOf(url)
-    }
-    core.active()
-    if (still) return
-    const id = decodeURIComponent(location.hash.slice(1))
-    const at = id === '' ? null : document.getElementById(id)
-    if (typeof back?.y === 'number') window.scrollTo(back.x ?? 0, back.y)
-    else at?.scrollIntoView()
-    moveFocus()
   }
-  // The answer to a kept copy morphs the same page: no transition.
-  if (previewed) await update()
-  else await withViewTransition(update)
+  const sheet = (): void => {
+    if (!fresh) return
+    fresh.media = 'all'
+    for (const old of sheets) old.remove()
+    fresh = undefined
+  }
+  // busy is the slot that shows the pending view, until when is the time
+  // that it shows it until at least.
+  let busy: Element | undefined
+  let until = 0
+  // A slow page sends its pending view first (REQ-RTE-12). The slot is
+  // busy while it shows: the pending view is not a page, so focus and the
+  // announcement wait for the page. A kept copy and a reload show no
+  // pending view.
+  const showPending = async (text: string, min: number): Promise<void> => {
+    if (still) return
+    const was = slots().map((el): [Element, string] => [el, el.getAttribute('data-gx-layout-hash') ?? ''])
+    await withViewTransition(async () => {
+      if (signal.aborted) return
+      leave()
+      await core.apply(frames(text))
+      sheet()
+    })
+    if (signal.aborted) return
+    limbo = true
+    busy = patchedRoot(was)
+    busy.setAttribute('aria-busy', 'true')
+    // A newer navigation takes the slot: the mark goes.
+    signal.addEventListener('abort', () => busy?.removeAttribute('aria-busy'), { once: true })
+    until = Date.now() + min
+  }
+  const showPage = async (apply: () => Promise<void>): Promise<void> => {
+    // The pending view stays for its minimum time: a page that comes just
+    // after it does not flicker.
+    if (until > Date.now()) await new Promise((done) => setTimeout(done, until - Date.now()))
+    const update = async (): Promise<void> => {
+      if (signal.aborted) return
+      leave()
+      const was = slots().map((el): [Element, string] => [el, el.getAttribute('data-gx-layout-hash') ?? ''])
+      const before = new Map([...loads(document), ...held].map((el): [Element, string] => [el, initOf(el)]))
+      try {
+        await apply()
+      } catch (err) {
+        if (!signal.aborted) throw err
+      }
+      busy?.removeAttribute('aria-busy')
+      limbo = false
+      sheet()
+      if (signal.aborted) return
+      if (!keep) rerun(patchedRoot(was), before)
+      noStore = /no-store/.test(res.headers.get('Cache-Control') ?? '')
+      if (still) window.scrollTo(left, top)
+      if (push) {
+        history.pushState({ gx: true }, '', url)
+        shown = pageOf(url)
+      }
+      core.active()
+      if (still) return
+      const id = decodeURIComponent(location.hash.slice(1))
+      const at = id === '' ? null : document.getElementById(id)
+      if (typeof back?.y === 'number') window.scrollTo(back.x ?? 0, back.y)
+      else at?.scrollIntoView()
+      moveFocus()
+    }
+    // The answer to a kept copy morphs the same page: no transition.
+    if (previewed) await update()
+    else await withViewTransition(update)
+  }
+  // An adapter that answers with HTML sends the page in one part.
+  if (!(res.headers.get('Content-Type') ?? '').includes('text/event-stream')) return showPage(() => core.apply(res))
+  // The navigation ends when the page is in. The deferred sections of the
+  // page come after it in the same answer, each one when its value is
+  // ready, and they never move focus.
+  let land = (): void => undefined
+  const landed = new Promise<void>((done) => (land = done))
+  let failure: unknown
+  let paged = false
+  void split(res, signal, async (kind, text, min) => {
+    if (kind === 'pending') return showPending(text, min)
+    if (kind === 'late') return core.apply(frames(text))
+    await showPage(() => core.apply(frames(text)))
+    paged = true
+    land()
+  })
+    .catch((err: unknown) => {
+      failure = err
+    })
+    .finally(land)
+  await landed
+  if (failure === undefined || signal.aborted || paged) return
+  // The answer broke before the page came. The pending view is not a
+  // page: the browser loads the URL.
+  if (gone) location.href = url
+  else throw failure
 }
 
 // go navigates and marks the link and the document as busy. A new

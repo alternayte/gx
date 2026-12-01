@@ -84,6 +84,12 @@ type renderState struct {
 	// (REQ-RTE-12): it writes no flash toast, and the state holds no
 	// nonce and no request URI, so equal data gives equal bytes.
 	stable bool
+	// sections, when set, gets each section of a gx.Await, and the
+	// section shows its fallback: the page frame of a morph navigation
+	// (REQ-RTE-12).
+	sections *awaitSections
+	// awaits counts the sections of each Defer call of the render.
+	awaits map[string]int
 }
 
 // HeadOf returns the merged head of a node tree (REQ-RTE-11, REQ-RTE-12).

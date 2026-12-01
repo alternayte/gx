@@ -1,11 +1,13 @@
 package gx
 
 import (
+	"context"
 	"errors"
 	"log"
 	"net/http"
 	"runtime/debug"
 	"strings"
+	"time"
 )
 
 // Navigation selects how a link between two pages with a shared layout
@@ -111,6 +113,7 @@ type chainLoader interface {
 	layoutIDs() []string
 	layoutHashes(*http.Request, []any) []string
 	wrapFrom(Node, []any, int, []string) Node
+	pendingView() *pendingView
 }
 
 // navHandler answers a click between two pages that share a layout with a
@@ -164,19 +167,82 @@ func (h *navHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// answers the 500 error component in the slot, with no part of the
 	// broken page, as an error of a loader does. A plain 500 makes the
 	// runtime load the URL in full, and the loader runs a second time.
-	b := newBufferedWriter()
-	if !navRecover(r, func() { navAnswer(b, r, adapter, chain, serverIDs, clientHashes, common) }) {
-		b = newBufferedWriter()
-		navError(b, r, adapter, errNavPanic, serverIDs, common)
+	// A pending view or a deferred section sends the answer before its
+	// end: a panic after that answers the error component in the slot
+	// with the status 200 that went out (REQ-RTE-12).
+	s := &navStream{w: w, b: newBufferedWriter()}
+	if !navRecover(r, func() { navAnswer(s, r, adapter, chain, serverIDs, clientHashes, common) }) {
+		if s.started {
+			navLateError(w, r, adapter, errNavPanic, slotTarget(serverIDs, common))
+			flushWriter(w)
+			return
+		}
+		s.b = newBufferedWriter()
+		navError(s.b, r, adapter, errNavPanic, serverIDs, common)
 	}
-	header := w.Header()
-	for k, v := range b.header {
-		header[k] = append(header[k], v...)
+	if !s.started {
+		s.send()
 	}
-	if b.status != 0 {
-		w.WriteHeader(b.status)
+}
+
+// navStream is the answer of a partial navigation. It stays in a buffer
+// until a frame must go out before the end of the answer: the pending view
+// of the page, or the page frame of a page with deferred sections
+// (REQ-RTE-12).
+type navStream struct {
+	w http.ResponseWriter
+	b *bufferedWriter
+	// started is true when the status of the answer went out: the
+	// frames that follow go to w.
+	started bool
+}
+
+// out returns the writer of the next frame.
+func (s *navStream) out() http.ResponseWriter {
+	if s.started {
+		return s.w
 	}
-	_, _ = w.Write(b.body.Bytes())
+	return s.b
+}
+
+// send writes the buffer to the answer and flushes it. The frames after it
+// go straight to the answer.
+func (s *navStream) send() {
+	if !s.started {
+		s.started = true
+		header := s.w.Header()
+		for k, v := range s.b.header {
+			header[k] = append(header[k], v...)
+		}
+		if s.b.status != 0 {
+			s.w.WriteHeader(s.b.status)
+		}
+		_, _ = s.w.Write(s.b.body.Bytes())
+	}
+	flushWriter(s.w)
+}
+
+// flushWriter sends the bytes so far to the client.
+func flushWriter(w http.ResponseWriter) {
+	_ = http.NewResponseController(w).Flush()
+}
+
+// streams reports whether the adapter writes its answer as a stream of
+// frames: an Adapter with the method Streams() bool that returns true. One
+// answer of a morph navigation can then hold the frames of more than one
+// Respond call (REQ-RTE-12).
+func streams(adapter Adapter) bool {
+	s, ok := adapter.(interface{ Streams() bool })
+	return ok && s.Streams()
+}
+
+// slotTarget returns the selector of the slot of the deepest shared layout,
+// or the body when the page shares no layout.
+func slotTarget(serverIDs []string, common int) string {
+	if common > 0 {
+		return `[data-gx-slot="` + serverIDs[common-1] + `"]`
+	}
+	return "body"
 }
 
 // errNavPanic is the error of a panic of a navigation answer.
@@ -201,37 +267,175 @@ func navRecover(r *http.Request, fn func()) (ok bool) {
 }
 
 // navAnswer loads the layout chain of a partial navigation and answers with
-// the patches of the page (REQ-RTE-12).
-func navAnswer(w http.ResponseWriter, r *http.Request, adapter Adapter, chain chainLoader, serverIDs, clientHashes []string, common int) {
-	ctx := &Ctx{W: w, R: r}
-	page, props, err := chain.loadChain(ctx)
+// the patches of the page (REQ-RTE-12). The pending view of the page goes
+// first when the loaders are slow, and the deferred sections of the page
+// follow the page frame when an adapter streams.
+func navAnswer(s *navStream, r *http.Request, adapter Adapter, chain chainLoader, serverIDs, clientHashes []string, common int) {
+	ctx := &Ctx{W: s.b, R: r}
+	stream := streams(adapter)
+	slot := slotTarget(serverIDs, common)
+	var page Node
+	var props []any
+	var err error
+	if pv := chain.pendingView(); pv != nil && stream && common > 0 &&
+		r.Header.Get("Gx-Prefetch") == "" && r.Header.Get("Gx-Dev-Reload") == "" {
+		page, props, err = navLoadPending(s, ctx, adapter, chain, pv, slot)
+	} else {
+		page, props, err = chain.loadChain(ctx)
+	}
 	if err != nil {
-		navError(w, r, adapter, err, serverIDs, common)
+		if s.started {
+			navLateError(s.w, r, adapter, err, slot)
+			flushWriter(s.w)
+			return
+		}
+		navError(s.b, r, adapter, err, serverIDs, common)
 		return
 	}
-	if hasRouteSheets() {
+	if hasRouteSheets() && !s.started {
 		// The runtime links the stylesheet of this page before it
 		// applies the patch, in the place of the stylesheet of now
 		// (REQ-STY-13).
-		w.Header().Set("Gx-Sheet", stylesheetURL(r.Pattern))
+		s.b.Header().Set("Gx-Sheet", stylesheetURL(r.Pattern))
 	}
 	hashes := chain.layoutHashes(r, props)
 	full := chain.wrapFrom(page, props, 0, hashes)
 	head := HeadOf(full)
 	res := &Response{Navigate: true, Head: &head}
+	var node Node
 	if common > 0 && sameHashes(hashes, clientHashes, common) {
-		res.Patches = append(res.Patches, ElementPatch{
-			Mode:   ModeInner,
-			Target: `[data-gx-slot="` + serverIDs[common-1] + `"]`,
-			Node:   chain.wrapFrom(page, props, common, hashes),
-		})
+		node = chain.wrapFrom(page, props, common, hashes)
+		res.Patches = append(res.Patches, ElementPatch{Mode: ModeInner, Target: slot, Node: node})
 	} else {
 		// A kept layout shows data that changed, or the page has no
 		// layout: one morph of the body with the full tree. The morph
 		// keeps the nodes that did not change (REQ-RTE-12).
+		node = full
 		res.Patches = append(res.Patches, ElementPatch{Mode: ModeInner, Target: "body", Node: full})
 	}
-	respondNav(w, r, adapter, res)
+	// The deferred values of the layouts in the answer start now.
+	startAwaits(r, node)
+	if !stream || !defersUsed.Load() {
+		respondNav(s.out(), r, adapter, res)
+		if s.started {
+			flushWriter(s.w)
+		}
+		return
+	}
+	// The page frame holds the fallback of each section, and each section
+	// follows in the same answer when its value is ready.
+	sections := &awaitSections{}
+	respondNav(s.out(), r.WithContext(context.WithValue(r.Context(), sectionsKey{}, sections)), adapter, res)
+	if len(sections.nodes) == 0 {
+		if s.started {
+			flushWriter(s.w)
+		}
+		return
+	}
+	s.send()
+	navSections(s.w, r, adapter, sections)
+}
+
+// navLoadPending loads the layout chain. When the loaders are not done
+// after the delay of the pending view, the answer starts with the pending
+// view in the slot (REQ-RTE-12).
+func navLoadPending(s *navStream, ctx *Ctx, adapter Adapter, chain chainLoader, pv *pendingView, slot string) (Node, []any, error) {
+	type loaded struct {
+		page     Node
+		props    []any
+		err      error
+		panicked any
+	}
+	done := make(chan loaded, 1)
+	go func() {
+		var l loaded
+		// A panic of the chain goes to the request goroutine, where
+		// navRecover recovers it.
+		defer func() {
+			if v := recover(); v != nil {
+				l = loaded{panicked: v}
+			}
+			done <- l
+		}()
+		l.page, l.props, l.err = chain.loadChain(ctx)
+	}()
+	timer := time.NewTimer(pv.delay)
+	defer timer.Stop()
+	var l loaded
+	select {
+	case l = <-done:
+	case <-timer.C:
+		if node, ok := pv.node(ctx.R); ok {
+			s.pending(ctx.R, adapter, slot, node, pv.min)
+		}
+		l = <-done
+	}
+	if l.panicked != nil {
+		panic(l.panicked)
+	}
+	return l.page, l.props, l.err
+}
+
+// pending sends the pending view of the page into the slot. The status 200
+// and the header go out with it; the loaders still run, and the headers
+// that they set stay out of the answer.
+func (s *navStream) pending(r *http.Request, adapter Adapter, slot string, node Node, min time.Duration) {
+	s.started = true
+	if hasRouteSheets() {
+		s.w.Header().Set("Gx-Sheet", stylesheetURL(r.Pattern))
+	}
+	respondNav(s.w, r, adapter, &Response{
+		Pending:    true,
+		PendingMin: min,
+		Patches:    []Patch{ElementPatch{Mode: ModeInner, Target: slot, Node: node}},
+	})
+	flushWriter(s.w)
+}
+
+// navSections sends the frame of each deferred section of the page frame
+// when its value is ready, in the order of the values. It stops when the
+// client goes away: a newer navigation aborts the answer (REQ-RTE-12).
+func navSections(w http.ResponseWriter, r *http.Request, adapter Adapter, sections *awaitSections) {
+	ready := make(chan int, len(sections.nodes))
+	for i, a := range sections.nodes {
+		go func() {
+			if a.d.wait(r.Context()) {
+				ready <- i
+			}
+		}()
+	}
+	for range sections.nodes {
+		var i int
+		select {
+		case i = <-ready:
+		case <-r.Context().Done():
+			return
+		}
+		id := sections.ids[i]
+		respondNav(w, r, adapter, &Response{Patches: []Patch{ElementPatch{
+			Target: idSelector(id),
+			Node:   awaitSection(id, false, sections.nodes[i].resolve(r)),
+		}}})
+		flushWriter(w)
+	}
+}
+
+// navLateError answers an error after the status 200 went out: the error
+// component of its status goes into the slot, and a redirect becomes a
+// redirect patch (REQ-RTE-10, REQ-RTE-12).
+func navLateError(w http.ResponseWriter, r *http.Request, adapter Adapter, err error, slot string) {
+	var re *redirectError
+	if errors.As(err, &re) {
+		respondNav(w, r, adapter, &Response{Patches: []Patch{RedirectPatch{URL: re.url}}})
+		return
+	}
+	node := errorComponent(r, statusFor(err))
+	head := HeadOf(node)
+	respondNav(w, r, adapter, &Response{
+		Navigate: true,
+		Head:     &head,
+		Patches:  []Patch{ElementPatch{Mode: ModeInner, Target: slot, Node: node}},
+	})
 }
 
 // navError answers the error of a loader of a partial navigation. A

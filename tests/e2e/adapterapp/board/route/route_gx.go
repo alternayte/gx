@@ -1054,6 +1054,22 @@ func (in SignIn) URL() string {
 	return gx.BasePath() + b.String()
 }
 
+// Pattern returns the method and pattern of Slow.
+func (Slow) Pattern() string { return "GET /slow" }
+
+// Bind fills Slow from the request.
+func (in *Slow) Bind(r *http.Request) error {
+	return nil
+}
+
+// URL returns the path of Slow.
+func (in Slow) URL() string {
+	var b strings.Builder
+	b.WriteString("/")
+	b.WriteString("slow")
+	return gx.BasePath() + b.String()
+}
+
 // Pattern returns the method and pattern of SlowPoll.
 func (SlowPoll) Pattern() string { return "GET /poll/slow" }
 

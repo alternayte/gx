@@ -179,8 +179,8 @@ func runtimeNeedsOf(r *http.Request) *runtimeNeeds {
 }
 
 // scanRuntimeNeeds walks a page and records the markers its elements carry
-// (NFR-04).
-func scanRuntimeNeeds(n Node) runtimeNeeds {
+// (NFR-04). A section of gx.Await waits for its value with the request r.
+func scanRuntimeNeeds(r *http.Request, n Node) runtimeNeeds {
 	var needs runtimeNeeds
 	// mark records the markers of one element.
 	mark := func(name string, attrs Attrs) {
@@ -264,6 +264,10 @@ func scanRuntimeNeeds(n Node) runtimeNeeds {
 			for _, d := range t.inner() {
 				walk(d)
 			}
+		case *awaitNode:
+			// The render waits for the value and writes its view
+			// (REQ-RTE-12).
+			walk(t.resolve(r))
 		}
 	}
 	walk(n)

@@ -263,6 +263,94 @@ A prefetch sends the request of a navigation with the header `Gx-Prefetch: 1`. Y
 
 The runtime does not prefetch when the browser asks to save data. It does not prefetch a link to a different origin, or a link that a morph navigation does not take. A link with `target`, `download` or `data-gx-nav="off"` is such a link.
 
+### Pending views
+
+A slow page can show a pending view during a morph navigation. Add the view to the page with `.Pending`. The view gets the route input, so it can show the route parameters.
+
+```go title="shop/route/report.go"
+package route
+
+import "github.com/alternayte/gx"
+
+// Report is the page of the sales report.
+type Report struct {
+	gx.Route `GET /report`
+}
+```
+
+```go title="shop/report.go"
+package shop
+
+import (
+	"strconv"
+	"time"
+
+	"acme/shop/route"
+
+	"github.com/alternayte/gx"
+)
+
+// ReportPage shows the sales report. Its total comes after the page.
+var ReportPage = gx.Page(func(c *gx.Ctx, in route.Report) (ReportViewProps, error) {
+	return ReportViewProps{
+		Title: "Sales",
+		Total: gx.Defer(func(c *gx.Ctx) (int, error) { return countSales(c) }),
+	}, nil
+}, ReportView).Pending(func(route.Report) gx.Node {
+	return gx.El("p", nil, gx.Text("Loading the report"))
+}, gx.PendingDelay(200*time.Millisecond))
+
+// countSales counts the sales. A slow query goes here.
+func countSales(c *gx.Ctx) (int, error) {
+	return 42, nil
+}
+
+// totalView shows the total of the sales.
+func totalView(n int) gx.Node {
+	return gx.El("p", nil, gx.Text("Sales: "+strconv.Itoa(n)))
+}
+```
+
+The server starts the loaders. When the loaders are not done after 150 ms, the server sends the pending view into the slot. The page follows in the same answer. A fast page never shows the pending view, so it does not flash.
+
+- `gx.PendingDelay(d)` sets the time before the pending view shows. The default is 150 ms.
+- `gx.PendingMin(d)` sets the minimum time that the pending view shows. The default is 300 ms. A page that comes just after the pending view then does not flicker.
+
+The slot has `aria-busy="true"` while the pending view shows. Focus moves and the live region reads the title only when the page is in. A prefetch, a kept copy of Back and Forward, and the htmx adapter show no pending view. A full load waits for the loaders and sends the page.
+
+The status 200 and the headers of the answer go out with the pending view. A header that a loader sets after that does not reach the browser. Set such a header, for example `Cache-Control: no-store`, in a middleware. An error of a loader after the pending view puts the error component into the slot. A panic does the same with the `serverError` component.
+
+### Deferred props
+
+A loader can return a slow value as a deferred prop. The page then shows at once, and the section of the value fills in when the value is ready. Give the props a field of type `gx.Deferred[T]`, and set it with `gx.Defer`. The function of `gx.Defer` starts when the loader returns. It gets the request of the page. Show the value with `gx.Await` in the view.
+
+```gx title="shop/ReportView.gx"
+package shop
+
+props {
+  // Title is the name of the report.
+  Title string
+  // Total is the count of the sales. It comes after the page.
+  Total gx.Deferred[int]
+}
+
+<gx.Head title={p.Title} />
+<h1>{p.Title}</h1>
+{gx.Await(p.Total, gx.Text("Counting the sales"), totalView)}
+```
+
+`gx.Await` takes the deferred prop, a fallback and a view. The compiler checks that the view takes the type of the value. Layout loaders can return deferred props too.
+
+In a morph navigation, the page holds the fallback in an element `gx-await`. The element has `display: contents`, `aria-busy="true"` and an `id` that is the same on each render. Each section follows in the same answer when its value is ready, in any order. A section never moves focus. A new navigation stops the answer and cancels the context of each deferred function that still runs.
+
+A full load, `gx export`, a prefetch and the htmx adapter differ:
+
+- A full load and `gx export` wait for each value. The page arrives whole, with no fallback, so a reader with no JavaScript gets the full page.
+- A prefetch keeps the frames of the sections. The click then shows the page at once.
+- The htmx adapter waits for each value and sends the page whole.
+
+An error of a deferred function shows the error component of its status in its section only. The rest of the page stays, and the server writes the error to the log. Return `gx.NotFound()` to show the `notFound` component in the section.
+
 ## Error pages
 
 `server.Errors(notFound, forbidden, serverError)` sets a component for each status. Each one is `func(*gx.Ctx) gx.Node`.

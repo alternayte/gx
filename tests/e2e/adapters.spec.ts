@@ -735,6 +735,40 @@ for (const adapter of adapters) {
     expect(problems).toEqual([`500 ${urls[adapter]}/crash`])
   })
 
+  test(`REQ-RTE-12 ${adapter}: a slow page shows its pending view, then the page, then its deferred section, in one request`, async () => {
+    await open(adapter, '/')
+    await stay()
+    const docs = documents()
+    const answers = navAnswers('/slow')
+    await link('to-slow', '/slow')
+    await page.click('#to-slow')
+    if (adapter === 'datastar') {
+      // The pending view shows in the busy slot, and focus stays.
+      await page.waitForSelector('[data-gx-slot][aria-busy="true"] #slow-pending')
+      expect(await page.$('#slow')).toBeNull()
+      await page.waitForSelector('#slow')
+      expect(await page.$('#slow-pending')).toBeNull()
+      expect(await page.$('[data-gx-slot][aria-busy]')).toBeNull()
+      // The page is in with the fallback of its section.
+      expect(await page.$('gx-await[aria-busy="true"] #note-wait')).not.toBeNull()
+    } else {
+      // htmx gets the whole page at once.
+      await page.waitForSelector('#slow')
+      expect(await page.$('#slow-pending')).toBeNull()
+    }
+    await waitFor('focus on the h1', async () => (await page.evaluate(() => document.activeElement?.id)) === 'slow')
+    await waitForText('#note', 'Ready')
+    expect(await page.$('gx-await[aria-busy]')).toBeNull()
+    expect(await page.$('#note-wait')).toBeNull()
+    // The late section does not take focus.
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('slow')
+    expect(new URL(page.url()).pathname).toBe('/slow')
+    expect(answers.length).toBe(1)
+    expect(docs).toEqual([])
+    expect(await stayed()).toBe(true)
+    expect(problems).toEqual([])
+  })
+
   test(`REQ-RTE-12 ${adapter}: Back to a page whose answer is no-store waits for the network`, async () => {
     await open(adapter, '/')
     await stay()

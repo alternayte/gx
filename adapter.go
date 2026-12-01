@@ -12,6 +12,12 @@ import (
 
 // Adapter is the public hook between Gx and one hypermedia library
 // (REQ-PLG-04). One adapter serves one app (P2).
+//
+// An adapter that writes its answer as a stream of frames, as the Datastar
+// adapter does, can also have the method Streams() bool. When it returns
+// true, one answer of a morph navigation holds the frames of more than one
+// Respond call: the pending view, the page and each deferred section
+// (REQ-RTE-12).
 type Adapter interface {
 	// Name identifies the adapter, for example "datastar".
 	Name() string

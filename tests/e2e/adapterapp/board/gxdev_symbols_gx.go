@@ -96,6 +96,7 @@ func GxDevSymbols() gx.DevPackage {
 			"shut":         reflect.ValueOf(&shut).Elem(),
 			"shutConfirm":  reflect.ValueOf(shutConfirm),
 			"signInPage":   reflect.ValueOf(&signInPage).Elem(),
+			"slowPage":     reflect.ValueOf(&slowPage).Elem(),
 			"slowPoll":     reflect.ValueOf(&slowPoll).Elem(),
 			"state":        reflect.ValueOf(&state).Elem(),
 			"stop":         reflect.ValueOf(&stop).Elem(),
@@ -126,6 +127,7 @@ func GxDevSymbols() gx.DevPackage {
 			"ShellProps":        reflect.TypeFor[ShellProps](),
 			"SignInProps":       reflect.TypeFor[SignInProps](),
 			"StopConfirmProps":  reflect.TypeFor[StopConfirmProps](),
+			"slowProps":         reflect.TypeFor[slowProps](),
 		},
 	}
 }

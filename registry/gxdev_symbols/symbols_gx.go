@@ -255,6 +255,8 @@ func Packages() []gx.DevPackage {
 				"ParseOn":               reflect.ValueOf(gx.ParseOn),
 				"PathValue":             reflect.ValueOf(gx.PathValue),
 				"Pattern":               reflect.ValueOf(gx.Pattern),
+				"PendingDelay":          reflect.ValueOf(gx.PendingDelay),
+				"PendingMin":            reflect.ValueOf(gx.PendingMin),
 				"Prefetch":              reflect.ValueOf(gx.Prefetch),
 				"PrefetchHover":         reflect.ValueOf(gx.PrefetchHover),
 				"PrefetchNone":          reflect.ValueOf(gx.PrefetchNone),

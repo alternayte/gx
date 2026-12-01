@@ -412,6 +412,22 @@ func PathValue(r *http.Request, name string) string
 
 PathValue reads a path variable through the Params reader, or through r.PathValue when no reader is set.
 
+### func PendingDelay
+
+```go
+func PendingDelay(d time.Duration) pendingOption
+```
+
+PendingDelay is an option of Pending. It sets the time that the loaders of a morph navigation can take before the slot shows the pending view. The default is 150 ms: a fast page never shows the pending view.
+
+### func PendingMin
+
+```go
+func PendingMin(d time.Duration) pendingOption
+```
+
+PendingMin is an option of Pending. It sets the minimum time that the slot shows the pending view. The default is 300 ms: a page that arrives just after the pending view does not flicker.
+
 ### func Prefetch
 
 ```go
@@ -1265,6 +1281,24 @@ func (c *Ctx) Update(n Node) error
 
 Update sends the fragments of the node that differ from the fragments of the browser. n is the node of the invoking component from new props. The request holds the hash of each fragment that the browser has; the server keeps no render state for a viewer. A node with no fragment goes as its root elements, as c.Patch sends it.
 
+### type Deferred
+
+```go
+type Deferred[T any] struct {
+    // contains filtered or unexported fields
+}
+```
+
+Deferred is a value of a loader that its view can show after the rest of the page. gx.Defer makes it, and gx.Await shows it.
+
+#### func Defer
+
+```go
+func Defer[T any](fn func(*Ctx) (T, error)) Deferred[T]
+```
+
+Defer makes a deferred value of a loader. Return it in a field of type gx.Deferred[T] of the props, and show it with gx.Await. The function starts when the loader returns, in a goroutine of its own, with the request of the page. Its c.W writes nowhere: the answer can be out before the value is ready. A newer navigation cancels c.R.Context().
+
 ### type ElementPatch
 
 ```go
@@ -2090,6 +2124,14 @@ var ViewTransition Node = transitionNode{}
 
 ViewTransition wraps the following patches in startViewTransition.
 
+#### func Await
+
+```go
+func Await[T any](d Deferred[T], fallback Node, view func(T) Node) Node
+```
+
+Await shows a deferred value. The section shows fallback until the value is ready, then view of the value. An error of the value shows the error component of its status in the section only. The rest of the page stays.
+
 #### func DevRender
 
 ```go
@@ -2327,6 +2369,13 @@ type Response struct {
     Navigate bool
     // Head is the merged head of a partial navigation (REQ-RTE-12).
     Head *HeadProps
+    // Pending marks the patches of the pending view of a morph
+    // navigation: the page frame follows in the same answer. An adapter
+    // that streams writes the mark after the patches, with PendingMin,
+    // the minimum time that the client shows the pending view
+    // (REQ-RTE-12).
+    Pending    bool
+    PendingMin time.Duration
     // contains filtered or unexported fields
 }
 ```

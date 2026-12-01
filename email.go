@@ -52,7 +52,7 @@ func RenderEmail(n Node, opt EmailOptions) (EmailMessage, error) {
 	if n == nil {
 		n = Frag()
 	}
-	needs := scanRuntimeNeeds(n)
+	needs := scanRuntimeNeeds(nil, n)
 	switch {
 	case needs.island:
 		return EmailMessage{}, emailError("an island")

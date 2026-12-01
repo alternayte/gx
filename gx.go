@@ -282,7 +282,7 @@ func RenderRequest(w io.Writer, r *http.Request, n Node) error {
 	if needs == nil {
 		return writeRequest(w, r, n)
 	}
-	*needs = scanRuntimeNeeds(n)
+	*needs = scanRuntimeNeeds(r, n)
 	needs.nonce = Nonce(r)
 	if needs.ownDocument {
 		// The node writes its own html element, so the head stays where
@@ -344,6 +344,9 @@ func newRenderState(r *http.Request) *renderState {
 	if r != nil && r.URL != nil {
 		st.requestURI = activeURI(r)
 	}
+	if r != nil && defersUsed.Load() {
+		st.sections, _ = r.Context().Value(sectionsKey{}).(*awaitSections)
+	}
 	return st
 }
 
@@ -401,6 +404,8 @@ func renderNode(b *bytes.Buffer, n Node, st *renderState) {
 	case goneNode:
 		st.goneFragment(string(t))
 	case flashNode:
+		t.render(b, st)
+	case *awaitNode:
 		t.render(b, st)
 	}
 }

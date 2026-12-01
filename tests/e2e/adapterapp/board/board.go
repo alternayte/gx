@@ -104,6 +104,30 @@ var crashPage = gx.Page(func(c *gx.Ctx, in route.Crash) (struct{}, error) {
 	panic("crash")
 }, func(struct{}) gx.Node { return gx.Text("never") })
 
+// slowProps are the props of the slow page: its note is a deferred value.
+type slowProps struct{ Note gx.Deferred[string] }
+
+// slowPage takes 1 s to load, and its note takes 1.5 s more. A morph
+// navigation shows the pending view, then the page with the fallback of
+// the note, then the note (issue 44).
+var slowPage = gx.Page(func(c *gx.Ctx, in route.Slow) (slowProps, error) {
+	time.Sleep(time.Second)
+	return slowProps{Note: gx.Defer(func(c *gx.Ctx) (string, error) {
+		select {
+		case <-time.After(1500 * time.Millisecond):
+			return "Ready", nil
+		case <-c.R.Context().Done():
+			return "", c.R.Context().Err()
+		}
+	})}, nil
+}, func(p slowProps) gx.Node {
+	return gx.Frag(gx.El("h1", gx.Attrs{{Key: "id", Value: "slow"}}, gx.Text("Slow")),
+		gx.Await(p.Note, gx.El("span", gx.Attrs{{Key: "id", Value: "note-wait"}}, gx.Text("Loading the note")),
+			func(s string) gx.Node { return gx.El("span", gx.Attrs{{Key: "id", Value: "note"}}, gx.Text(s)) }))
+}).Pending(func(route.Slow) gx.Node {
+	return gx.El("p", gx.Attrs{{Key: "id", Value: "slow-pending"}}, gx.Text("Loading"))
+})
+
 // Count is the number of calls of a counted handler.
 func Count(name string) int {
 	state.Lock()
@@ -285,7 +309,7 @@ var shut = gx.Action(func(c *gx.Ctx, in route.Shut) error {
 var Routes = gx.Collect(homePage, aboutPage, inc, addLast, addFirst, swap, drop, leave, notify, emit, fail, quiet,
 	fade, lazy, seen, tick, count, joinPage, join, signInPage, ordersPage, freshOrders, haltPage, halt, stop, shut,
 	sessionsPage, revoke, opPage, op, loginPage, login, boomPage, boom, panesPage, pollPage, poll, slowPoll,
-	noStorePage, gonePage, itemsPage, itemsLoad, crashPage)
+	noStorePage, gonePage, itemsPage, itemsLoad, crashPage, slowPage)
 
 var sessionsPage = gx.Page(func(c *gx.Ctx, in route.Sessions) (SessionsViewProps, error) {
 	var props SessionsViewProps

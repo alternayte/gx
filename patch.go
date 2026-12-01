@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Patch is one change an adapter sends to the client (REQ-ACT-04).
@@ -66,6 +67,13 @@ type Response struct {
 	Navigate bool
 	// Head is the merged head of a partial navigation (REQ-RTE-12).
 	Head *HeadProps
+	// Pending marks the patches of the pending view of a morph
+	// navigation: the page frame follows in the same answer. An adapter
+	// that streams writes the mark after the patches, with PendingMin,
+	// the minimum time that the client shows the pending view
+	// (REQ-RTE-12).
+	Pending    bool
+	PendingMin time.Duration
 	// tool is the structured output that ToolResult set (REQ-AI-08).
 	tool    any
 	hasTool bool
