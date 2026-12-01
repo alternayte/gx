@@ -29,7 +29,7 @@ func GxDevSymbols() gx.DevPackage {
 			"overlayClass":   gx.DevString("absolute inset-0 z-10 h-full w-full cursor-text border-0 bg-transparent p-0 text-transparent caret-transparent opacity-0 shadow-none outline-none disabled:cursor-not-allowed"),
 			"rootClass":      gx.DevString("relative inline-flex items-center gap-2 has-disabled:opacity-50"),
 			"separatorClass": gx.DevString("mx-1 h-px w-3 bg-muted-foreground"),
-			"slotClass":      gx.DevString("relative -ml-px flex size-9 items-center justify-center border border-input bg-transparent font-mono text-sm shadow-xs transition-[color,box-shadow] first:ml-0 first:rounded-l-md last:rounded-r-md data-[first=true]:ml-0 data-[first=true]:rounded-l-md data-[last=true]:rounded-r-md dark:bg-input/30"),
+			"slotClass":      gx.DevString("relative -ml-px flex size-9 items-center justify-center border border-input bg-transparent font-mono text-sm shadow-xs transition-[color,box-shadow] motion-reduce:transition-none first:ml-0 first:rounded-l-md last:rounded-r-md data-[first=true]:ml-0 data-[first=true]:rounded-l-md data-[last=true]:rounded-r-md dark:bg-input/30"),
 		},
 		Types: map[string]reflect.Type{
 			"InputOTPProps":      reflect.TypeFor[InputOTPProps](),

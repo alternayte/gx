@@ -28,7 +28,7 @@ func LinkCard(p LinkCardProps) gx.Node {
 	var _b gx.Builder
 //line LinkCard.gx:17:1
 	var _b1 gx.Builder
-//line LinkCard.gx:17:146
+//line LinkCard.gx:17:176
 	_b1.Add(_tLinkCard0.With(
 //line LinkCard.gx:18:51
 		gx.Text(p.Title),
@@ -56,7 +56,7 @@ func LinkCard(p LinkCardProps) gx.Node {
 //line LinkCard.gx:17:1
 	_b.Add(_tLinkCard5.With(
 //line LinkCard.gx:17:1
-		gx.Open("a", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: "gx-link-card my-4 block rounded-lg border border-border p-4 no-underline transition-colors hover:bg-accent", Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "href", Value: string(p.Href), Kind: gx.AttrURL, Active: "page"}}, p.Attrs)),
+		gx.Open("a", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: "gx-link-card my-4 block rounded-lg border border-border p-4 no-underline transition-colors motion-reduce:transition-none hover:bg-accent", Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "href", Value: string(p.Href), Kind: gx.AttrURL, Active: "page"}}, p.Attrs)),
 //line LinkCard.gx:17:1
 		_b1.Node(),
 	))

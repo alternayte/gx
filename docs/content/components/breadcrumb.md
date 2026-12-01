@@ -129,7 +129,7 @@ props {
   Attrs    gx.Attrs = nil
 }
 
-<a href={p.Href} data-slot="breadcrumb-link" class={gx.Cx("transition-colors hover:text-foreground", p.Class)} {...p.Attrs}>{p.Children}</a>
+<a href={p.Href} data-slot="breadcrumb-link" class={gx.Cx("transition-colors motion-reduce:transition-none hover:text-foreground", p.Class)} {...p.Attrs}>{p.Children}</a>
 ```
 
 ```gx title="ui/breadcrumb/BreadcrumbPage.gx"

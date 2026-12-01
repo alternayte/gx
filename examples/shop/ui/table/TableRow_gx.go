@@ -24,8 +24,8 @@ func TableRow(p TableRowProps) gx.Node {
 //line TableRow.gx:12:1
 	return _tTableRow0.With(
 //line TableRow.gx:12:1
-		gx.Open("tr", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "data-slot", Value: "table-row", Kind: gx.AttrText}}, p.Attrs)),
-//line TableRow.gx:12:172
+		gx.Open("tr", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("border-b transition-colors motion-reduce:transition-none hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "data-slot", Value: "table-row", Kind: gx.AttrText}}, p.Attrs)),
+//line TableRow.gx:12:202
 		p.Children,
 	)
 }

@@ -180,7 +180,8 @@ func Run(ctx context.Context, opt Options) (*Result, error) {
 			rq := url.Values{"seed": q["seed"], "n": {strconv.Itoa(c.Index)}, "component": {t.Component}, "package": {t.Package}}
 			// The audit is for the component, not for the page around it.
 			// Under reduced motion the registry ends its transitions, so
-			// axe measures the final colours.
+			// axe measures the final colours. The audit also waits for a
+			// transition of the app's own components to end.
 			ao := chrome.AuditOptions{ReducedMotion: true}
 			if m.nameFromCaller {
 				ao.DisableRules = append(ao.DisableRules, nameRules...)

@@ -36,7 +36,7 @@ func GxDevSymbols() gx.DevPackage {
 			"variantClass":                  reflect.ValueOf(&variantClass).Elem(),
 		},
 		Consts: map[string]constant.Value{
-			"triggerClass": gx.DevString("inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium no-underline transition-[color,box-shadow] outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50"),
+			"triggerClass": gx.DevString("inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium no-underline transition-[color,box-shadow] motion-reduce:transition-none outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50"),
 		},
 		Types: map[string]reflect.Type{
 			"NavigationMenuContentProps": reflect.TypeFor[NavigationMenuContentProps](),

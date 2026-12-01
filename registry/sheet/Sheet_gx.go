@@ -114,7 +114,7 @@ func Sheet(p SheetProps) gx.Node {
 //line Sheet.gx:49:6
 	_b2.Add(_tSheet10.With(
 //line Sheet.gx:50:5
-		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-close", true)}),
+		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity motion-reduce:transition-none hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-close", true)}),
 //line Sheet.gx:51:7
 		icons.X(icons.XProps{Label: "", Class: "size-4"}),
 	))

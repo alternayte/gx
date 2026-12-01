@@ -148,7 +148,7 @@ props {
   Attrs    gx.Attrs = nil
 }
 
-<a href={p.Href} aria-current={p.current()} class={gx.Cx("flex flex-col gap-1 rounded-sm p-2 text-sm no-underline transition-all outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground", variantClass[p.variant()], activeClass[p.Active], p.Class)} {...p.Attrs}>{p.Children}</a>
+<a href={p.Href} aria-current={p.current()} class={gx.Cx("flex flex-col gap-1 rounded-sm p-2 text-sm no-underline transition-all motion-reduce:transition-none outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground", variantClass[p.variant()], activeClass[p.Active], p.Class)} {...p.Attrs}>{p.Children}</a>
 ```
 
 ```gx title="ui/navigation-menu/NavigationMenuTrigger.gx"
@@ -267,7 +267,7 @@ const (
 )
 
 // triggerClass is the style of a trigger and of a link in the bar.
-const triggerClass = "inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium no-underline transition-[color,box-shadow] outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50"
+const triggerClass = "inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium no-underline transition-[color,box-shadow] motion-reduce:transition-none outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50"
 
 var variantClass = gx.Enum[Variant]{
 	Default: "",

@@ -31,8 +31,8 @@
     {
       "path": "TableRow.gx",
       "target": "ui/table/TableRow.gx",
-      "content": "package table\n\nprops {\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the cells of the row.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003ctr data-slot=\"table-row\" class={gx.Cx(\"border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted\", p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/tr\u003e\n",
-      "sha256": "7c69e985586793ceab8af5bd42dcd5a59274494a4d20fbc3a0daff598362c29d"
+      "content": "package table\n\nprops {\n  // Class adds classes to the root element.\n  Class    string = \"\"\n  // Children is the cells of the row.\n  Children gx.Node\n  // Attrs adds HTML attributes to the root element.\n  Attrs    gx.Attrs = nil\n}\n\n\u003ctr data-slot=\"table-row\" class={gx.Cx(\"border-b transition-colors motion-reduce:transition-none hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted\", p.Class)} {...p.Attrs}\u003e{p.Children}\u003c/tr\u003e\n",
+      "sha256": "93b5324a10d184f5af02bafd8ef8aaff9ca34f22adda99052bdcd434ff3c0f50"
     },
     {
       "path": "TableHead.gx",

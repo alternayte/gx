@@ -439,7 +439,7 @@ func (p ItemProps) size() string {
 
 // class returns the classes of one item.
 func (p ItemProps) class() string {
-	const base = "group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-accent/50"
+	const base = "group/item flex flex-wrap items-center rounded-md border border-transparent text-sm transition-colors motion-reduce:transition-none duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors motion-reduce:[a]:transition-none [a]:hover:bg-accent/50"
 	return gx.Cx(base, variantClass[Variant(p.variant())], sizeClass[Size(p.size())], p.Class)
 }
 

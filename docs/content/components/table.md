@@ -149,7 +149,7 @@ props {
   Attrs    gx.Attrs = nil
 }
 
-<tr data-slot="table-row" class={gx.Cx("border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted", p.Class)} {...p.Attrs}>{p.Children}</tr>
+<tr data-slot="table-row" class={gx.Cx("border-b transition-colors motion-reduce:transition-none hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted", p.Class)} {...p.Attrs}>{p.Children}</tr>
 ```
 
 ```gx title="ui/table/TableHead.gx"

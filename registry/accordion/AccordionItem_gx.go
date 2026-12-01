@@ -36,7 +36,7 @@ func AccordionItem(p AccordionItemProps) gx.Node {
 //line AccordionItem.gx:24:1
 		gx.Open("details", gx.JoinAttrs(gx.Attrs{gx.Attr{Key: "class", Value: gx.Cx("group/accordion-item border-border border-b last:border-b-0 [interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:overflow-hidden [&::details-content]:transition-[height,content-visibility] [&::details-content]:transition-discrete [&::details-content]:duration-200 [&::details-content]:ease-out open:[&::details-content]:h-auto motion-reduce:[&::details-content]:transition-none", p.Class), Kind: gx.AttrText}}, gx.Attrs{gx.Attr{Key: "name", Value: p.Name, Kind: gx.AttrText}, gx.Bool("open", p.Open)}, p.Attrs)),
 //line AccordionItem.gx:25:3
-		gx.Open("summary", gx.Attrs{gx.Attr{Key: "class", Value: "flex flex-1 list-none items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 inert:pointer-events-none inert:opacity-50 [&::-webkit-details-marker]:hidden", Kind: gx.AttrText}, gx.Bool("inert", p.Disabled)}),
+		gx.Open("summary", gx.Attrs{gx.Attr{Key: "class", Value: "flex flex-1 list-none items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-all motion-reduce:transition-none outline-none hover:underline focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 inert:pointer-events-none inert:opacity-50 [&::-webkit-details-marker]:hidden", Kind: gx.AttrText}, gx.Bool("inert", p.Disabled)}),
 //line AccordionItem.gx:26:5
 		gx.Text(p.Title),
 //line AccordionItem.gx:27:5

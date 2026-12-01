@@ -483,7 +483,7 @@ props {
   Attrs       gx.Attrs = nil
 }
 
-<a href={p.Href} class="gx-link-card my-4 block rounded-lg border border-border p-4 no-underline transition-colors hover:bg-accent" {...p.Attrs}>
+<a href={p.Href} class="gx-link-card my-4 block rounded-lg border border-border p-4 no-underline transition-colors motion-reduce:transition-none hover:bg-accent" {...p.Attrs}>
   <span class="block font-medium text-foreground">{p.Title}</span>
   if p.Description != "" {
     <span class="mt-1 block text-sm text-muted-foreground">{p.Description}</span>

@@ -114,7 +114,7 @@ func Dialog(p DialogProps) gx.Node {
 //line Dialog.gx:48:6
 	_b2.Add(_tDialog10.With(
 //line Dialog.gx:49:5
-		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-close", true)}),
+		gx.Open("button", gx.Attrs{gx.Attr{Key: "class", Value: "absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity motion-reduce:transition-none hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none", Kind: gx.AttrText}, gx.Attr{Key: "type", Value: "button", Kind: gx.AttrText}, gx.Bool("data-gx-close", true)}),
 //line Dialog.gx:50:7
 		icons.X(icons.XProps{Label: "", Class: "size-4"}),
 	))

@@ -82,10 +82,25 @@ type AuditOutput struct {
 // a CSS selector, or of the empty string for the document; the second is
 // the JSON of the ids of the rules that do not run. The colours of a
 // color-contrast node are in the data of its check.
+//
+// Before axe runs, the script waits for each running CSS transition and
+// each running animation with a finite number of iterations to finish, for
+// 1000 ms at most, so that axe measures final colours. It does not wait
+// for an endless animation such as animate-spin. It first waits one frame,
+// so that a transition that the load starts is running.
 const auditScript = `(async () => {
   const selector = %s;
   const rules = {};
   for (const id of %s) rules[id] = { enabled: false };
+  const cap = new Promise((r) => setTimeout(r, 1000));
+  await Promise.race([new Promise((r) => requestAnimationFrame(() => r())), cap]);
+  const ends = (a) => {
+    if (typeof CSSTransition !== "undefined" && a instanceof CSSTransition) return true;
+    const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+    return !!t && Number.isFinite(t.iterations) && Number.isFinite(t.endTime);
+  };
+  const running = document.getAnimations().filter((a) => (a.playState === "running" || a.pending) && ends(a));
+  if (running.length) await Promise.race([Promise.allSettled(running.map((a) => a.finished)), cap]);
   const r = await axe.run(selector ? document.querySelector(selector) : document, { rules });
   const contrast = (n) => {
     for (const c of [...(n.any || []), ...(n.all || []), ...(n.none || [])]) {
