@@ -263,17 +263,41 @@ func Build(ctx context.Context, root string, minify bool) (bool, error) {
 	if abs, err := filepath.Abs(root); err == nil {
 		root = abs
 	}
+	src, ok, err := Source(ctx, root, minify)
+	if !ok || err != nil {
+		return ok, err
+	}
+	path := Path(root)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return false, err
+	}
+	if err := os.WriteFile(path, src, 0o644); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// Source runs Tailwind when the app owns app/theme.css and returns the
+// source of the generated stylesheet package; it does not write that file.
+// gx dev builds with this source in an overlay, so the tracked package
+// keeps the form of gx generate. Source writes the tokens of the theme,
+// which are the same in both forms. It reports false when the app has no
+// theme.
+func Source(ctx context.Context, root string, minify bool) ([]byte, bool, error) {
+	if abs, err := filepath.Abs(root); err == nil {
+		root = abs
+	}
 	theme := ThemePath(root)
 	if _, err := os.Stat(theme); err != nil {
-		return false, nil
+		return nil, false, nil
 	}
 	css, err := (&tailwind.Manager{Root: root}).Build(ctx, theme, minify)
 	if err != nil {
-		return false, err
+		return nil, false, err
 	}
 	widgets, err := BuildWidgets(ctx, root)
 	if err != nil {
-		return false, err
+		return nil, false, err
 	}
 	// A production build has a stylesheet for each page route. A dev
 	// build has the stylesheet of the app only: the dev loop swaps that
@@ -286,28 +310,21 @@ func Build(ctx context.Context, root string, minify bool) (bool, error) {
 		}
 		var notice string
 		if routes, notice, err = BuildRoutes(ctx, root, minify, limit); err != nil {
-			return false, err
+			return nil, false, err
 		}
 		if notice != "" {
 			fmt.Fprintln(os.Stderr, notice)
 		}
 	}
-	path := Path(root)
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return false, err
-	}
-	if err := os.WriteFile(path, GenerateAll(css, widgets, routes), 0o644); err != nil {
-		return false, err
-	}
 	// The tokens of the theme as Go values, for an email (REQ-STY-14).
 	themeCSS, err := os.ReadFile(theme)
 	if err != nil {
-		return false, err
+		return nil, false, err
 	}
 	if err := writeIfChanged(TokensPath(root), GenerateTokens(themeCSS)); err != nil {
-		return false, err
+		return nil, false, err
 	}
-	return true, nil
+	return GenerateAll(css, widgets, routes), true, nil
 }
 
 // writeIfChanged writes a generated file only when its content changes, so

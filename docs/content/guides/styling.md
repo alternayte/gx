@@ -12,6 +12,7 @@ Gx uses Tailwind CSS v4 classes as you write them. It does not need node: `gx` d
 1. The compiler writes each class of the app to `.gx/classes.txt`. It reads the static `class` values, the `class:` directives, and the string literals in the Go files of a package that has `.gx` files.
 2. `gx dev` and `gx build` run Tailwind over `app/theme.css` and that list.
 3. The result is the Go file `gxstyles/styles_gx.go`. The binary holds it. The app serves it at `/_gx/app.<hash>.css`, where the hash comes from the content. The browser keeps that file for one year. The URL `/_gx/app.css` also stays, with an `ETag`.
+4. `gx dev` writes its own form of this file to `.gx/dev/overlay/` and builds the app with it through a Go overlay. The tracked file changes only with `gx generate` or `gx build`.
 
 The class list also holds the value of a prop whose name ends in `Class`, such as `bodyClass` of `gx.Head`.
 

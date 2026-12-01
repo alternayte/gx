@@ -309,17 +309,11 @@ func Generate(b *Bundle) []byte {
 // app with no island and no generated package gets no file. It reports
 // whether it wrote the file.
 func Write(root string, opt Options) (bool, error) {
-	b, err := Build(root, opt)
-	if err != nil {
+	src, ok, err := Source(root, opt)
+	if !ok || err != nil {
 		return false, err
 	}
 	path := Path(root)
-	if len(b.Entries) == 0 {
-		if _, err := os.Stat(path); err != nil {
-			return false, nil
-		}
-	}
-	src := Generate(b)
 	if old, err := os.ReadFile(path); err == nil && string(old) == string(src) {
 		return false, nil
 	}
@@ -327,4 +321,22 @@ func Write(root string, opt Options) (bool, error) {
 		return false, err
 	}
 	return true, os.WriteFile(path, src, 0o644)
+}
+
+// Source builds the islands of the app and returns the source of the
+// generated package; it does not write that file. gx dev builds with this
+// source in an overlay, so the tracked package keeps the form of gx
+// generate. It reports false for an app with no island and no generated
+// package.
+func Source(root string, opt Options) ([]byte, bool, error) {
+	b, err := Build(root, opt)
+	if err != nil {
+		return nil, false, err
+	}
+	if len(b.Entries) == 0 {
+		if _, err := os.Stat(Path(root)); err != nil {
+			return nil, false, nil
+		}
+	}
+	return Generate(b), true, nil
 }

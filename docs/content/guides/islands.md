@@ -197,6 +197,8 @@ The `gx` command holds esbuild, so the build needs no node. `gx build` and `gx d
 
 The result is the Go file `gxislands/islands_gx.go`. The app's main installs it with `gx.SetIslands(gxislands.Bundle())`, and the binary holds it. The app serves the files under `/_gx/islands/`.
 
+`gx generate` and `gx build` write that file. `gx dev` writes its own form of the file, with names and source maps, to `.gx/dev/overlay/`. It builds the app with that form through a Go overlay. The tracked file does not change, so the working tree stays clean while `gx dev` runs.
+
 A page loads the island loader only when it has an island.
 
 ## npm packages

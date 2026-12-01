@@ -231,15 +231,38 @@ func (s *server) build(ctx context.Context, bin string) (bool, *Overlay) {
 			}
 		}
 		s.remember(files)
-		if _, err := gxstyles.Build(ctx, s.dir, false); err != nil {
+	}
+	// The dev forms of the stylesheet and island packages go into
+	// .gx/dev, and go build reads them through an overlay: the tracked
+	// packages keep the form of gx generate, so the working tree stays
+	// clean while gx dev runs.
+	replace := map[string]string{}
+	css, ok, err := gxstyles.Source(ctx, s.dir, false)
+	if err != nil {
+		return false, &Overlay{Title: "styles failed", Text: err.Error()}
+	}
+	if ok {
+		replace[gxstyles.Path(s.dir)] = gxstyles.File
+		if err := s.writeDev(gxstyles.File, css); err != nil {
 			return false, &Overlay{Title: "styles failed", Text: err.Error()}
 		}
-		// The dev bundle keeps names and has source maps (REQ-ISL-03).
-		if _, err := islands.Write(s.dir, islands.Options{}); err != nil {
+	}
+	// The dev bundle keeps names and has source maps (REQ-ISL-03).
+	src, ok, err := islands.Source(s.dir, islands.Options{})
+	if err != nil {
+		return false, islandsOverlay(err)
+	}
+	if ok {
+		replace[islands.Path(s.dir)] = islands.File
+		if err := s.writeDev(islands.File, src); err != nil {
 			return false, islandsOverlay(err)
 		}
 	}
-	cmd := exec.CommandContext(ctx, "go", "build", "-tags", "gxdev", "-o", bin, s.opt.Main)
+	overlay, err := s.writeOverlay(replace)
+	if err != nil {
+		return false, &Overlay{Title: "build failed", Text: err.Error()}
+	}
+	cmd := exec.CommandContext(ctx, "go", "build", "-tags", "gxdev", "-overlay", overlay, "-o", bin, s.opt.Main)
 	cmd.Dir = s.dir
 	cmd.Env = os.Environ()
 	out, err := cmd.CombinedOutput()
@@ -247,6 +270,46 @@ func (s *server) build(ctx context.Context, bin string) (bool, *Overlay) {
 		return false, buildOverlay(string(out), s.dir)
 	}
 	return true, nil
+}
+
+// writeDev writes the dev form of a generated package file into
+// .gx/dev/overlay, only when it changed.
+func (s *server) writeDev(name string, src []byte) error {
+	path := filepath.Join(s.workDir(), "overlay", name)
+	if old, err := os.ReadFile(path); err == nil && bytes.Equal(old, src) {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, src, 0o644)
+}
+
+// writeOverlay writes the overlay file of go build: each tracked path in
+// replace reads the file of that name in .gx/dev/overlay. It returns the
+// path of the overlay file.
+func (s *server) writeOverlay(replace map[string]string) (string, error) {
+	out := struct{ Replace map[string]string }{Replace: map[string]string{}}
+	for tracked, name := range replace {
+		abs, err := filepath.Abs(tracked)
+		if err != nil {
+			return "", err
+		}
+		dev, err := filepath.Abs(filepath.Join(s.workDir(), "overlay", name))
+		if err != nil {
+			return "", err
+		}
+		out.Replace[abs] = dev
+	}
+	data, err := json.Marshal(out)
+	if err != nil {
+		return "", err
+	}
+	path := filepath.Join(s.workDir(), "overlay.json")
+	if err := os.MkdirAll(s.workDir(), 0o755); err != nil {
+		return "", err
+	}
+	return path, os.WriteFile(path, data, 0o644)
 }
 
 // parentPipeEnv names the file descriptor of the parent pipe in the app. The
