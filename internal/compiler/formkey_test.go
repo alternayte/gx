@@ -91,6 +91,7 @@ props {
     <form {...f.Attrs()} key={i}>
       <label for={f.Password.ID}>Password</label>
       <input {...f.Password.Attrs()} type="password" />
+      <input type="password" name="old" aria-label="Old password" value="secret" />
     </form>
   }
 </main>
@@ -198,7 +199,8 @@ func TestREQ_FRM_03_TwoKeyFields(t *testing.T) {
 // TestREQ_FRM_03_FormHints checks the hints of gx check: GX2023 for a form
 // of a route type with no key field in a loop, also through a component,
 // and none for a route type with a key field; GX2024 for an input of type
-// password with a value or a field spread (REQ-FRM-03).
+// password with a value attribute, and none for the spread of a form field,
+// whose value the render drops (REQ-FRM-03).
 func TestREQ_FRM_03_FormHints(t *testing.T) {
 	t.Parallel()
 	count := func(diags []compiler.Diagnostic, code string, line int) int {
@@ -219,8 +221,8 @@ func TestREQ_FRM_03_FormHints(t *testing.T) {
 	if count(diags, compiler.CodeFormKey, 13) != 1 || count(diags, compiler.CodeFormKey, 10) != 0 {
 		t.Errorf("diagnostics = %v, want GX2023 at line 13 only", diags)
 	}
-	if count(diags, compiler.CodePasswordValue, 15) != 1 {
-		t.Errorf("diagnostics = %v, want GX2024 at line 15", diags)
+	if count(diags, compiler.CodePasswordValue, 15) != 0 || count(diags, compiler.CodePasswordValue, 16) != 1 {
+		t.Errorf("diagnostics = %v, want GX2024 at line 16 only", diags)
 	}
 	dir = revokeTree(t, strings.Replace(revokeRoutesGo, " `gx:\"key\"`", "", 1))
 	writeGenerated(t, dir)

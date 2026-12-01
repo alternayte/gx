@@ -15,7 +15,7 @@ func (l *loader) formHints(res *typesResult, dirs []string) []Diagnostic {
 		for _, name := range sortedFileNames(p.Files) {
 			f := p.Files[name]
 			walkElements(f.Body, func(el *Element) {
-				if d, ok := passwordValue(res, f, el); ok {
+				if d, ok := passwordValue(f, el); ok {
 					out = append(out, d)
 				}
 			})
@@ -94,9 +94,10 @@ func (l *loader) componentForm(res *typesResult, pkg *Package, comp *Component, 
 }
 
 // passwordValue returns the hint of an input with type="password" that has a
-// value attribute or spreads a form field: the render never writes the
-// value of a password input.
-func passwordValue(res *typesResult, f *File, el *Element) (Diagnostic, bool) {
+// value attribute: the render never writes the value of a password input.
+// The spread of a form field gets no hint: it is the documented way to wire
+// the field, and the render drops its value.
+func passwordValue(f *File, el *Element) (Diagnostic, bool) {
 	if el.Name != "input" {
 		return Diagnostic{}, false
 	}
@@ -109,8 +110,6 @@ func passwordValue(res *typesResult, f *File, el *Element) (Diagnostic, bool) {
 			password = strings.EqualFold(a.Value, "password")
 		case strings.EqualFold(a.Name, "value") && (a.Kind == AttrString || a.Kind == AttrExpr):
 			at = a
-		case a.Kind == AttrSpread && res.spreadOf[a].field:
-			at = a
 		}
 	}
 	if !password || at == nil {
@@ -118,7 +117,7 @@ func passwordValue(res *typesResult, f *File, el *Element) (Diagnostic, bool) {
 	}
 	return Diagnostic{
 		Code: CodePasswordValue, File: f.File, Line: at.At.Line, Col: at.At.Col, Hint: true,
-		Msg: "an input of type password gets no value: the render drops the value of the attribute or of the spread",
-		Fix: "remove the value attribute; the spread of a form field still gives the name and the id",
+		Msg: "an input of type password gets no value: the render drops the value attribute",
+		Fix: "remove the value attribute",
 	}, true
 }
