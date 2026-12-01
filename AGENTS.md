@@ -44,3 +44,5 @@ The spec is `docs/SDD.md`; it and the build state in `docs/build/` stay local an
 - shared signal: a signal whose value each viewer in a room sees; it is not durable. Avoid: synced signal, global signal.
 - topic: a signed key that a loader gives a component with gx.TopicKey; server code calls app.Publish with the key, and each page that listens runs its own action. Avoid: channel, feed.
 - key field: the one field of a route type with the tag gx:"key"; its value goes into the form id and the field ids, so each form on a page has its own ids. Avoid: form key, instance key.
+- pending view: the view of a page route that the slot shows while a morph navigation waits for the page. Avoid: loading view, pending component, skeleton page.
+- deferred prop: a loader field of type gx.Deferred[T] that a morph navigation sends after the page, into a section with a fallback. Avoid: lazy prop, async prop.
