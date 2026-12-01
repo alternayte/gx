@@ -247,6 +247,26 @@ test('REQ-RTE-12 a partial navigation keeps the layout DOM node', async () => {
   expect(await page.evaluate(() => new URL(location.href).pathname)).toBe('/about')
 })
 
+test('REQ-RTE-12 a morph navigation from a link in an open dialog or popover closes it', async () => {
+  // A menu in the layout, outside the slot: a modal dialog with a link, and
+  // a popover with a link.
+  await page.evaluate(() => {
+    const header = document.querySelector('header')!
+    header.insertAdjacentHTML(
+      'beforeend',
+      '<dialog id="menu"><a href="/about">About in the menu</a></dialog><div id="pop" popover><a href="/">Home in the popover</a></div>',
+    )
+    ;(document.getElementById('menu') as HTMLDialogElement).showModal()
+  })
+  await page.click('a:text-is("About in the menu")')
+  await page.waitForFunction(() => document.title === 'Gx shop about', undefined, { timeout: 5000 })
+  expect(await page.evaluate(() => (document.getElementById('menu') as HTMLDialogElement).open)).toBe(false)
+  await page.evaluate(() => document.getElementById('pop')!.showPopover())
+  await page.click('a:text-is("Home in the popover")')
+  await page.waitForFunction(() => document.title === 'Gx shop home', undefined, { timeout: 5000 })
+  expect(await page.evaluate(() => document.getElementById('pop')!.matches(':popover-open'))).toBe(false)
+})
+
 test('REQ-RTE-13 the active link moves after a partial navigation', async () => {
   expect(await page.getAttribute('a:text-is("Home")', 'aria-current')).toBe('page')
   await page.click('a:text-is("About")')

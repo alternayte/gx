@@ -586,10 +586,29 @@ const run = async (url: string, how: How, signal: AbortSignal): Promise<void> =>
   else throw failure
 }
 
+// closeAround closes each open overlay around the link or the form of a
+// navigation: a dialog, a popover, or a custom overlay that the behaviour
+// runtime opened (data-gx-open with no value; a trigger has a selector). A
+// full load removes them, and a morph keeps the layout, so the runtime
+// closes them at the click (issue 46). The behaviour runtime closes an overlay on gx:close;
+// a page with no behaviour runtime gets the plain close.
+const closeAround = (el: Element): void => {
+  for (let at = el.parentElement; at; at = at.parentElement) {
+    const open = () => at!.matches('dialog[open],[popover]:popover-open,[data-gx-open=""]')
+    if (!open()) continue
+    at.dispatchEvent(new CustomEvent('gx:close', { bubbles: true }))
+    if (!open()) continue
+    if (at instanceof HTMLDialogElement) at.close()
+    else if (at.matches(':popover-open')) at.hidePopover()
+    else at.removeAttribute('data-gx-open')
+  }
+}
+
 // go navigates and marks the link and the document as busy. A new
 // navigation takes the mark of the pending one.
 let unmark: (() => void) | undefined
 const go = (url: string, how: How, link: Element | null): void => {
+  if (link) closeAround(link)
   unmark?.()
   const done = (unmark = core.busy(link, document.documentElement))
   void navigate(url, how).finally(() => {

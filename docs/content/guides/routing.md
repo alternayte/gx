@@ -249,6 +249,10 @@ To keep focus where it is, add `gx.KeepFocus` to the navigation mode: `gx.Nav(gx
 
 With `gx.KeepFocus`, the live region reads nothing.
 
+### Overlays
+
+A navigation keeps the layout, so an overlay of the layout stays in the page. When the link or the GET form of a navigation is in an open overlay, the runtime closes that overlay at the click. This applies to a dialog, a sheet, a drawer and a popover, and to each overlay around them. A mobile menu in a sheet closes when the reader picks a link, as it does after a full load.
+
 ### Prefetch
 
 A link can load its page before the click. The click then uses that answer and does not wait for the server. Set the mode of the app with `gx.Prefetch`, for example `gx.Nav(gx.MorphNavigation, gx.Prefetch(gx.PrefetchHover))`.
