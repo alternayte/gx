@@ -18,7 +18,7 @@ Each icon is an inline SVG that takes the text colour. The paths come from Lucid
 
 ## Don't
 
-- Do not add an icon to this package for one app. Run `gx icons pin lucide@<version>` for the full set.
+- Do not add an icon to this package for one app. Run `gx icons pin lucide@<version> --only <name>,<name>` for the icons of the app, or with no `--only` for the full set.
 - Do not set `label` on a decorative icon. A decorative icon stays hidden from assistive technology.
 
 ## Keyboard

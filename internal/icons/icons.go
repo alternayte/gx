@@ -64,14 +64,74 @@ type Options struct {
 	BaseURL string
 	// Client is the HTTP client.
 	Client *http.Client
+	// Only names the icons to write. With none, Pin writes the icons that
+	// the output folder already holds, or the full set when it holds none.
+	Only []string
 }
 
 // Pin fetches the pack, pins its sha256 in gx.lock and writes one .gx file
-// per icon (REQ-STY-06).
+// per icon (REQ-STY-06). The .gx files of the output folder are the
+// selection: with Only, Pin writes those icons; with none, it writes the
+// icons that the folder already holds, so a version bump keeps the
+// selection, or the full set when the folder holds no icon.
 func Pin(ctx context.Context, opt Options) error {
 	if opt.Set == "" || opt.Version == "" {
 		return fmt.Errorf("icons: set and version are required")
 	}
+	pack, sum, err := opt.load(ctx)
+	if err != nil {
+		return err
+	}
+	names := opt.Only
+	if len(names) == 0 {
+		names = present(pack, opt.outDir())
+	}
+	if len(names) == 0 {
+		names = sortedNames(pack)
+	}
+	if err := opt.write(pack, names); err != nil {
+		return err
+	}
+	return saveLock(opt.Dir, opt.Set, Entry{Version: opt.Version, SHA256: sum})
+}
+
+// Add writes the named icons from the pack that gx.lock pins (REQ-STY-06).
+// The pack must have the sha256 of the pin.
+func Add(ctx context.Context, opt Options) error {
+	if opt.Set == "" || len(opt.Only) == 0 {
+		return fmt.Errorf("icons: set and icon names are required")
+	}
+	pins, err := readLock(opt.Dir)
+	if err != nil {
+		return err
+	}
+	entry, ok := pins[opt.Set]
+	if !ok {
+		return fmt.Errorf("icons: gx.lock pins no set %s; run gx icons pin %s@<version> first", opt.Set, opt.Set)
+	}
+	opt.Version = entry.Version
+	pack, _, err := opt.load(ctx)
+	if err != nil {
+		return err
+	}
+	return opt.write(pack, opt.Only)
+}
+
+// outDir returns the output package directory.
+func (opt Options) outDir() string {
+	out := opt.Out
+	if out == "" {
+		out = filepath.Join("ui", "icons", opt.Set)
+	}
+	if !filepath.IsAbs(out) {
+		out = filepath.Join(opt.Dir, out)
+	}
+	return out
+}
+
+// load reads the vendored pack or fetches it, and checks its sha256 against
+// gx.lock. It returns the pack and its sha256.
+func (opt Options) load(ctx context.Context) (Pack, string, error) {
 	vendored := filepath.Join(opt.Dir, ".gx", "vendor", "icons", opt.Set+".json")
 	var data []byte
 	if vendoredData, err := os.ReadFile(vendored); err == nil {
@@ -80,7 +140,7 @@ func Pin(ctx context.Context, opt Options) error {
 	} else {
 		url, err := opt.packURL()
 		if err != nil {
-			return err
+			return Pack{}, "", err
 		}
 		client := opt.Client
 		if client == nil {
@@ -88,46 +148,66 @@ func Pin(ctx context.Context, opt Options) error {
 		}
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 		if err != nil {
-			return err
+			return Pack{}, "", err
 		}
 		resp, err := client.Do(req)
 		if err != nil {
-			return fmt.Errorf("icons: fetch %s: %w", url, err)
+			return Pack{}, "", fmt.Errorf("icons: fetch %s: %w", url, err)
 		}
 		defer resp.Body.Close()
 		if resp.StatusCode != http.StatusOK {
-			return fmt.Errorf("icons: fetch %s: %s", url, resp.Status)
+			return Pack{}, "", fmt.Errorf("icons: fetch %s: %s", url, resp.Status)
 		}
 		data, err = io.ReadAll(resp.Body)
 		if err != nil {
-			return err
+			return Pack{}, "", err
 		}
 	}
 	sum := sha256.Sum256(data)
 	hexSum := hex.EncodeToString(sum[:])
-	if err := checkPin(opt.Dir, opt.Set, hexSum); err != nil {
-		return err
+	if err := checkPin(opt.Dir, opt.Set, opt.Version, hexSum); err != nil {
+		return Pack{}, "", err
 	}
 	var pack Pack
 	if err := json.Unmarshal(data, &pack); err != nil {
-		return fmt.Errorf("icons: parse pack %s: %w", opt.Set, err)
+		return Pack{}, "", fmt.Errorf("icons: parse pack %s: %w", opt.Set, err)
 	}
 	if len(pack.Icons) == 0 {
-		return fmt.Errorf("icons: pack %s holds no icons", opt.Set)
+		return Pack{}, "", fmt.Errorf("icons: pack %s holds no icons", opt.Set)
 	}
-	outDir := opt.Out
-	if outDir == "" {
-		outDir = filepath.Join("ui", "icons", opt.Set)
+	return pack, hexSum, nil
+}
+
+// present returns the icons of the pack that the folder holds a .gx file of.
+func present(pack Pack, dir string) []string {
+	var names []string
+	for _, name := range sortedNames(pack) {
+		if _, err := os.Stat(filepath.Join(dir, goName(name)+".gx")); err == nil {
+			names = append(names, name)
+		}
 	}
-	if !filepath.IsAbs(outDir) {
-		outDir = filepath.Join(opt.Dir, outDir)
+	return names
+}
+
+// write writes one .gx file for each named icon. An unknown name fails
+// before any file is written.
+func (opt Options) write(pack Pack, names []string) error {
+	var unknown []string
+	for _, name := range names {
+		if _, ok := pack.body(name); !ok {
+			unknown = append(unknown, name)
+		}
 	}
+	if len(unknown) > 0 {
+		return fmt.Errorf("icons: the set %s has no icon %s", opt.Set, strings.Join(unknown, ", "))
+	}
+	outDir := opt.outDir()
 	if err := os.MkdirAll(outDir, 0o755); err != nil {
 		return err
 	}
-	for _, name := range sortedNames(pack) {
-		body, ok := pack.body(name)
-		if !ok || !validBody(body) {
+	for _, name := range names {
+		body, _ := pack.body(name)
+		if !validBody(body) {
 			continue
 		}
 		src := renderIcon(opt.Set, name, body)
@@ -139,7 +219,7 @@ func Pin(ctx context.Context, opt Options) error {
 			return err
 		}
 	}
-	return saveLock(opt.Dir, opt.Set, Entry{Version: opt.Version, SHA256: hexSum})
+	return nil
 }
 
 // packURL resolves the pack URL: BaseURL, then GX_ICONIFY_BASE, then the
@@ -194,7 +274,7 @@ func Vendor(ctx context.Context, opt Options) (string, error) {
 	}
 	sum := sha256.Sum256(data)
 	hexSum := hex.EncodeToString(sum[:])
-	if err := checkPin(opt.Dir, opt.Set, hexSum); err != nil {
+	if err := checkPin(opt.Dir, opt.Set, opt.Version, hexSum); err != nil {
 		return "", err
 	}
 	path := filepath.Join(opt.Dir, ".gx", "vendor", "icons", opt.Set+".json")
@@ -313,13 +393,14 @@ func goName(name string) string {
 	return out
 }
 
-// checkPin fails when gx.lock already pins the set with another hash.
-func checkPin(dir, set, sum string) error {
+// checkPin fails when gx.lock already pins the same version of the set with
+// another hash. A new version gets a new pin.
+func checkPin(dir, set, version, sum string) error {
 	entries, err := readLock(dir)
 	if err != nil {
 		return err
 	}
-	if entry, ok := entries[set]; ok && entry.SHA256 != "" && entry.SHA256 != sum {
+	if entry, ok := entries[set]; ok && entry.Version == version && entry.SHA256 != "" && entry.SHA256 != sum {
 		return fmt.Errorf("icons: %s sha256 = %s, gx.lock pins %s", set, sum, entry.SHA256)
 	}
 	return nil

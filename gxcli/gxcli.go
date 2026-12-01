@@ -143,7 +143,8 @@ Commands:
   mcp       run the dev MCP server on stdio, for a coding agent
   fuzz      render each component with random props and check the output
   lint      run go vet and the Gx analyzers on a module, with --json
-  icons pin pin an icon set and generate one .gx component per icon
+  icons pin pin an icon set and write a .gx component per icon, with --only for some
+  icons add write more icons of the pinned set: gx icons add <set> <name>...
   pin       vendor an npm package for the islands: gx pin <pkg>@<version>
   wc pin    import the web components of an npm package as typed tags
   wc build  write the element file and the types of each widget for a host page
@@ -1115,33 +1116,61 @@ func runVendor(args []string) int {
 }
 
 func runIcons(args []string) int {
-	if len(args) == 0 || args[0] != "pin" {
-		fmt.Fprintln(os.Stderr, "usage: gx icons pin <set>@<version> [dir]")
+	const usagePin = "usage: gx icons pin <set>@<version> [--only <name>,<name>] [--out <dir>] [app]"
+	const usageAdd = "usage: gx icons add <set> <name>... [--out <dir>] [--app <dir>]"
+	if len(args) == 0 || (args[0] != "pin" && args[0] != "add") {
+		fmt.Fprintln(os.Stderr, usagePin)
+		fmt.Fprintln(os.Stderr, usageAdd)
 		return 2
 	}
-	fs := flag.NewFlagSet("gx icons pin", flag.ContinueOnError)
+	fs := flag.NewFlagSet("gx icons "+args[0], flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
 	out := fs.String("out", "", "output directory (default ui/icons/<set>)")
-	if err := fs.Parse(args[1:]); err != nil {
-		return 2
-	}
-	rest := fs.Args()
-	if len(rest) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: gx icons pin <set>@<version> [dir]")
-		return 2
-	}
-	set, version, ok := strings.Cut(rest[0], "@")
-	if !ok || set == "" || version == "" {
-		fmt.Fprintln(os.Stderr, "usage: gx icons pin <set>@<version> [dir]")
-		return 2
-	}
-	dir := "."
-	if len(rest) > 1 {
-		dir = rest[1]
+	only := fs.String("only", "", "comma-separated icon names to write (pin)")
+	app := fs.String("app", ".", "app directory (add)")
+	// The flags can come before or after the arguments.
+	var rest []string
+	for list := args[1:]; ; {
+		if err := fs.Parse(list); err != nil {
+			return 2
+		}
+		if fs.NArg() == 0 {
+			break
+		}
+		rest = append(rest, fs.Arg(0))
+		list = fs.Args()[1:]
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
-	err := icons.Pin(ctx, icons.Options{Dir: dir, Set: set, Version: version, Out: *out})
+	var err error
+	if args[0] == "add" {
+		if len(rest) < 2 {
+			fmt.Fprintln(os.Stderr, usageAdd)
+			return 2
+		}
+		err = icons.Add(ctx, icons.Options{Dir: *app, Set: rest[0], Out: *out, Only: rest[1:]})
+	} else {
+		if len(rest) == 0 {
+			fmt.Fprintln(os.Stderr, usagePin)
+			return 2
+		}
+		set, version, ok := strings.Cut(rest[0], "@")
+		if !ok || set == "" || version == "" {
+			fmt.Fprintln(os.Stderr, usagePin)
+			return 2
+		}
+		dir := "."
+		if len(rest) > 1 {
+			dir = rest[1]
+		}
+		var names []string
+		for _, n := range strings.Split(*only, ",") {
+			if n = strings.TrimSpace(n); n != "" {
+				names = append(names, n)
+			}
+		}
+		err = icons.Pin(ctx, icons.Options{Dir: dir, Set: set, Version: version, Out: *out, Only: names})
+	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "gx icons: %v\n", err)
 		return 1

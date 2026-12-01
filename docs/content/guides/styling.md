@@ -132,10 +132,11 @@ The third tag has `px-4` and no `px-2`: the class of the caller replaced it.
 ## Icons
 
 ```sh
-gx icons pin lucide@1.0.0
+gx icons pin lucide@1.0.0 --only eye,eye-off,menu
+gx icons add lucide house
 ```
 
-`gx icons pin <set>@<version>` reads an Iconify pack and writes one `.gx` component for each icon to `ui/icons/<set>/`. An icon is an inline SVG that uses `currentColor`. It has `aria-hidden="true"`, and a `label` prop gives it `role="img"` and a name.
+`gx icons pin <set>@<version>` reads an Iconify pack and writes one `.gx` component for each icon to `ui/icons/<set>/`. `--only` writes only the named icons, and `gx icons add` writes one more icon from the pinned pack. The files in the folder are the selection: a pin of a new version rewrites only those icons. An icon is an inline SVG that uses `currentColor`. It has `aria-hidden="true"`, and a `label` prop gives it `role="img"` and a name.
 
 The binary holds only the icons that the app uses.
 

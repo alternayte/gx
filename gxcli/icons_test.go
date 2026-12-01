@@ -130,6 +130,67 @@ func TestREQ_STY_06_IconsPin(t *testing.T) {
 	}
 }
 
+// TestREQ_STY_06_IconsSelect covers the icon selection: pin --only writes
+// the named icons, add writes one more from the pinned pack, a new version
+// keeps the selection, and an unknown name writes nothing (REQ-STY-06).
+func TestREQ_STY_06_IconsSelect(t *testing.T) {
+	body := packJSON
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(body))
+	}))
+	defer srv.Close()
+	t.Setenv("GX_ICONIFY_BASE", srv.URL)
+	dir := t.TempDir()
+	icons := filepath.Join(dir, "ui", "icons", "lucide")
+	have := func() []string {
+		entries, err := os.ReadDir(icons)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var names []string
+		for _, e := range entries {
+			names = append(names, e.Name())
+		}
+		return names
+	}
+	if code := gxcli.Main([]string{"icons", "pin", "lucide@1.2.3", "--only", "cart", dir}); code != 0 {
+		t.Fatalf("icons pin --only exit = %d", code)
+	}
+	if got := strings.Join(have(), " "); got != "Cart.gx" {
+		t.Fatalf("after pin --only: %s, want Cart.gx", got)
+	}
+	lock, err := os.ReadFile(filepath.Join(dir, "gx.lock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code := gxcli.Main([]string{"icons", "add", "lucide", "arrow-right", "--app", dir}); code != 0 {
+		t.Fatalf("icons add exit = %d", code)
+	}
+	if got := strings.Join(have(), " "); got != "ArrowRight.gx Cart.gx" {
+		t.Fatalf("after add: %s, want ArrowRight.gx Cart.gx", got)
+	}
+	if after, _ := os.ReadFile(filepath.Join(dir, "gx.lock")); !bytes.Equal(after, lock) {
+		t.Fatalf("add changed gx.lock:\n%s", after)
+	}
+	if code := gxcli.Main([]string{"icons", "add", "lucide", "shopping-cart", "nope", "--app", dir}); code == 0 {
+		t.Fatal("icons add accepted an unknown icon")
+	}
+	if got := strings.Join(have(), " "); got != "ArrowRight.gx Cart.gx" {
+		t.Fatalf("a failed add wrote files: %s", got)
+	}
+	// A new version of the pack keeps the selection.
+	body = strings.Replace(packJSON, "M5 12h14", "M6 12h14", 1)
+	if code := gxcli.Main([]string{"icons", "pin", "lucide@1.2.4", dir}); code != 0 {
+		t.Fatalf("icons pin of a new version exit = %d", code)
+	}
+	if got := strings.Join(have(), " "); got != "ArrowRight.gx Cart.gx" {
+		t.Fatalf("after the new version: %s, want ArrowRight.gx Cart.gx", got)
+	}
+	if data, _ := os.ReadFile(filepath.Join(icons, "ArrowRight.gx")); !strings.Contains(string(data), "M6 12h14") {
+		t.Fatalf("the new version did not rewrite ArrowRight.gx:\n%s", data)
+	}
+}
+
 // TestREQ_STY_06_IconDeadCode covers the linker dead-code budget: only the
 // icon that the app uses is in the binary (REQ-STY-06).
 func TestREQ_STY_06_IconDeadCode(t *testing.T) {

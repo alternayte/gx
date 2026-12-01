@@ -164,10 +164,13 @@ gx registry lint <source>
 ## gx icons
 
 ```sh
-gx icons pin <set>@<version> [app]
+gx icons pin <set>@<version> [--only <name>,<name>] [--out <dir>] [app]
+gx icons add <set> <name>... [--out <dir>] [--app <dir>]
 ```
 
-Pins an icon set and writes one component for each icon.
+`pin` pins an icon set in `gx.lock` and writes one component for each icon. With `--only`, it writes only the named icons. With no `--only`, it writes the icons that the folder already has, so a new version keeps the selection. A folder with no icon gets the full set.
+
+`add` writes more icons from the pinned version of the set. It does not change `gx.lock`. An unknown name stops the command, and it writes no file. To remove an icon, delete its file.
 
 ## gx pin
 
