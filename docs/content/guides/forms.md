@@ -175,7 +175,7 @@ min="18"
 
 A form with a file field gets `enctype="multipart/form-data"`. Gx checks the size before the handler runs, and it does not read a file that is too large into memory.
 
-A password does not come back into the page. The render writes no `value` attribute on an `<input type="password">`, from a field, a spread or a prop. This is true for the page of a failed submit, for the patch of a failed submit and for the 422 page with no JavaScript. The reader types the password again. `gx check` gives the hint [GX2024](/errors/GX2024/) for a password input with a value.
+A password does not come back into the page. The render writes no `value` attribute on an `<input type="password">`, from a field, a spread or a prop. This is true for the page of a failed submit, for the patch of a failed submit and for the 422 page with no JavaScript. The reader types the password again. `gx check` gives the hint [GX2024](/errors/GX2024/) for a `value` attribute on a password input. The spread of a form field gets no hint.
 
 ## One form for each row
 
@@ -215,6 +215,38 @@ A toast that the handler queues before a redirect shows on the next page, with J
 The next page reads the cookie one time and clears it. `gx.Toaster()` shows the toasts in that page. A page with no `gx.Toaster()` drops them. A cookie that the server did not sign shows no toast.
 
 A value of the wrong type, such as text in the age field, is a field error with the key `invalid`. It is not a 400.
+
+## Focus after a failed submit
+
+With JavaScript, a failed submit moves the focus. The runtime waits for the patch of the form, then it focuses one element:
+
+1. The element with the attribute `data-gx-error-summary`, when the page has one.
+2. Else, the first control of the form with `aria-invalid="true"`.
+
+The runtime scrolls that element to the centre of the viewport. On a small screen the reader sees the error, not only the submit button.
+
+An error summary lists the errors at the top of the form. Give it `tabindex="-1"`, so it can take the focus. Give it `role="alert"`, so a screen reader reads it. A link to the id of a field moves the reader to that field:
+
+```gx title="account/SignupView.gx"
+<form {...p.F.Attrs()} class="mt-4 grid max-w-sm gap-2">
+  if p.F.Email.Error != "" || p.F.Age.Error != "" {
+    <div data-gx-error-summary tabindex="-1" role="alert" class="rounded-md border border-destructive p-3 text-sm">
+      <p class="font-medium">Fix these errors:</p>
+      <ul class="list-disc pl-5">
+        if p.F.Email.Error != "" {
+          <li><a href={gx.URL("#" + p.F.Email.ID)}>Email: {p.F.Email.Error}</a></li>
+        }
+        if p.F.Age.Error != "" {
+          <li><a href={gx.URL("#" + p.F.Age.ID)}>Age: {p.F.Age.Error}</a></li>
+        }
+      </ul>
+    </div>
+  }
+  <!-- the fields of the form -->
+</form>
+```
+
+A form with no summary still moves the focus to its first invalid control.
 
 ## A submit in flight
 

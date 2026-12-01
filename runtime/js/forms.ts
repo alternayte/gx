@@ -109,28 +109,47 @@ const submitForm = async (form: HTMLFormElement, submitter: HTMLElement | null):
   submitting.add(form)
   const done = core().busy(form, submitter)
   const overlay = overlayOf(submitter ?? form)
+  // The morph of a failed submit can land after the answer is read, so
+  // the runtime notes from the start each change of the form that an error
+  // makes: its markup, its text or an aria-invalid mark. The busy marks do
+  // not count.
+  let changed = false
+  const watch = new MutationObserver(() => {
+    changed = true
+  })
+  watch.observe(form, { subtree: true, childList: true, characterData: true, attributeFilter: ['aria-invalid'] })
+  let res: Response | undefined
   try {
     // An optimistic:submit directive of the form runs now, and saves the
     // signals that it changes for the request that follows in this task
     // (REQ-ACT-18).
     form.dispatchEvent(new Event('gx-submit'))
-    const res = await sendForm(form, submitter)
-    if (!res) return
-    closeOn(overlay, res)
+    res = await sendForm(form, submitter)
+    if (res) closeOn(overlay, res)
   } finally {
     submitting.delete(form)
     done()
   }
-  // Datastar morphs the patched form a moment later. Focus the error
-  // summary once it lands (REQ-FRM-11).
-  for (let i = 0; i < 20; i++) {
-    const summary = document.querySelector<HTMLElement>('[data-gx-error-summary]')
-    if (summary) {
-      summary.focus()
-      break
-    }
-    await new Promise((resolve) => setTimeout(resolve, 16))
+  if (!res) {
+    watch.disconnect()
+    return
   }
+  // A failed submit has the Gx-Error mark. Once the patched form lands,
+  // focus goes to the error summary, else to the first invalid control of
+  // the form, so the reader sees the error on a small screen (REQ-FRM-11).
+  if (res.headers.get('Gx-Error') !== null) {
+    for (let i = 0; i < 20 && !changed; i++) await new Promise((resolve) => setTimeout(resolve, 16))
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    const now = (form.id !== '' && document.getElementById(form.id)) || form
+    const target =
+      document.querySelector<HTMLElement>('[data-gx-error-summary]') ??
+      now.querySelector<HTMLElement>('[aria-invalid="true"]:is(input, select, textarea, button, [tabindex])')
+    if (target) {
+      target.focus({ preventScroll: true })
+      target.scrollIntoView({ block: 'center' })
+    }
+  }
+  watch.disconnect()
   core().active()
 }
 

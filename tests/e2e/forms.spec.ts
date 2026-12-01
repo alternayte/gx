@@ -159,6 +159,31 @@ test('REQ-FRM-11 a field error wires aria and the summary takes focus', async ()
   expect(await page.evaluate(() => document.activeElement?.id)).toBe('signup-errors')
 })
 
+test('REQ-FRM-11 with no summary the first invalid field takes focus and scrolls into view', async () => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  // The patch of this test has no summary: the runtime falls back to the
+  // first control of the form with aria-invalid.
+  await page.route('**/signup', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue()
+    const res = await route.fetch()
+    const body = (await res.text()).replaceAll(' data-gx-error-summary', '')
+    await route.fulfill({ response: res, body })
+  })
+  await page.goto(shop.url + '/signup')
+  await fillSignup('taken@example.com', '20')
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await page.click('button:text-is("Create account")')
+  await waitForText('#signup-email-error', 'email.taken')
+  for (let i = 0; i < 40 && (await page.evaluate(() => document.activeElement?.getAttribute('name'))) !== 'email'; i++) await Bun.sleep(25)
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('name'))).toBe('email')
+  const box = await page.evaluate(() => {
+    const r = document.querySelector('input[name=email]')!.getBoundingClientRect()
+    return { top: r.top, bottom: r.bottom, height: window.innerHeight }
+  })
+  expect(box.top).toBeGreaterThanOrEqual(0)
+  expect(box.bottom).toBeLessThanOrEqual(box.height)
+})
+
 test('REQ-FRM-11 a hint is described on the control', async () => {
   await page.goto(shop.url + '/signup')
   expect(await page.getAttribute('input[name=email]', 'aria-describedby')).toContain('signup-email-hint')
